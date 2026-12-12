@@ -1,0 +1,101 @@
+/* 랜딩 전용 스타일. 색상과 radius는 index.css의 전역 토큰을 쓴다. */
+
+/* 페이지 바깥 틀 */
+.page {
+  min-height: 100vh;
+  background: var(--white);
+}
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 80px 24px 120px;
+}
+
+/* 히어로: 메시지와 CTA가 가운데 정렬 */
+.hero {
+  text-align: center;
+  padding: 40px 0 64px;
+}
+.h1 {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--zinc-900);
+}
+.lead {
+  margin-top: 20px;
+  font-size: 18px;
+  color: var(--zinc-600);
+  line-height: 1.6;
+}
+
+/* CTA: 주 버튼(초록) + 보조 버튼(외곽선) 조합 */
+.actions {
+  margin-top: 36px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.cta {
+  padding: 14px 24px;
+  background: var(--brand);
+  color: var(--white);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 15px;
+}
+.cta:hover {
+  background: var(--brand-hover);
+}
+.ghost {
+  padding: 14px 24px;
+  background: var(--white);
+  color: var(--zinc-700);
+  border: 1px solid var(--zinc-300);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 15px;
+}
+.ghost:hover {
+  background: var(--zinc-50);
+}
+
+/* 기능 카드 3개. 데스크톱에선 가로 3열, 모바일은 아래에서 세로 1열 */
+.features {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.feature {
+  padding: 24px;
+  background: var(--zinc-50);
+  border-radius: var(--radius-card);
+}
+.featureTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--zinc-900);
+}
+.featureDesc {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--zinc-600);
+  line-height: 1.55;
+}
+
+/* 좁은 화면 대응: 여백 축소 + 카드 세로 정렬 */
+@media (max-width: 720px) {
+  .wrap {
+    padding: 48px 20px 80px;
+  }
+  .h1 {
+    font-size: 32px;
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .features {
+    grid-template-columns: 1fr;
+  }
+}
