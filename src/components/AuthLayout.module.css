@@ -1,0 +1,79 @@
+/* 로그인/회원가입 공통 2단 레이아웃. 전역 토큰(index.css)만 사용함. */
+
+/* 전체 틀: 좌측 420px + 나머지 폼 영역 */
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 420px 1fr;
+}
+
+/* 좌측 패널 바탕: 진한 초록 */
+.brand {
+  background: var(--brand-deep);
+  color: var(--white);
+  padding: 56px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+/* 홈으로 돌아가는 로고 겸 제목 */
+.brandTitle {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--white);
+}
+/* 랜딩과 톤을 맞춘 한 줄 메시지 */
+.brandLead {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--brand-soft);
+}
+
+/* 우측 영역: 가운데 정렬된 400px 폼 컨테이너 */
+.formWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: var(--white);
+}
+/* 실제 폼이 들어가는 안쪽 박스 */
+.formInner {
+  width: 100%;
+  max-width: 400px;
+}
+/* 페이지 제목(로그인/회원가입) */
+.h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--zinc-900);
+}
+/* 제목 아래 보조 설명 */
+.subtitle {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--zinc-500);
+}
+/* 폼 아래 보조 링크(회원가입/로그인 전환) 자리 */
+.footer {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--zinc-600);
+  text-align: center;
+}
+
+/* 좁은 화면: 좌측 패널을 상단 배너로 축소 */
+@media (max-width: 720px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+  .brand {
+    padding: 32px 24px;
+    gap: 8px;
+  }
+  .brandLead {
+    font-size: 16px;
+  }
+}
