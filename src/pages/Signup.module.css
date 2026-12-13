@@ -1,0 +1,71 @@
+/* 회원가입 폼. Login과 겹치는 부분이 많지만 지금은 중복을 유지한다. */
+
+/* 입력 필드 묶음 */
+.form {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* 라벨-입력 한 쌍 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* 라벨 텍스트 */
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zinc-700);
+}
+/* 입력 아래 상시 안내(예: "8자 이상") */
+.hint {
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+
+/* 텍스트 입력 상자 */
+.input {
+  padding: 12px 14px;
+  border: 1px solid var(--zinc-300);
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  background: var(--white);
+  color: var(--zinc-900);
+}
+/* 포커스 시 브랜드 색 강조 */
+.input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+/* 검증 실패 메시지 */
+.error {
+  font-size: 13px;
+  color: #c0392b;
+}
+
+/* 메인 제출 버튼 */
+.submit {
+  margin-top: 8px;
+  padding: 13px 20px;
+  background: var(--brand);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  font-size: 15px;
+}
+/* 호버 톤 */
+.submit:hover {
+  background: var(--brand-hover);
+}
+
+/* 보조 전환 링크(예: "로그인") */
+.inlineLink {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+}
