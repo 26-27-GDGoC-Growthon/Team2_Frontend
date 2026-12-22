@@ -1,0 +1,21 @@
+/* 로그인 후 공통 틀. 좌측 사이드바는 var(--sidebar-width) 고정, 우측은 남은 폭 전부. */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100vh;
+}
+
+/* 콘텐츠 영역: 페이지별 스크롤. 바탕은 연한 회녹색 */
+.main {
+  background: var(--zinc-50);
+  overflow-y: auto;
+}
+
+/* 좁은 화면: 사이드바를 상단 가로줄로 재배치 */
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+}
