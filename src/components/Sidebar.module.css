@@ -1,0 +1,89 @@
+/* 사이드바: 세로 3구역(브랜드 / 메뉴 / 사용자). 어두운 초록 배경 + 흰 글씨. */
+
+.sidebar {
+  background: var(--brand-deep);
+  color: var(--white);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 상단 브랜드: 대시보드로 돌아가는 링크 */
+.brand {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--white);
+}
+
+/* 메뉴 목록. flex:1로 남는 공간을 차지해 사용자 블록을 바닥에 붙인다 */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.navItem {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  color: var(--brand-soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+.navItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+}
+/* 현재 라우트 강조 */
+.navActive {
+  background: var(--brand);
+  color: var(--white);
+}
+
+/* 하단 사용자 영역 */
+.user {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.userName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--white);
+}
+.logout {
+  background: transparent;
+  color: var(--brand-soft);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.logout:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+}
+
+/* 좁은 화면: 가로 상단바로 재배치 */
+@media (max-width: 720px) {
+  .sidebar {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 16px;
+  }
+  .nav {
+    flex-direction: row;
+  }
+  .user {
+    border-top: none;
+    padding-top: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+}
