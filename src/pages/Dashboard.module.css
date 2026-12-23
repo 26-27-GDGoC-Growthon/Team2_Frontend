@@ -50,6 +50,7 @@
   padding: 12px 20px;
   font-weight: 700;
   font-size: 15px;
+  text-decoration: none;  /* Link로 바뀌어도 밑줄 없게 */
 }
 .ctaBtn:hover:not(:disabled) {
   background: var(--brand-hover);

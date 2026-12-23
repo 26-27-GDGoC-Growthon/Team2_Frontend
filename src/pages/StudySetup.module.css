@@ -1,0 +1,138 @@
+/* 공부 시작 설정 화면. 사이드바 오른쪽 콘텐츠 영역 안에서 쓰인다. */
+
+/* 전체 페이지 패딩과 폭 제한 */
+.page {
+  padding: 40px 48px;
+  max-width: 720px;
+}
+
+/* 상단 제목 영역 */
+.header {
+  margin-bottom: 32px;
+}
+.title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--zinc-900);
+}
+.subtitle {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--zinc-600);
+}
+
+/* 폼: 세로 블록 간격 */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 라벨-입력 한 쌍 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--zinc-700);
+}
+.hint {
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+
+/* 텍스트 입력 */
+.input {
+  padding: 13px 14px;
+  border: 1px solid var(--zinc-300);
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  background: var(--white);
+  color: var(--zinc-900);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+/* 유형 선택 카드 그리드. 데스크톱 3열, 좁은 화면 2열 */
+.typeGrid {
+  margin-top: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.typeOption {
+  padding: 14px 12px;
+  border: 1px solid var(--zinc-300);
+  border-radius: var(--radius-control);
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--zinc-700);
+  text-align: center;
+  cursor: pointer;
+}
+.typeOption:hover {
+  border-color: var(--brand);
+  color: var(--zinc-900);
+}
+/* 선택된 유형 강조 */
+.typeOptionActive {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* 스크린리더용 숨김 처리(label 전체를 클릭 영역으로 쓰기 위함) */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 검증+서버 에러 */
+.error {
+  font-size: 13px;
+  color: #c0392b;
+}
+
+/* 메인 제출 버튼 */
+.submit {
+  margin-top: 8px;
+  padding: 14px 20px;
+  background: var(--brand);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  font-size: 15px;
+  align-self: flex-start;
+}
+.submit:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+.submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 좁은 화면 대응 */
+@media (max-width: 720px) {
+  .page {
+    padding: 24px 20px;
+  }
+  .typeGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
