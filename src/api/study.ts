@@ -1,9 +1,9 @@
 import axios from 'axios'
 import { api } from './client'
-import type { StudySession } from '../types'
+import type { Activity, StudySession } from '../types'
 
-// 공부 세션 관련 서버 호출을 한자리에 모은다. 아직은 "시작"과 "진행 중인 것 조회" 둘뿐이고,
-// 종료+휴식+활동 기록은 Step 2.7 이후에 하나씩 추가한다.
+// 공부 세션 관련 서버 호출을 한자리에 모은다.
+// Step 2.6에서는 시작+조회만 있었는데, 이번 PR에서 진행 화면이 쓰는 폴링+휴식+종료를 추가했다.
 
 export interface StartSessionBody {
   goal: string
@@ -15,8 +15,6 @@ export async function startSession(body: StartSessionBody): Promise<StudySession
   return res.data
 }
 
-// 지금 진행 중인 세션 조회. 서버 명세상 없으면 404를 돌려주므로 null로 바꿔 반환한다
-// (호출 쪽에서 "진행 중이 없음" 을 바로 쓸 수 있게).
 export async function getActiveSession(): Promise<StudySession | null> {
   try {
     const res = await api.get<StudySession>('/api/study-sessions/active')
@@ -25,4 +23,34 @@ export async function getActiveSession(): Promise<StudySession | null> {
     if (axios.isAxiosError(err) && err.response?.status === 404) return null
     throw err
   }
+}
+
+// 특정 세션 하나 조회. 진행 화면에서 폴링으로 반복 호출한다.
+export async function getSession(sessionId: number): Promise<StudySession> {
+  const res = await api.get<StudySession>(`/api/study-sessions/${sessionId}`)
+  return res.data
+}
+
+// 세션에 쌓인 활동 기록. Helper가 보낸 포커스 기록들이다.
+export async function getActivities(sessionId: number): Promise<Activity[]> {
+  const res = await api.get<Activity[]>(`/api/study-sessions/${sessionId}/activities`)
+  return res.data
+}
+
+// 휴식 시작 — 서버가 상태를 PAUSED로 바꾸고 currentBreakStartedAt을 세팅한다.
+export async function pauseSession(sessionId: number): Promise<StudySession> {
+  const res = await api.post<StudySession>(`/api/study-sessions/${sessionId}/pause`)
+  return res.data
+}
+
+// 휴식 끝 — 누적 휴식 시간은 서버가 알아서 계산해 넣는다.
+export async function resumeSession(sessionId: number): Promise<StudySession> {
+  const res = await api.post<StudySession>(`/api/study-sessions/${sessionId}/resume`)
+  return res.data
+}
+
+// 세션 종료 — 상태 COMPLETED로 바뀌고 endedAt이 채워진다.
+export async function endSession(sessionId: number): Promise<StudySession> {
+  const res = await api.post<StudySession>(`/api/study-sessions/${sessionId}/end`)
+  return res.data
 }

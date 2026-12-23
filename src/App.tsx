@@ -9,6 +9,7 @@ import StudySession from './pages/StudySession'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import PublicOnlyRoute from './components/PublicOnlyRoute'
+import StudyResult from './pages/StudyResult'
 
 export default function App() {
   return (
@@ -24,9 +25,12 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />
+
             {/* 공부 세션 흐름 추가 */}
             <Route path="/study/setup" element={<StudySetup />} />
             <Route path="/study/session/:sessionId" element={<StudySession />} />
+            {/* 세션 종료 시 이쪽으로 리다이렉트. 실제 결과 화면은 Step 2.8. */}
+            <Route path="/study/result/:sessionId" element={<StudyResult />} />
           </Route>
         </Route>
 
