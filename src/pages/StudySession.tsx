@@ -13,7 +13,7 @@ export default function StudySession() {
       <p>세션 ID: {sessionId}</p>
       {session && (
         <p>
-          목표: <strong>{session.goal}</strong> · 유형: {session.studyType}
+          목표: <strong>{session.goal}</strong> + 유형: {session.studyType}
         </p>
       )}
       <p style={{ marginTop: 24 }}>

@@ -3,7 +3,7 @@ import { api } from './client'
 import type { StudySession } from '../types'
 
 // 공부 세션 관련 서버 호출을 한자리에 모은다. 아직은 "시작"과 "진행 중인 것 조회" 둘뿐이고,
-// 종료·휴식·활동 기록은 Step 2.7 이후에 하나씩 추가한다.
+// 종료+휴식+활동 기록은 Step 2.7 이후에 하나씩 추가한다.
 
 export interface StartSessionBody {
   goal: string
