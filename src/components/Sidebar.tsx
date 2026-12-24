@@ -1,77 +1,99 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '../stores/authStore'
+import { NavLink } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import styles from './Sidebar.module.css'
 
-// 사이드바 메뉴. '설정'은 Step 2.12에서 추가된 라우트.
-const MENU = [
-  { label: '대시보드', to: '/dashboard' },
-  { label: '공부 시작', to: '/study/setup' },
-  { label: '공부 기록', to: '/history' },
-  { label: '기기 연결', to: '/devices' },
-  { label: '통계', to: '/analytics' },
-  { label: '프로그램 규칙', to: '/program-rules' },
-  { label: '설정', to: '/settings' },
+interface NavItem {
+  label: string
+  to: string
+  icon: ReactNode
+}
+
+// Demo 톤의 아이콘 라이브러리. 현재 색은 currentColor로 상속해 active 상태를 자연스럽게 반영
+const ICONS = {
+  home: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M3 11.5l9-8 9 8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 10v10h4v-6h6v6h4V10" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  play: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M10 8.5l6 3.5-6 3.5V8.5z" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  calendar: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" strokeLinecap="round" />
+    </svg>
+  ),
+  device: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="7" y="2.5" width="10" height="19" rx="2" />
+      <path d="M11 18h2" strokeLinecap="round" />
+    </svg>
+  ),
+  chart: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4 20V4" strokeLinecap="round" />
+      <path d="M4 20h16" strokeLinecap="round" />
+      <path d="M8 16v-5M12 16V9M16 16v-8" strokeLinecap="round" />
+    </svg>
+  ),
+  rules: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4 6h10M4 12h10M4 18h10" strokeLinecap="round" />
+      <circle cx="18" cy="6" r="2" />
+      <circle cx="18" cy="12" r="2" />
+      <circle cx="18" cy="18" r="2" />
+    </svg>
+  ),
+  gear: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4.8a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.5a7 7 0 0 0-2 1.2l-2.4-.8-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-.8a7 7 0 0 0 2 1.2L10 21h4l.5-2.5a7 7 0 0 0 2-1.2l2.4.8 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z" strokeLinejoin="round" />
+    </svg>
+  ),
+}
+
+
+const MENU: NavItem[] = [
+  { label: '대시보드', to: '/dashboard', icon: ICONS.home },
+  { label: '공부 시작', to: '/study/setup', icon: ICONS.play },
+  { label: '공부 기록', to: '/history', icon: ICONS.calendar },
+  { label: '기기 연결', to: '/devices', icon: ICONS.device },
+  { label: '통계', to: '/analytics', icon: ICONS.chart },
+  { label: '프로그램 규칙', to: '/program-rules', icon: ICONS.rules },
+  { label: '설정', to: '/settings', icon: ICONS.gear },
 ]
 
+// 라이트 톤 사이드바. 로고 블록은 "공|사" 배지 + 서비스 이름.
+// 아이콘은 inline SVG로 currentColor를 상속받아 active 색 전환을 자연스럽게 처리.
 export default function Sidebar() {
-  const user = useAuthStore((s) => s.user)
-  const clear = useAuthStore((s) => s.clear)
-  const navigate = useNavigate()
-
-  // 아바타 자리채움. 닉네임 첫 글자 → 없으면 이메일 첫 글자 → 그래도 없으면 물음표.
-  const initial = (user?.nickname?.[0] ?? user?.email?.[0] ?? '?').toUpperCase()
-
-  function handleLogout() {
-    clear()
-    navigate('/login')
-  }
-
   return (
     <aside className={styles.sidebar}>
-      {/* 상단 브랜드: 심볼 + 이름. 클릭 시 대시보드로 복귀 */}
-      <Link to="/dashboard" className={styles.brand}>
-        <span className={styles.logo} aria-hidden>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M4 5c0-1 1-2 2-2h12c1 0 2 1 2 2v14c0 1-1 2-2 2H6c-1 0-2-1-2-2V5z" />
-            <path d="M8 7h8M8 11h8M8 15h5" strokeLinecap="round" />
-          </svg>
+      <NavLink to="/dashboard" className={styles.brand} aria-label="공과사 홈">
+        <span className={styles.mark}>
+          공<i />사
         </span>
-        <span className={styles.brandText}>공과사</span>
-      </Link>
+        <span className={styles.brandName}>공과사</span>
+      </NavLink>
 
-      {/* 메인 메뉴 */}
-      <nav className={styles.nav}>
+      <nav className={styles.nav} aria-label="주 메뉴">
         {MENU.map((m) => (
           <NavLink
             key={m.to}
             to={m.to}
             className={({ isActive }) =>
-              isActive ? `${styles.navItem} ${styles.navActive}` : styles.navItem
+              isActive ? `${styles.link} ${styles.active}` : styles.link
             }
           >
+            <span className={styles.iconBox}>{m.icon}</span>
             {m.label}
           </NavLink>
         ))}
       </nav>
-
-      {/* 하단 사용자 영역 */}
-      <div className={styles.user}>
-        <div className={styles.userRow}>
-          <span className={styles.avatar}>{initial}</span>
-          <span className={styles.userMeta}>
-            <span className={styles.userName}>{user?.nickname ?? '사용자'}</span>
-            <span className={styles.userEmail}>{user?.email ?? ''}</span>
-          </span>
-        </div>
-        <button className={styles.logout} onClick={handleLogout} type="button">
-          로그아웃
-        </button>
-      </div>
     </aside>
   )
 }
