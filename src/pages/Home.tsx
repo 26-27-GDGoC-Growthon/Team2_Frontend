@@ -20,7 +20,7 @@ import { useAuthStore } from '../stores/authStore'
 import type { Analysis, NotificationSettings, StatsSummary, StudySession } from '../types'
 import { defaultGoal, formatKoreanDuration, studyTypeLabel, studySecondsOf } from '../utils/format'
 import { RECOVERY_SEEN_KEY } from '../utils/recovery'
-import styles from './Dashboard.module.css'
+import styles from './Home.module.css'
 
 const startOfToday = () => {
   const d = new Date()
@@ -58,7 +58,7 @@ export default function Home() {
   // 공부 시작·진행 화면 코드를 미리 받아 둔다.
   useEffect(() => {
     void import('./StudySetup')
-    void import('./StudySession')
+    void import('./StudySessionPage')
   }, [])
 
   useEffect(() => {

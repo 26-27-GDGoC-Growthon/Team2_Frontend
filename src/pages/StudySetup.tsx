@@ -141,7 +141,7 @@ export default function StudySetup() {
 
   // 공부 화면 코드를 미리 받아 두어 시작 버튼을 누른 뒤 기다리지 않게 한다.
   useEffect(() => {
-    void import('./StudySession')
+    void import('./StudySessionPage')
   }, [])
 
   useEffect(() => {
