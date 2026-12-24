@@ -43,16 +43,14 @@ export function formatClock(seconds: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(ss)}` : `${pad(m)}:${pad(ss)}`
 }
 
-// 사람이 읽기 좋은 길이 표기. "0분"을 피하려고 1분 미만은 초 단위로.
-export function formatKoreanDuration(total: number): string {
-  if (total <= 0) return '0초'
-  if (total < 60) return `${total}초`
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  if (m < 60) return s > 0 ? `${m}분 ${s}초` : `${m}분`
+// 초 → "1시간 32분" / "23분" 형태. 소수점 입력도 안전하게 정수로 환산한다
+// 분 미만 짧은 구간 정밀 표기는 formatPreciseDuration을 쓴다
+export function formatKoreanDuration(totalSeconds: number): string {
+  const m = Math.max(0, Math.floor(totalSeconds / 60))
   const h = Math.floor(m / 60)
   const mm = m % 60
-  return mm > 0 ? `${h}시간 ${mm}분` : `${h}시간`
+  if (h > 0) return mm > 0 ? `${h}시간 ${mm}분` : `${h}시간`
+  return `${mm}분`
 }
 
 // 안전한 유형 라벨(모르는 값이면 raw enum 그대로).
