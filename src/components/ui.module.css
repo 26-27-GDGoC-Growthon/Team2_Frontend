@@ -1,0 +1,10 @@
+/* 공통 UI 스타일. 여러 페이지가 공유 */
+
+.error {
+  padding: 12px 16px;
+  background: #fdecea;
+  color: #c0392b;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  line-height: 1.5;
+}

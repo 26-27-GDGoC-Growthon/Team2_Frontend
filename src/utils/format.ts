@@ -60,3 +60,12 @@ export function displayName(a: {
   if (a.effectiveClassification === 'DISTRACTION_CANDIDATE') return '딴짓'
   return 'Chrome'
 }
+
+// 초 단위까지 정확히. 1분 미만은 "8초", 1시간 미만은 "2분 30초", 그 이상은 "1시간 32분"
+export function formatPreciseDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds))
+  if (s < 60) return `${s}초`
+  if (s < 3600)
+    return s % 60 === 0 ? `${s / 60}분` : `${Math.floor(s / 60)}분 ${s % 60}초`
+  return formatKoreanDuration(s)
+}
