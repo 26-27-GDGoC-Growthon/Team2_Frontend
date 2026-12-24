@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import mugHot from '../assets/icons/mug-hot.svg'
 import playWhite from '../assets/icons/play-white.svg'
 import stop from '../assets/icons/stop.svg'
 import { errorMessage } from '../api/client'
 import { listDevices } from '../api/devices'
+import { realtimeEvents } from '../api/realtime'
 import { getNotificationSettings } from '../api/settings'
 import {
   completeSession,
@@ -20,6 +21,8 @@ import DistractionAlert from '../components/DistractionAlert'
 import StudyEnded from '../components/StudyEnded'
 import ui from '../components/ui.module.css'
 import { useElapsed } from '../hooks/useElapsed'
+import { REALTIME_ENABLED } from '../realtime/bus'
+import { LongPollClient } from '../utils/longPollClient'
 import {
   isPhonePlatform,
   type Activity,
@@ -56,6 +59,8 @@ export default function StudySession() {
   const [snoozed, setSnoozed] = useState<Record<number, number>>({})
   // "공부 끝내기"를 누른 시각(ms). null이 아니면 종료 확인 팝업이 떠 있다
   const [endAsk, setEndAsk] = useState<number | null>(null)
+  // 실시간 알림(롱 폴)이 서버와 연결돼 있는지. 연결돼 있으면 폴링 간격을 길게 늘인다
+  const [rtOnline, setRtOnline] = useState(false)
   const elapsed = useElapsed(session)
 
   const refresh = useCallback(async () => {
@@ -91,18 +96,44 @@ export default function StudySession() {
       : '딴짓 알림 꺼짐'
     : null
 
+  // 롱폴 콜백에서 refresh의 최신 버전을 쓸 수 있게 ref로 흘려둔다
+  const refreshRef = useRef(refresh)
+  useEffect(() => {
+    refreshRef.current = refresh
+  })
+
+  // 실시간 알림(롱 폴): 다른 기기(휴대폰 등)에서 공부가 끝나거나 활동이 추가되면 바로 다시 조회한다
+  useEffect(() => {
+    if (!Number.isFinite(id) || !REALTIME_ENABLED) return
+    const client = new LongPollClient({
+      fetchEvents: realtimeEvents,
+      onConnected: () => void refreshRef.current(),
+      onEvent: (e) => {
+        if (e.type.startsWith('SESSION_') || e.type === 'ACTIVITY_UPSERTED') {
+          void refreshRef.current()
+        }
+      },
+      onStatus: setRtOnline,
+    })
+    client.start()
+    return () => {
+      client.stop()
+      setRtOnline(false)
+    }
+  }, [id])
+
   useEffect(() => {
     if (!Number.isFinite(id)) return
     void refresh()
-    // Helper 실시간 통신이 없어 3초 폴링으로 세션과 활동을 따라간다
-    const timer = window.setInterval(() => void refresh(), 3000)
+    // 실시간 연결이 있으면 안전망으로 10초, 끊겼으면 3초 폴링으로 변경을 따라간다
+    const timer = window.setInterval(() => void refresh(), rtOnline ? 10_000 : 3000)
     const onVisible = () => document.visibilityState === 'visible' && void refresh()
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [id, refresh])
+  }, [id, refresh, rtOnline])
 
   // 세션이 끝난 뒤의 이동은 StudyEnded(체크 전환 화면)가 맡는다. 1.6초 뒤 결과 화면으로 넘어간다
 
@@ -262,9 +293,9 @@ export default function StudySession() {
             ` · ${helperDevice ? 'Helper 연결됨' : 'Helper 없이 브라우저 탭만 기록 중'}`}
         </span>
         <div className={styles.headRight}>
-          {/* 서버와 주기적으로 통신하고 있으면 실시간 연결 상태로 간주한다 */}
-          <span title="세션 상태를 주기적으로 서버와 맞추고 있어요">
-            {error ? '재연결 중…' : '실시간 연결됨'}
+          {/* 롱 폴링이 살아 있으면 "실시간 연결됨", 끊기면 폴링으로 돌아가며 "재연결 중…" */}
+          <span title="세션 상태를 서버와 맞추고 있어요">
+            {rtOnline || !REALTIME_ENABLED ? '실시간 연결됨' : '재연결 중…'}
           </span>
           {phoneDevice && <span>휴대폰 연결 완료</span>}
           <button
