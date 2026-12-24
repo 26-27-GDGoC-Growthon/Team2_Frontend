@@ -1,27 +1,28 @@
+/* 시간 축 분류 바. 활동 세그먼트를 절대 위치로 배치한다 */
 
-
-/* 둥근 끝처리로 배경을 가린 바 */
 .bar {
-  display: flex;
+  position: relative;
   width: 100%;
   height: 24px;
-  border-radius: 999px;
-  overflow: hidden;
   background: var(--zinc-100);
+  border-radius: 4px;
+  overflow: hidden;
 }
 
-/* 각 분류 세그먼트. width %를 inline으로 받는다 */
+/* 각 활동 세그먼트. left와 width로 세션 시간 축 상의 위치를 지정한다 */
 .seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
   display: block;
-  height: 100%;
 }
 
-/* 활동이 없는 세션에 대한 안내 */
+/* 활동이 없거나 범위가 0일 때 메시지 */
 .empty {
   padding: 16px;
   text-align: center;
   color: var(--zinc-500);
-  background: var(--zinc-50);
-  border-radius: var(--radius-control);
   font-size: 13px;
+  background: var(--zinc-50);
+  border-radius: 4px;
 }

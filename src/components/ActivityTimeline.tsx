@@ -11,39 +11,43 @@ const COLOR: Record<Classification, string> = {
 
 interface Props {
   activities: Activity[]
-  totalSeconds: number
+  rangeStart: number
+  rangeEnd: number
 }
 
-// 분류별 합계 비율을 가로 한 줄 바로 보여 준다.
-// AI가 분류한 결과가 한눈에 보이는 가장 핵심 UI.
-export default function ActivityTimeline({ activities, totalSeconds }: Props) {
-  if (totalSeconds <= 0 || activities.length === 0) {
+// 활동 로그를 세션 시작부터 종료까지의 시간 축에 매핑해 가로 바로 그린다.
+// 비율 합산 방식과 달리 활동 사이의 빈 구간은 공백으로 그대로 남는다.
+export default function ActivityTimeline({
+  activities,
+  rangeStart,
+  rangeEnd,
+}: Props) {
+  const span = rangeEnd - rangeStart
+  if (span <= 0 || activities.length === 0) {
     return <div className={styles.empty}>기록된 활동이 없어요.</div>
   }
-  const totals: Record<Classification, number> = {
-    STUDY_ESTIMATED: 0,
-    DISTRACTION_CANDIDATE: 0,
-    UNKNOWN: 0,
-    BREAK: 0,
-  }
-  activities.forEach((a) => {
-    totals[a.effectiveClassification] += a.durationSeconds
-  })
-// 노출 분류. UNKNOWN은 AI 판정 과도기 상태라 결과 UI에서 제외
-const ORDER: Classification[] = ['STUDY_ESTIMATED', 'DISTRACTION_CANDIDATE', 'BREAK']
+
   return (
-  <div className={styles.bar} role="img" aria-label="분류별 비율">
-    {ORDER.map((c) => {
-      const pct = (totals[c] / totalSeconds) * 100
-      if (pct <= 0) return null
-      return (
-        <span
-          key={c}
-          className={styles.seg}
-          style={{ width: `${pct}%`, background: COLOR[c] }}
-        />
-      )
-    })}
-  </div>
-)
+    <div className={styles.bar} role="img" aria-label="시간 축 분류 바">
+      {activities.map((a) => {
+        const s = new Date(a.startedAt).getTime()
+        const e = new Date(a.endedAt).getTime()
+        const left = Math.max(0, ((s - rangeStart) / span) * 100)
+        const width = Math.max(0, ((e - s) / span) * 100)
+        if (width <= 0) return null
+        return (
+          <span
+            key={a.id}
+            className={styles.seg}
+            style={{
+              left: `${left}%`,
+              width: `${width}%`,
+              background: COLOR[a.effectiveClassification],
+            }}
+            title={a.appName}
+          />
+        )
+      })}
+    </div>
+  )
 }
