@@ -3,6 +3,7 @@
 .page {
   padding: 40px 48px;
   max-width: 960px;
+  animation: pageEnter 220ms var(--ease-out);
 }
 
 /* 에러 메시지 */

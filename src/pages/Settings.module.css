@@ -3,6 +3,7 @@
 .page {
   padding: 40px 48px;
   max-width: 720px;
+  animation: pageEnter 220ms var(--ease-out);
 }
 .title {
   font-size: 24px;
