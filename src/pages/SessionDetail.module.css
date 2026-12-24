@@ -1,298 +1,164 @@
-/* 세션 상세. 결과 화면과 거의 같지만 헤더 톤이 다르고 완료 버튼이 없다. */
+/* 세션 상세: 헤더 → ResultView → 메모 → 액션 세로 흐름 */
 
 .page {
   padding: 40px 48px;
   max-width: 960px;
-}
-.error {
-  color: #c0392b;
-  margin-top: 16px;
-}
-
-/* 상단 breadcrumb (목록으로 돌아가기) */
-.breadcrumb {
-  margin-bottom: 16px;
-  font-size: 13px;
-}
-.breadcrumb a {
-  color: var(--zinc-600);
-  text-decoration: none;
-}
-.breadcrumb a:hover {
-  color: var(--brand);
-}
-
-/* 헤더: 날짜+목표+유형 */
-.header {
-  padding: 24px 28px;
-  background: var(--white);
-  border: 1px solid var(--zinc-200);
-  border-radius: var(--radius-card);
-  margin-bottom: 20px;
-}
-.date {
-  font-size: 12px;
-  color: var(--zinc-500);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-.title {
-  margin: 6px 0 4px;
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--zinc-900);
-}
-.sub {
-  font-size: 13px;
-  color: var(--zinc-600);
-}
-.active {
-  color: var(--brand);
-  font-weight: 700;
-}
-
-/* 진행 중 세션 안내 박스 */
-.notice {
-  padding: 24px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  border-radius: var(--radius-card);
-  font-size: 13px;
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-/* 요약 3지표 가로 배치 */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.stats > div {
-  padding: 16px 20px;
-  background: var(--white);
-  border: 1px solid var(--zinc-200);
-  border-radius: var(--radius-card);
-}
-.statLabel {
-  font-size: 12px;
-  color: var(--zinc-600);
-  font-weight: 600;
-}
-.statValue {
-  margin-top: 4px;
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--zinc-900);
-  font-variant-numeric: tabular-nums;
-}
-/* "진짜 공부"만 브랜드 색으로 */
-.statGreen {
-  color: var(--brand);
-}
-
-/* 공통 섹션 카드 */
-.section {
-  background: var(--white);
-  border: 1px solid var(--zinc-200);
-  border-radius: var(--radius-card);
-  padding: 24px;
-  margin-bottom: 20px;
-}
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 16px;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.h2 {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--zinc-800);
-}
-.meta {
-  font-size: 12px;
-  color: var(--zinc-500);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 비율 바 아래 범례 */
-.legend {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--zinc-700);
-}
-.legendItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.sw {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  display: inline-block;
-}
-
-/* 시간순 기록 리스트 */
-.list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 20px;
 }
-.item {
-  display: grid;
-  grid-template-columns: 150px 16px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+
+/* 로딩+에러 공통 메시지 */
+.loading {
+  padding: 40px;
+  text-align: center;
+  color: var(--zinc-500);
+}
+
+/* 헤더 블록: 뒤로가기 + 제목행 + 메타 */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 뒤로가기: 텍스트 링크 톤 */
+.back {
+  align-self: flex-start;
+  padding: 4px 8px;
+  margin-left: -8px;
+  background: transparent;
+  color: var(--zinc-500);
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
   border-radius: var(--radius-control);
 }
-.item:hover {
+.back:hover {
+  color: var(--zinc-800);
   background: var(--zinc-50);
 }
-.time {
-  font-size: 12px;
-  color: var(--zinc-600);
-  font-variant-numeric: tabular-nums;
-}
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-}
-.app {
-  font-size: 14px;
-  color: var(--zinc-800);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.confirmed {
-  color: var(--brand);
-  font-weight: 700;
-  font-size: 12px;
-}
-.dur {
-  font-size: 13px;
-  color: var(--zinc-700);
-  font-variant-numeric: tabular-nums;
-}
 
-/* 프로그램별 사용 시간: 이름 / 막대 / 시간 / % 4열 */
-.usage {
+/* 제목 + 상태 뱃지 가로 */
+.titleRow {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.usageRow {
-  display: grid;
-  grid-template-columns: 180px 1fr 80px 48px;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
-.usageName {
-  font-size: 14px;
-  color: var(--zinc-800);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--zinc-900);
 }
-.track {
+
+/* 상태 뱃지. data-status로 분기 */
+.badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
   background: var(--zinc-100);
-  border-radius: 999px;
-  overflow: hidden;
-  height: 10px;
-}
-.fill {
-  height: 100%;
-  background: var(--zinc-400);
-  border-radius: 999px;
-}
-.fillTop {
-  background: var(--brand);
-}
-.usageTime {
-  font-size: 12px;
   color: var(--zinc-700);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
-.usagePct {
-  font-size: 12px;
-  color: var(--zinc-500);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.badge[data-status='RUNNING'] {
+  background: var(--brand);
+  color: var(--white);
 }
-.note {
-  margin-top: 12px;
-  font-size: 12px;
+.badge[data-status='PAUSED'] {
+  background: #fff3cd;
+  color: #8a6d00;
+}
+.badge[data-status='COMPLETED'] {
+  background: var(--zinc-100);
+  color: var(--zinc-700);
+}
+
+/* 메타: 시작~종료 + 길이 */
+.meta {
+  font-size: 13px;
   color: var(--zinc-500);
 }
 
-/* 소감 카드 */
-.memoCard {
+/* 메모 카드 */
+.memo {
+  padding: 20px;
   background: var(--white);
   border: 1px solid var(--zinc-200);
   border-radius: var(--radius-card);
-  padding: 24px;
-  margin-bottom: 20px;
 }
-.memoTitle {
-  font-size: 16px;
+
+/* 메모 헤드: 제목 + 저장 상태 */
+.memoHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.h2 {
+  font-size: 15px;
   font-weight: 700;
   color: var(--zinc-800);
 }
-.memoHint {
-  margin-left: 6px;
+.memoState {
   font-size: 12px;
   color: var(--zinc-500);
-  font-weight: 500;
 }
-.memo {
+
+/* 메모 textarea. 세로 리사이즈만 허용 */
+.memoInput {
   width: 100%;
-  margin-top: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--zinc-300);
+  padding: 12px;
+  border: 1px solid var(--zinc-200);
   border-radius: var(--radius-control);
   font-size: 14px;
   font-family: inherit;
-  color: var(--zinc-900);
-  background: var(--white);
+  line-height: 1.5;
   resize: vertical;
   box-sizing: border-box;
 }
-.memo:focus {
+.memoInput:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft);
-}
-.memoState {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--zinc-500);
-  min-height: 16px;
 }
 
-/* 하단 복귀 링크 */
-.foot {
+/* 하단 액션: 우측 정렬 */
+.actions {
   display: flex;
-  justify-content: center;
-  margin-top: 24px;
+  gap: 8px;
+  justify-content: flex-end;
 }
-.back {
-  color: var(--zinc-600);
-  text-decoration: none;
+
+/* 주 액션 버튼 */
+.primary {
+  padding: 10px 20px;
+  background: var(--brand);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-control);
+  font-weight: 600;
   font-size: 14px;
+  cursor: pointer;
+  transition: background 0.1s;
 }
-.back:hover {
-  color: var(--brand);
+.primary:hover {
+  background: var(--brand-deep);
+}
+
+/* 보조 액션 버튼 */
+.secondary {
+  padding: 10px 20px;
+  background: transparent;
+  color: var(--zinc-700);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.secondary:hover {
+  background: var(--zinc-50);
 }
 
 /* 좁은 화면 */
@@ -300,31 +166,11 @@
   .page {
     padding: 24px 20px;
   }
-  .stats {
-    grid-template-columns: 1fr;
+  .actions {
+    flex-direction: column-reverse;
   }
-  .item {
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'time dur'
-      'app  app';
-  }
-  .time {
-    grid-area: time;
-  }
-  .dot {
-    display: none;
-  }
-  .app {
-    grid-area: app;
-  }
-  .dur {
-    grid-area: dur;
-  }
-  .usageRow {
-    grid-template-columns: 1fr auto;
-  }
-  .track {
-    grid-column: 1 / -1;
+  .primary,
+  .secondary {
+    width: 100%;
   }
 }
