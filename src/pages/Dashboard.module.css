@@ -266,13 +266,3 @@
   font-weight: 600;
   text-decoration: underline;
 }
-
-/* 세션 시작 직후 전체 화면 플래시: 체크 애니메이션용 */
-.flashFull {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  background: var(--white);
-}

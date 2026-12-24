@@ -4,30 +4,21 @@ import { errorCode, errorMessage } from '../api/client'
 import { getNotificationSettings } from '../api/settings'
 import { getAnalysis, getSummary, toDateParam } from '../api/statistics'
 import {
+  createSession,
   getActiveSession,
   listSessions,
   restartSessionClock,
-  startSession,
 } from '../api/study'
 import playWhite from '../assets/icons/play-white.svg'
 import ConnectedCheck from '../components/ConnectedCheck'
 import HelperPermissionNotice from '../components/HelperPermissionNotice'
+import flipStyles from '../components/PhoneQrDialog.module.css'
 import { useElapsed } from '../hooks/useElapsed'
 import { useHelperStatus } from '../hooks/useHelperStatus'
 import { holdRemoteSessionStart } from '../hooks/useRemoteSessionStart'
 import { useAuthStore } from '../stores/authStore'
-import type {
-  Analysis,
-  NotificationSettings,
-  StatsSummary,
-  StudySession,
-} from '../types'
-import {
-  defaultGoal,
-  formatKoreanDuration,
-  studySecondsOf,
-  studyTypeLabel,
-} from '../utils/format'
+import type { Analysis, NotificationSettings, StatsSummary, StudySession } from '../types'
+import { defaultGoal, formatKoreanDuration, studyTypeLabel, studySecondsOf } from '../utils/format'
 import { RECOVERY_SEEN_KEY } from '../utils/recovery'
 import styles from './Dashboard.module.css'
 
@@ -36,20 +27,20 @@ const startOfToday = () => {
   d.setHours(0, 0, 0, 0)
   return d
 }
-// 월요일 시작 주
+/** 월요일 시작 주 */
 const startOfWeek = () => {
   const d = startOfToday()
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
   return d
 }
 
-// 부호가 붙은 시간 차이("+48분", "-1시간 2분"). 같으면 "변화 없음"
+/** 부호가 붙은 시간 차이("+48분", "-1시간 2분"). 같으면 "변화 없음". */
 function signed(seconds: number): string {
   if (Math.abs(seconds) < 60) return '변화 없음'
   return `${seconds > 0 ? '+' : '-'}${formatKoreanDuration(Math.abs(seconds))}`
 }
 
-export default function Dashboard() {
+export default function Home() {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const helper = useHelperStatus()
@@ -64,6 +55,12 @@ export default function Dashboard() {
   const [startingId, setStartingId] = useState<number | null>(null)
   const elapsed = useElapsed(active)
 
+  // 공부 시작·진행 화면 코드를 미리 받아 둔다.
+  useEffect(() => {
+    void import('./StudySetup')
+    void import('./StudySession')
+  }, [])
+
   useEffect(() => {
     let cancelled = false
     async function load() {
@@ -76,8 +73,7 @@ export default function Dashboard() {
           }),
         ])
         if (cancelled) return
-        // 브라우저를 닫았다 다시 연 뒤 처음 들어왔을 때, 진행 중인 세션이 있으면
-        // 복구 화면을 먼저 보여 준다(복구 화면이 아직 없다면 그대로 홈에 남는다)
+        // 브라우저를 닫았다 다시 연 뒤 처음 들어왔을 때, 진행 중인 세션이 있으면 복구 화면을 먼저 보여 준다.
         if (act && !sessionStorage.getItem(RECOVERY_SEEN_KEY)) {
           navigate('/recover', { replace: true })
           return
@@ -110,8 +106,7 @@ export default function Dashboard() {
     }
   }, [navigate])
 
-  // 시작 체크 화면이 끝나면 시작 시각을 지금으로 맞춘 뒤 공부 화면으로 이동한다
-  // (보여 주는 1.6초가 공부 시간에 들어가지 않게)
+  // 시작 체크 화면이 끝나면 시작 시각을 지금으로 맞추고 공부 화면으로 이동한다.
   useEffect(() => {
     if (startingId === null) return
     let cancelled = false
@@ -127,10 +122,7 @@ export default function Dashboard() {
   }, [startingId, navigate])
 
   const last = useMemo(
-    () =>
-      [...(sessions ?? [])].sort((a, b) =>
-        b.startedAt.localeCompare(a.startedAt),
-      )[0] ?? null,
+    () => [...(sessions ?? [])].sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0] ?? null,
     [sessions],
   )
   const firstTime = sessions !== null && last === null
@@ -142,23 +134,20 @@ export default function Dashboard() {
     const release = holdRemoteSessionStart()
     try {
       const goal =
-        last && last.goal !== defaultGoal(last.studyType)
-          ? last.goal
-          : defaultGoal(studyType)
-      const s = await startSession({ goal, studyType })
+        last && last.goal !== defaultGoal(last.studyType) ? last.goal : defaultGoal(studyType)
+      const s = await createSession(goal, studyType)
       setStartingId(s.id)
     } catch (err) {
       release()
       setError(errorMessage(err))
-      if (errorCode(err) === 'ACTIVE_SESSION_ALREADY_EXISTS') {
+      if (errorCode(err) === 'ACTIVE_SESSION_ALREADY_EXISTS')
         setActive(await getActiveSession().catch(() => null))
-      }
     } finally {
       setLoading(false)
     }
   }
 
-  // 오늘: AI 판단 기록이 있으면 판단된 공부 시간, 없으면(Helper 없이 타이머만) 타이머 시간을 보여 준다
+  // 오늘: AI 판단 기록이 있으면 판단된 공부 시간, 없으면(Helper 없이 타이머만) 타이머 시간을 보여 준다.
   const todayTimer = useMemo(() => {
     const now = Date.now()
     const t0 = startOfToday().getTime()
@@ -166,9 +155,7 @@ export default function Dashboard() {
       .filter((s) => new Date(s.startedAt).getTime() >= t0)
       .reduce((acc, s) => acc + studySecondsOf(s, now), 0)
   }, [sessions])
-  const judgedStudy = today
-    ? today.estimatedStudySeconds + today.confirmedStudySeconds
-    : 0
+  const judgedStudy = today ? today.estimatedStudySeconds + today.confirmedStudySeconds : 0
   const judgedDist = today
     ? today.distractionCandidateSeconds + today.confirmedDistractionSeconds
     : 0
@@ -208,16 +195,11 @@ export default function Dashboard() {
                 {Math.floor(elapsed.studySeconds / 60)}분째
               </div>
               <div className={styles.chips}>
-                <span className={styles.chip}>
-                  {studyTypeLabel[active.studyType]}
-                </span>
+                <span className={styles.chip}>{studyTypeLabel[active.studyType]}</span>
                 <span className={styles.chip}>{active.goal}</span>
               </div>
               <div className={styles.actions}>
-                <Link
-                  to={`/study/session/${active.id}`}
-                  className={styles.start}
-                >
+                <Link to={`/study/session/${active.id}`} className={styles.start}>
                   <img src={playWhite} alt="" width={12} />
                   이어서 공부하기
                 </Link>
@@ -226,14 +208,10 @@ export default function Dashboard() {
           ) : (
             <>
               <div className={styles.hint}>
-                {firstTime
-                  ? '이 설정으로 바로 시작할 수 있어요'
-                  : '최근 설정 그대로 시작해요'}
+                {firstTime ? '이 설정으로 바로 시작할 수 있어요' : '최근 설정 그대로 시작해요'}
               </div>
               <div className={styles.chips}>
-                <span className={styles.chip}>
-                  {studyTypeLabel[studyType]}
-                </span>
+                <span className={styles.chip}>{studyTypeLabel[studyType]}</span>
                 {alertChip && <span className={styles.chip}>{alertChip}</span>}
               </div>
               <div className={styles.actions}>
@@ -247,8 +225,7 @@ export default function Dashboard() {
                   {loading ? '시작하는 중…' : '공부 시작'}
                 </button>
                 <span className={styles.other}>
-                  다른 걸 공부하나요?{' '}
-                  <Link to="/study/setup">새로 설정하기</Link>
+                  다른 걸 공부하나요? <Link to="/study/setup">새로 설정하기</Link>
                 </span>
               </div>
             </>
@@ -274,9 +251,7 @@ export default function Dashboard() {
 
         <div className={styles.todayCard}>
           <div className={styles.todayLabel}>오늘 진짜 공부한 시간</div>
-          <div
-            className={`${styles.todayValue} ${realStudy === 0 ? styles.todayEmpty : ''}`}
-          >
+          <div className={`${styles.todayValue} ${realStudy === 0 ? styles.todayEmpty : ''}`}>
             {formatKoreanDuration(realStudy)}
           </div>
           {today && today.totalSessionSeconds > 0 ? (
@@ -286,29 +261,10 @@ export default function Dashboard() {
               </div>
               {barTotal > 0 && (
                 <>
-                  <div
-                    className={styles.bar}
-                    role="img"
-                    aria-label="공부, 딴짓, 휴식 비율"
-                  >
-                    <span
-                      style={{
-                        flex: judgedStudy,
-                        background: 'var(--cls-study)',
-                      }}
-                    />
-                    <span
-                      style={{
-                        flex: judgedDist,
-                        background: 'var(--cls-distraction)',
-                      }}
-                    />
-                    <span
-                      style={{
-                        flex: breakSec,
-                        background: 'var(--cls-break)',
-                      }}
-                    />
+                  <div className={styles.bar} role="img" aria-label="공부·딴짓·휴식 비율">
+                    <span style={{ flex: judgedStudy, background: 'var(--cls-study)' }} />
+                    <span style={{ flex: judgedDist, background: 'var(--cls-distraction)' }} />
+                    <span style={{ flex: breakSec, background: 'var(--cls-break)' }} />
                   </div>
                   <div className={styles.legend}>
                     {judgedDist > 0 && (
@@ -328,9 +284,7 @@ export default function Dashboard() {
               )}
             </>
           ) : (
-            <div className={styles.todaySub}>
-              공부를 끝내면 여기에 쌓여요.
-            </div>
+            <div className={styles.todaySub}>공부를 끝내면 여기에 쌓여요.</div>
           )}
         </div>
       </section>
@@ -360,7 +314,7 @@ export default function Dashboard() {
         <section className={styles.week} aria-label="이번 주">
           <div className={styles.weekHead}>
             <h2 className={styles.h2}>이번 주</h2>
-            <Link to="/analytics" className={styles.more}>
+            <Link to="/statistics" className={styles.more}>
               습관 분석 보기 ›
             </Link>
           </div>
@@ -388,12 +342,8 @@ export default function Dashboard() {
             <div>
               <div className={styles.statLabel}>지난주보다</div>
               <div className={styles.statValue}>
-                {week &&
-                (week.studySeconds.previous > 0 ||
-                  week.studySeconds.current > 0)
-                  ? signed(
-                      week.studySeconds.current - week.studySeconds.previous,
-                    )
+                {week && (week.studySeconds.previous > 0 || week.studySeconds.current > 0)
+                  ? signed(week.studySeconds.current - week.studySeconds.previous)
                   : '—'}
               </div>
             </div>
@@ -408,7 +358,7 @@ export default function Dashboard() {
       )}
 
       {startingId !== null && (
-        <div className={styles.flashFull}>
+        <div className={flipStyles.flashFull}>
           <ConnectedCheck title="공부를 시작하였습니다." />
         </div>
       )}

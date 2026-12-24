@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import {
   deleteAllActivities,
@@ -9,6 +8,7 @@ import {
 import { listSessions } from '../api/study'
 import AccountBar from '../components/AccountBar'
 import Sidebar from '../components/Sidebar'
+import { Link } from 'react-router-dom'
 import { useHelperStatus } from '../hooks/useHelperStatus'
 import type { NotificationSettings } from '../types'
 import { downloadText, sessionsToCsv } from '../utils/csv'
@@ -21,8 +21,6 @@ const THRESHOLDS = [
   { seconds: 180, label: '3분' },
 ]
 
-// 설정 화면. 참조 디자인을 그대로 포팅하고 Team2 어댑터(로컬 스텁)와 호환된다
-// 디자인에 상단바가 없어 사이드바 + main의 2열 틀을 자체 구성한다
 export default function Settings() {
   const [settings, setSettings] = useState<NotificationSettings | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -36,7 +34,7 @@ export default function Settings() {
       .catch((e) => setLoadError(errorMessage(e)))
   }, [])
 
-  // 화면은 먼저 바꾸고, 서버 저장이 실패하면 되돌린다
+  /** 화면은 먼저 바꾸고, 서버 저장이 실패하면 되돌린다. */
   async function change(patch: Partial<NotificationSettings>) {
     if (!settings) return
     const before = settings
@@ -91,7 +89,7 @@ export default function Settings() {
     <div className={styles.shell}>
       <Sidebar />
       <main className={styles.main}>
-        {/* 다른 화면과 같은 위치/모양: 위 줄에 날짜와 프로필/로그아웃, 그 아래 제목 */}
+        {/* 다른 화면과 같은 위치·모양: 위 줄에 날짜와 프로필·로그아웃, 그 아래 제목 */}
         <div className={styles.topRow}>
           <span className={styles.date}>
             {new Date().toLocaleDateString('ko-KR', {
@@ -119,17 +117,9 @@ export default function Settings() {
             <div className={styles.blockBody}>
               <div className={styles.helperBox}>
                 <span>노트북 Helper</span>
-                <span
-                  className={`${styles.status} ${helper.connected ? styles.statusOn : ''}`}
-                >
+                <span className={`${styles.status} ${helper.connected ? styles.statusOn : ''}`}>
                   <i aria-hidden="true" />
-                  {!helper.loaded
-                    ? '확인하는 중…'
-                    : helper.connected
-                      ? '연결됨'
-                      : helper.lost
-                        ? '연결 끊김'
-                        : '연결 안 됨'}
+                  {!helper.loaded ? '확인하는 중…' : helper.connected ? '연결됨' : helper.lost ? '연결 끊김' : '연결 안 됨'}
                 </span>
               </div>
               <Link to="/devices" className={styles.outline}>
@@ -143,16 +133,10 @@ export default function Settings() {
               <div className={styles.blockTitle} id="alert-after">
                 딴짓 알림
               </div>
-              <div className={styles.blockDesc}>
-                이 시간 넘게 이어지면 알려요
-              </div>
+              <div className={styles.blockDesc}>이 시간 넘게 이어지면 알려요</div>
             </div>
             <div className={styles.blockBody}>
-              <div
-                className={styles.seg}
-                role="radiogroup"
-                aria-labelledby="alert-after"
-              >
+              <div className={styles.seg} role="radiogroup" aria-labelledby="alert-after">
                 {THRESHOLDS.map((t) => {
                   const sel = on && settings?.firstAlertSeconds === t.seconds
                   return (
@@ -162,12 +146,7 @@ export default function Settings() {
                       aria-checked={sel}
                       disabled={!settings}
                       className={`${styles.segBtn} ${sel ? styles.segOn : ''}`}
-                      onClick={() =>
-                        void change({
-                          enabled: true,
-                          firstAlertSeconds: t.seconds,
-                        })
-                      }
+                      onClick={() => void change({ enabled: true, firstAlertSeconds: t.seconds })}
                     >
                       {t.label}
                     </button>
@@ -222,27 +201,17 @@ export default function Settings() {
               </div>
               <div className={styles.line}>
                 <span>공부 기록</span>
-                <button
-                  className={styles.outline}
-                  disabled={busy !== null}
-                  onClick={() => void exportCsv()}
-                >
+                <button className={styles.outline} disabled={busy !== null} onClick={() => void exportCsv()}>
                   {busy === 'csv' ? '내보내는 중…' : 'CSV로 내보내기'}
                 </button>
               </div>
               <div className={styles.line}>
                 <span>활동 기록</span>
-                <button
-                  className={styles.danger}
-                  disabled={busy !== null}
-                  onClick={() => void removeActivities()}
-                >
+                <button className={styles.danger} disabled={busy !== null} onClick={() => void removeActivities()}>
                   {busy === 'delete' ? '삭제하는 중…' : '모든 기록 삭제하기'}
                 </button>
               </div>
-              <div aria-live="polite">
-                {message && <p className={styles.msg}>{message}</p>}
-              </div>
+              <div aria-live="polite">{message && <p className={styles.msg}>{message}</p>}</div>
             </div>
           </section>
         </div>
