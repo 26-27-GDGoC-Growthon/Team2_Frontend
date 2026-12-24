@@ -1,0 +1,103 @@
+/* 다운로드 화면의 OS 카드와 같은 테두리/반경/여백 */
+.card {
+  margin-top: 16px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 12px;
+  padding: 24px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.head h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.step {
+  height: 22px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--zinc-100);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--zinc-700);
+}
+.codeBox {
+  margin-top: 16px;
+  padding: 18px 16px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 10px;
+  background: var(--zinc-100);
+  text-align: center;
+}
+.code {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+.meta {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--zinc-300);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--zinc-900);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--white);
+}
+.primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.state {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  min-width: 0;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.msg {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--zinc-700);
+}

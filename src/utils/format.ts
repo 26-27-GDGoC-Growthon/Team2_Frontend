@@ -26,6 +26,13 @@ export function formatHMS(ms: number): string {
   return `${hh}:${mm}:${ss}`
 }
 
+// 남은 시간 "mm:ss" 표기(페어링 코드 카운트다운 등)
+// 참조 디자인의 포맷과 동일하게 맞춘다
+export function formatCountdown(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000))
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+}
+
 // 타이머용 "H:MM:SS" 또는 "MM:SS". 한 시간을 넘기면 시간 자리를 붙인다
 export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds))
