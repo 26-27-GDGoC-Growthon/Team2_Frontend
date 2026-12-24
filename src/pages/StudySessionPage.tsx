@@ -34,11 +34,6 @@ import {
 } from '../utils/format'
 import styles from './StudySession.module.css'
 
-// 타이머 화면이 보이고 포커스된 상태(= 사용자가 지금 이 탭을 보고 있는 상태)인지. 그동안은 딴짓 알림을 띄우지 않는다
-function isViewing() {
-  return typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus()
-}
-
 // 딴짓 활동이 "이어지는 하나의 흐름"으로 묶이는지 판단할 때 쓰는 허용 공백(ms)
 const ALERT_RUN_GAP_MS = 5000
 // 마지막 활동이 끝난 지 이 시간이 지나면 새로운 딴짓이 아니라고 보고 알리지 않는다
@@ -57,10 +52,6 @@ export default function StudySession() {
   const [busy, setBusy] = useState(false)
   // 사용자가 알림을 "나중에"로 미룬 활동과 미룬 시각(ms). 반복 알림 간격이 지나면 다시 뜬다
   const [snoozed, setSnoozed] = useState<Record<number, number>>({})
-  // 타이머 화면이 보이고 포커스된 상태인지. 그동안은 알림을 띄우지 않는다
-  const [focused, setFocused] = useState(() => isViewing())
-  // 화면에 (다시) 들어온 서버 시각. 그 전에 이미 끝난 활동은 알림 대상에서 뺀다
-  const [ackedAt, setAckedAt] = useState(0)
   const elapsed = useElapsed(session)
 
   const refresh = useCallback(async () => {
@@ -84,24 +75,6 @@ export default function StudySession() {
     void getNotificationSettings().then(setAlertCfg)
   }, [])
 
-  // 타이머 화면이 보이고 있는지 추적. 화면을 다른 데로 돌리거나 가렸다 돌아오면 ackedAt을 지금으로 밀어
-  // "그 전에 이미 끝난 딴짓"을 더 이상 알림 대상으로 치지 않는다
-  useEffect(() => {
-    const sync = () => {
-      const viewing = isViewing()
-      setFocused(viewing)
-      if (viewing) setAckedAt(Date.now())
-    }
-    sync()
-    window.addEventListener('focus', sync)
-    window.addEventListener('blur', sync)
-    document.addEventListener('visibilitychange', sync)
-    return () => {
-      window.removeEventListener('focus', sync)
-      window.removeEventListener('blur', sync)
-      document.removeEventListener('visibilitychange', sync)
-    }
-  }, [])
 
   const helperDevice =
     (devices ?? []).find((d) => !isPhonePlatform(d.platform) && d.status === 'CONNECTED') ?? null
@@ -182,13 +155,13 @@ export default function StudySession() {
   const isOpen = (a: Activity) =>
     a.autoClassification === 'DISTRACTION_CANDIDATE' && a.userClassification === null
   const alertRun: Activity[] | null = (() => {
-    if (!alertCfg?.enabled || paused || focused) return null
+    // 공부 세션 탭을 앞에 두고 다른 창에서 딴짓하는 경우도 모달을 띄워야 하므로,
+    // 포커스/가시성은 따지지 않는다. 재알림 억제는 아래의 snoozed와 활동의 userClassification이 맡는다
+    if (!alertCfg?.enabled || paused) return null
     const sorted = [...activities].sort((x, y) => x.startedAt.localeCompare(y.startedAt))
     const last = sorted.at(-1)
     if (!last || !isOpen(last)) return null
     if (nowMs - new Date(last.endedAt).getTime() > ALERT_STALE_MS) return null
-    // 화면에 (다시) 들어오기 전에 이미 끝난 활동은 알리지 않는다
-    if (new Date(last.endedAt).getTime() < ackedAt) return null
     const run = [last]
     for (let i = sorted.length - 2; i >= 0; i--) {
       const prev = sorted[i]
