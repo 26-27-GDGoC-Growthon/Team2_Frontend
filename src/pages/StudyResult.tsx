@@ -21,10 +21,10 @@ const CLS_DOT: Record<Classification, string> = {
   BREAK: 'var(--cls-break)',
 }
 
-// Step 2.7 placeholder를 Demo 기준 결과 화면으로 교체.
+//  2.7 placeholder를 Demo 기준 결과 화면으로 교체.
 // Demo의 결과 화면이 AI 분류 결과를 보여 주는 핵심 지면이라서 그 구성을 거의 그대로 가져왔다.
 // 간소판과의 차이는 "시간순 기록" 병합+흐름 묶기와 세밀한 시간 척도 타임라인을 생략한 것뿐.
-// Step 3.x에서 그 두 가지를 Demo와 똑같이 보강.
+//  3에서 그 두 가지를 Demo와 똑같이 보강.
 export default function StudyResult() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const id = Number(sessionId)
@@ -106,7 +106,7 @@ export default function StudyResult() {
     if (memo !== null && memo.trim() !== (session?.memo ?? '').trim()) {
       await updateSession(id, { memo })
     }
-    // Step 2.9부터 공부 기록 화면이 생겼으므로 완료 후 그쪽으로 이동.
+    //  2.9부터 공부 기록 화면이 생겼으므로 완료 후 그쪽으로 이동.
     navigate('/history')
   } catch {
     setError('소감을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
@@ -224,7 +224,7 @@ export default function StudyResult() {
             </div>
           </section>
 
-          {/* 시간순 기록. 간소판: 활동 리스트 그대로 나열(병합+흐름 묶기는 Step 3.x) */}
+          {/* 시간순 기록. 간소판: 활동 리스트 그대로 나열(병합+흐름 묶기는  3) */}
           <section className={styles.section}>
             <div className={styles.head}>
               <h2 className={styles.h2}>시간순 기록</h2>

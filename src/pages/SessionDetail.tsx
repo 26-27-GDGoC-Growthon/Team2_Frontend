@@ -25,7 +25,7 @@ const CLS_DOT: Record<Classification, string> = {
 // - 완료 버튼 대신 "기록으로 돌아가기"
 // - 진행 중 세션이면 상세 분석 대신 안내만
 // 공통 컴포넌트로 분리해도 좋지만 간소판에선 두 화면이 서로 다른 흐름을 가지므로
-// 각자 파일에서 유지(Step 3.x에서 ResultView 공용 컴포넌트로 묶는 리팩터링 여지).
+// 각자 파일에서 유지( 3에서 ResultView 공용 컴포넌트로 묶는 리팩터링 여지).
 export default function SessionDetail() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const id = Number(sessionId)

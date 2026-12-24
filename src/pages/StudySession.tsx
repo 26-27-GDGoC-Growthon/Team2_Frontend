@@ -30,7 +30,7 @@ function formatSeconds(total: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`
 }
 
-// 공부 진행 화면. Step 2.6의 placeholder를 본격 구현으로 교체한 것.
+// 공부 진행 화면.  2.6의 placeholder를 본격 구현으로 교체한 것.
 // 서버 상태는 3초 폴링으로 받아 오고, 화면 숫자는 1초 타이머(useElapsed)로 부드럽게 흐르게 한다.
 // 세션이 COMPLETED가 되면 자동으로 결과 화면으로 이동한다(사용자가 다른 창에서 끝낸 경우 포함).
 export default function StudySession() {

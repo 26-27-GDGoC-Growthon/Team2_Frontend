@@ -1,0 +1,281 @@
+/* 기기 연결 화면. 다운로드 → 코드 발급 → 내 기기 3섹션 세로 흐름 */
+
+.page {
+  padding: 40px 48px;
+  max-width: 720px;
+}
+.error {
+  color: #c0392b;
+  margin-bottom: 16px;
+}
+
+/* 상단 제목+설명 */
+.header {
+  margin-bottom: 24px;
+}
+.title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--zinc-900);
+}
+.sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+
+/* 섹션 공통 카드 */
+.section {
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+/* 섹션 머리: 번호 + 제목(또는 제목 + 작은 액션) */
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--zinc-800);
+  flex: 1;
+}
+
+/* 다운로드 버튼들(플랫폼별 큰 버튼) */
+.downloads {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dl {
+  flex: 1;
+  min-width: 180px;
+  padding: 14px 16px;
+  text-align: center;
+  background: var(--brand);
+  color: var(--white);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+.dl:hover {
+  background: var(--brand-hover);
+}
+
+/* 안내 텍스트 */
+.hint {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+
+/* 큰 코드 블록(가운데 큼직하게) */
+.code {
+  margin-top: 4px;
+  padding: 20px 24px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-radius: var(--radius-card);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.codeMeta {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--zinc-600);
+  text-align: center;
+}
+.timer {
+  color: var(--brand);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 액션 버튼 묶음 */
+.row {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 10px 18px;
+  background: var(--white);
+  color: var(--zinc-800);
+  border: 1px solid var(--zinc-300);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btnPrimary {
+  background: var(--brand);
+  color: var(--white);
+  border-color: var(--brand);
+}
+.btnPrimary:hover:not(:disabled) {
+  background: var(--brand-hover);
+  color: var(--white);
+}
+
+/* 섹션 머리의 새로고침 같은 작은 버튼 */
+.btnMini {
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--zinc-600);
+  border: 1px solid var(--zinc-300);
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btnMini:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+/* 메시지 박스 */
+.msg {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--zinc-50);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  color: var(--zinc-700);
+  text-align: center;
+}
+
+/* 기기 목록 */
+.deviceList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--zinc-50);
+  border-radius: var(--radius-control);
+}
+.deviceInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 연결 상태 점 */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--zinc-300);
+}
+.dotOn {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+}
+.deviceName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--zinc-900);
+}
+.deviceMeta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+
+/* 해제는 파괴적 액션: 평소에는 중립, 호버 시 빨간색 */
+.revoke {
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--zinc-600);
+  border: 1px solid var(--zinc-300);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.revoke:hover {
+  color: #c0392b;
+  border-color: #c0392b;
+}
+
+/* 하단 CTA(연결된 기기가 있으면 "대시보드로", 없으면 "그냥 계속") */
+.foot {
+  margin-top: 24px;
+  text-align: center;
+}
+.primaryLink {
+  display: inline-block;
+  padding: 14px 32px;
+  background: var(--brand);
+  color: var(--white);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  text-decoration: none;
+}
+.primaryLink:hover {
+  background: var(--brand-hover);
+}
+.secondaryLink {
+  color: var(--zinc-500);
+  font-size: 14px;
+  text-decoration: none;
+}
+.secondaryLink:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+/* 좁은 화면 */
+@media (max-width: 720px) {
+  .page {
+    padding: 24px 20px;
+  }
+  .code {
+    font-size: 24px;
+    letter-spacing: 4px;
+  }
+  .device {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
