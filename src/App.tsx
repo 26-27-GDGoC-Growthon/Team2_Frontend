@@ -19,11 +19,16 @@ import ProgramRules from './pages/ProgramRules'
 import Guide from './pages/Guide'
 import SessionRecovery from './pages/SessionRecovery'
 import MyPage from './pages/MyPage'
+import ConnectHelper from './pages/ConnectHelper'
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Welcome />} />
+
+        {/* Helper 연결 승인은 로그인 여부와 상관없이 접근 가능해야 한다
+            (비로그인 상태에서는 화면 내부에서 로그인으로 유도) */}
+        <Route path="/connect-helper" element={<ConnectHelper />} />
 
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<Login />} />
