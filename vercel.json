@@ -13,6 +13,14 @@
       "destination": "http://134.185.103.190:3000/install"
     },
     {
+      "source": "/install.sh",
+      "destination": "http://134.185.103.190:3000/install.sh"
+    },
+    {
+      "source": "/install.ps1",
+      "destination": "http://134.185.103.190:3000/install.ps1"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
