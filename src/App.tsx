@@ -24,6 +24,7 @@ import Download from './pages/Download'
 import OAuthCallback from './pages/OAuthCallback'
 import ConsentSetup from './pages/ConsentSetup'
 import AccountRecovery from './pages/AccountRecovery'
+import PhoneConnect from './pages/PhoneConnect'
 export default function App() {
   return (
     <BrowserRouter>
@@ -37,6 +38,9 @@ export default function App() {
 
         {/* 소셜 로그인(Google, 카카오)이 끝나고 서버가 돌려보내는 화면 */}
         <Route path="/oauth/callback" element={<OAuthCallback />} />
+
+        {/* 휴대폰으로 접속해 QR을 스캔한 뒤 쓰는 전용 화면(로그인 없음, 기기 토큰으로만 동작) */}
+        <Route path="/m" element={<PhoneConnect />} />
 
         {/* Helper 연결 승인은 로그인 여부와 상관없이 접근 가능해야 한다
             (비로그인 상태에서는 화면 내부에서 로그인으로 유도) */}

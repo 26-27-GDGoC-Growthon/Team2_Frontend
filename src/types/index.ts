@@ -75,6 +75,9 @@ export interface ApiError {
 // 기기 플랫폼. Helper(PC)와 휴대폰 둘 다 같은 Device로 다룬다.
 export type DevicePlatform = 'MACOS' | 'WINDOWS' | 'IOS' | 'ANDROID'
 
+// 휴대폰 움직임 센서의 권한 상태(iOS는 사용자가 터치로 명시 허용해야 함)
+export type SensorState = 'GRANTED' | 'DENIED' | 'UNSUPPORTED'
+
 // 기기 상태. CONNECTED는 지금 열려 있고 하트비트가 도는 상태.
 export type DeviceStatus = 'CONNECTED' | 'DISCONNECTED'
 

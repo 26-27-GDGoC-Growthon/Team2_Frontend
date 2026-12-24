@@ -1,0 +1,376 @@
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  background: var(--zinc-100);
+  display: flex;
+  justify-content: center;
+}
+.screen {
+  width: 100%;
+  max-width: 430px;
+  /* 화면 전체를 한 번에 맞춘다(문서 자체는 스크롤되지 않고, 넘치는 내용은 .main 안에서만 스크롤된다).
+     내용 높이가 바뀔 때(권한 요청·준비 상태 전환) 문서 스크롤이 맨 위로 튀던 문제를 막는다. */
+  height: 100vh;
+  height: 100dvh;
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px;
+}
+@media (min-width: 600px) {
+  .page {
+    align-items: center;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    padding: 24px 0;
+  }
+  .screen {
+    min-height: 0;
+    /* 창이 작으면 창에 맞춘다: 문서와 화면 안쪽에 스크롤바가 이중으로 생기지 않게 문서는 스크롤하지 않는다 */
+    height: min(844px, 100%);
+    border: 1px solid var(--zinc-200);
+    border-radius: 12px;
+  }
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 24px;
+  gap: 12px;
+}
+.logo {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--zinc-100);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--brand);
+}
+.dotOff {
+  background: var(--zinc-300);
+}
+.plan {
+  margin-top: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--zinc-200);
+}
+.planLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.typeSelect {
+  appearance: none;
+  border: 0;
+  background: transparent url('../assets/icons/chevron-down.svg') no-repeat right 0 center / 10px;
+  padding: 0 16px 0 0;
+  font-size: 13px;
+  color: var(--zinc-700);
+  font-weight: 500;
+}
+.goal {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--zinc-900);
+}
+.goal::placeholder {
+  color: var(--zinc-400);
+  font-weight: 500;
+}
+.goal:focus {
+  outline: none;
+  border-bottom-color: var(--zinc-900);
+}
+.goal:disabled {
+  color: var(--zinc-900);
+}
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  justify-content: safe center;
+  text-align: center;
+  padding: 24px 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none; /* 내용은 한 화면에 맞추므로 스크롤바를 보이지 않게 한다(넘치면 스와이프로는 스크롤된다) */
+}
+.main::-webkit-scrollbar {
+  display: none;
+}
+.title {
+  margin-top: 32px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 37.5px;
+}
+.desc {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--zinc-700);
+  line-height: 22.5px;
+}
+.left {
+  align-items: flex-start;
+  text-align: left;
+  justify-content: flex-start;
+  padding-top: 48px;
+}
+.left .title {
+  margin-top: 24px;
+}
+.steps {
+  width: 100%;
+  margin-top: 8px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  border-bottom: 1px solid var(--zinc-100);
+  font-size: 15px;
+  color: var(--zinc-700);
+}
+.step:last-child {
+  border-bottom: 0;
+}
+.step b {
+  color: var(--zinc-900);
+  font-weight: 600;
+}
+.stepL {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.stepTime {
+  font-size: 15px;
+  color: var(--zinc-500);
+  font-weight: 400;
+}
+.running {
+  margin: auto 0;
+  text-align: center;
+  width: 100%;
+}
+.runLabel {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--zinc-700);
+}
+.clock {
+  margin-top: 12px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.hintRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 20px;
+}
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  border: 1px solid var(--zinc-900);
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--white);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.outline {
+  height: 56px;
+  border: 1px solid var(--zinc-300);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--zinc-900);
+  font-size: 17px;
+  font-weight: 600;
+}
+.textBtn {
+  height: 48px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--zinc-700);
+}
+.textBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--zinc-300);
+  border-radius: 8px;
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--zinc-900);
+  margin-top: 20px;
+}
+.msg {
+  margin: 0 0 8px;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--zinc-100);
+  border: 1px solid var(--zinc-300);
+  text-align: left;
+}
+.primary:focus-visible, .outline:focus-visible, .textBtn:focus-visible, .small:focus-visible, .goal:focus-visible, .typeSelect:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.loading {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--zinc-500);
+}
+
+/* 연결되면 한 번 보여 주는 전체 화면 "연결 완료" */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+}
+
+.endBtn {
+  margin-top: 28px;
+  height: 52px;
+  padding: 0 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--brand);
+  color: var(--white);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.breakBtn {
+  height: 56px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--white);
+  font-size: 17px;
+  font-weight: 700;
+}
+.breakBtn:disabled {
+  opacity: 0.5;
+}
+
+/* 화면 높이가 낮을 때(주소창·툴바가 보이는 휴대폰, 가로 모드): 여백과 글자를 줄여 한 화면에 들어가게 한다 */
+@media (max-height: 620px) {
+  .top {
+    padding-top: 12px;
+  }
+  .plan {
+    margin-top: 10px;
+    padding-bottom: 8px;
+  }
+  .main {
+    padding: 8px 0;
+  }
+  .title {
+    margin-top: 12px;
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .desc {
+    display: none;
+  }
+  /* 버튼 사이 간격은 유지하고(붙어 보이지 않게), 대신 위쪽 내용을 줄여 한 화면에 들어가게 한다 */
+  .foot {
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+  .step {
+    height: 40px;
+  }
+  .hintRow {
+    margin-top: 8px;
+  }
+  .textBtn {
+    height: 40px;
+  }
+}
+
+/* QR 스캔 영역: 제목 아래 남는 공간을 모두 쓰고, 카메라 정사각형은 그 안에서 가장 크게(잘리지 않게) 잡는다 */
+.scanArea {
+  flex: 1;
+  min-height: 200px;
+  width: 100%;
+  margin-top: 16px;
+  container-type: size;
+}
+
+/* 덮개가 걷힌 뒤 노트북의 뒤집기 팝업과 맞추려고 다음 화면을 잠시 가린다 */
+.hold {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  font-size: 15px;
+  color: var(--zinc-500);
+}
