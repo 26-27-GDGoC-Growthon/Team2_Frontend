@@ -51,6 +51,16 @@ export async function resumeSession(sessionId: number): Promise<StudySession> {
 
 // 세션 종료 — 상태 COMPLETED로 바뀌고 endedAt이 채워진다.
 export async function endSession(sessionId: number): Promise<StudySession> {
-  const res = await api.post<StudySession>(`/api/study-sessions/${sessionId}/end`)
+  const res = await api.post<StudySession>(`/api/study-sessions/${sessionId}/complete`)
+  return res.data
+}
+
+// 세션 필드 업데이트(범용 PATCH). 지금은 메모만 쓰지만 Demo처럼 일반 PATCH로 열어 둬서
+// 앞으로 다른 세션 필드도 같은 함수로 수정하도록.
+export async function updateSession(
+  sessionId: number,
+  patch: { memo?: string },
+): Promise<StudySession> {
+  const res = await api.patch<StudySession>(`/api/study-sessions/${sessionId}`, patch)
   return res.data
 }
