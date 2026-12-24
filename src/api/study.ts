@@ -1,7 +1,6 @@
 import axios from 'axios'
 import { api } from './client'
-import type { Activity, Classification, StudySession, StudyBreak } from '../types'
-
+import type { Activity, Classification, StudySession,StudyType, StudyBreak } from '../types'
 // 공부 세션 관련 서버 호출을 한자리에 모은다.
 
 export interface StartSessionBody {
