@@ -9,6 +9,7 @@ interface AuthState {
   refreshToken: string | null
   user: User | null
   setAuth(res: TokenResponse): void
+  setUser: (user: User) => void  // 추가: 프로필 부분 업데이트용
   clear(): void
 }
 
@@ -24,6 +25,7 @@ export const useAuthStore = create<AuthState>()(
           refreshToken: res.refreshToken,
           user: res.user,
         }),
+        setUser: (user) => set({ user }),
       clear: () => set({ accessToken: null, refreshToken: null, user: null }),
     }),
     { name: 'gonggwasa-auth' },

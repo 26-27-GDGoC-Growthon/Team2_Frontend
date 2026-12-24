@@ -15,7 +15,6 @@ interface Props {
 }
 
 // 분류별 합계 비율을 가로 한 줄 바로 보여 준다.
-// Demo는 시간 척도 타임라인이지만 지금은 간소판이라 비율 세그먼트로 대체.
 // AI가 분류한 결과가 한눈에 보이는 가장 핵심 UI.
 export default function ActivityTimeline({ activities, totalSeconds }: Props) {
   if (totalSeconds <= 0 || activities.length === 0) {
@@ -30,7 +29,7 @@ export default function ActivityTimeline({ activities, totalSeconds }: Props) {
   activities.forEach((a) => {
     totals[a.effectiveClassification] += a.durationSeconds
   })
-// 노출 분류. UNKNOWN은 AI 판정 과도기 상태라 결과 UI에서 제외(Demo와 동일 방침).
+// 노출 분류. UNKNOWN은 AI 판정 과도기 상태라 결과 UI에서 제외
 const ORDER: Classification[] = ['STUDY_ESTIMATED', 'DISTRACTION_CANDIDATE', 'BREAK']
   return (
   <div className={styles.bar} role="img" aria-label="분류별 비율">

@@ -14,7 +14,7 @@ import History from './pages/History'
 import SessionDetail from './pages/SessionDetail'
 import DeviceConnect from './pages/DeviceConnect'
 import Analytics from './pages/Analytics'
-
+import Settings from './pages/Settings'
 export default function App() {
   return (
     <BrowserRouter>
@@ -38,6 +38,7 @@ export default function App() {
             {/* 세션 종료 시 이쪽으로 리다이렉트. 실제 결과 화면은  2.8. */}
             <Route path="/study/result/:sessionId" element={<StudyResult />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
 

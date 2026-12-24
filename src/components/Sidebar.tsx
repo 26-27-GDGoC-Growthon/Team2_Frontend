@@ -8,9 +8,9 @@ const MENU = [
   { to: '/dashboard', label: '대시보드' },
   { to: '/study/setup', label: '공부 시작' },
   { to: '/history',  label: '공부 기록' },
-  // { to: '/settings', label: '설정' },         2.12에서 열기
-  { label: '통계', to: '/analytics' },      //  2.11에서 열림
-  { label: '기기 연결', to: '/devices' },   //  2.10에서 열림
+  { to: '/settings', label: '설정' },
+  { to: '/analytics', label: '통계',  },
+  { to: '/devices' , label: '기기 연결', },
 ]
 
 export default function Sidebar() {

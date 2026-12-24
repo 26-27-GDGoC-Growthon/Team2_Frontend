@@ -28,3 +28,8 @@ export async function me(): Promise<User> {
   const res = await api.get<User>('/api/users/me')
   return res.data
 }
+
+// AI 분류 동의 토글. 끄면 서버는 UNKNOWN으로만 분류한다
+export async function updateAiConsent(enabled: boolean): Promise<void> {
+  await api.post('/api/users/me/ai-consent', { enabled })
+}

@@ -21,10 +21,8 @@ const CLS_DOT: Record<Classification, string> = {
   BREAK: 'var(--cls-break)',
 }
 
-// Demo와 동일 방침: 결과 범례에선 UNKNOWN을 숨긴다(과도기 상태라 노출 가치 낮음).
 const VISIBLE: Classification[] = ['STUDY_ESTIMATED', 'DISTRACTION_CANDIDATE', 'BREAK']
 // 간소판과의 차이는 "시간순 기록" 병합+흐름 묶기와 세밀한 시간 척도 타임라인을 생략한 것뿐.
-//  3에서 그 두 가지를 Demo와 똑같이 보강.
 export default function StudyResult() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const id = Number(sessionId)
@@ -60,7 +58,6 @@ export default function StudyResult() {
   }, [id, load])
 
   // 소감을 적으면 900ms 디바운스로 자동 저장(완료 버튼을 안 눌러도 유지되게).
-  // Demo의 "저장하는 중 / 저장했어요" 상태 표시도 그대로.
   useEffect(() => {
     if (memo === null || !session) return
     if (memo.trim() === (session.memo ?? '').trim()) return
@@ -132,9 +129,9 @@ export default function StudyResult() {
 
 const recorded =
   totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.BREAK
-// 기록한 시간 = 공부 + 딴짓 (Demo 방식, 휴식 제외)
+// 기록한 시간 = 공부 + 딴짓 ( 휴식 제외)
 const recordedExBreak = totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE
-// 공부 비율 = 공부 / (공부 + 딴짓 + 휴식) — 휴식도 분모에 포함(Demo 공식)
+
 const studyRatio =
   recorded > 0 ? Math.round((totals.STUDY_ESTIMATED / recorded) * 100) : 0
   const distractionCount = activities.filter(
@@ -147,7 +144,7 @@ const studyRatio =
 
   return (
     <div className={styles.page}>
-      {/* 히어로: Demo의 "수고했어요, 닉네임님" 그대로 */}
+
       <section className={styles.hero} aria-label="공부 결과">
         <div className={styles.savedTag}>✓ 기록은 자동으로 저장됐어요</div>
         <h1 className={styles.title}>
@@ -178,7 +175,7 @@ const studyRatio =
         </div>
       </section>
 
-      {/* 한 줄 소감(자동 저장). Demo와 동일 */}
+      {/* 한 줄 소감(자동 저장).*/}
       <section className={styles.memoCard} aria-label="한 줄 소감">
         <h2 className={styles.memoTitle}>
           한 줄 소감 <span className={styles.memoHint}>선택 + 적으면 자동으로 저장돼요</span>

@@ -5,7 +5,7 @@ import { createPairing, listDevices, revokeDevice } from '../api/devices'
 import type { Device, DevicePlatform, Pairing } from '../types'
 import styles from './DeviceConnect.module.css'
 
-// 플랫폼별 표기(Demo와 동일 라벨)
+// 플랫폼별 표기
 const PLATFORM: Record<DevicePlatform, string> = {
   MACOS: 'macOS',
   WINDOWS: 'Windows',
