@@ -6,6 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  animation: pageEnter 220ms var(--ease-out);
 }
 
 /* 로딩+에러 공통 메시지 */

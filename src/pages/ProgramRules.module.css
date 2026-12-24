@@ -3,6 +3,7 @@
 .page {
   padding: 40px 48px;
   max-width: 800px;
+  animation: pageEnter 220ms var(--ease-out);
 }
 
 /* 헤더 */
