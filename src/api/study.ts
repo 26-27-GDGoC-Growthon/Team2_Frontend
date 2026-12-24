@@ -42,6 +42,9 @@ export async function getSession(sessionId: number): Promise<StudySession> {
 }
 
 // 세션에 쌓인 활동 기록. Helper가 보낸 포커스 기록들이다.
+// 참조 프런트의 함수명과 맞춘 alias
+export const listActivities = (sessionId: number) => getActivities(sessionId)
+
 export async function getActivities(sessionId: number): Promise<Activity[]> {
   const res = await api.get<Activity[]>(`/api/study-sessions/${sessionId}/activities`)
   return res.data
@@ -106,6 +109,7 @@ export async function updateActivity(
   activityId: number,
   body: {
     classification?: Classification
+    reason?: string
     startedAt?: string
     endedAt?: string
   },
