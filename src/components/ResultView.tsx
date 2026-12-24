@@ -70,16 +70,6 @@ export default function ResultView({ session, activities }: ResultViewProps) {
       ? Math.max(...activities.map((a) => new Date(a.endedAt).getTime()))
       : rangeStart
 
-  // 시간순 기록: 시작 시각 오름차순.
-  const sorted = useMemo(
-    () =>
-      [...activities].sort(
-        (a, b) =>
-          new Date(a.startedAt).getTime() - new Date(b.startedAt).getTime(),
-      ),
-    [activities],
-  )
-
   // 프로그램별 사용 시간: appName 기준 묶어 내림차순, 상위 10개.
   const byProgram = useMemo(() => {
     const map = new Map<string, number>()
