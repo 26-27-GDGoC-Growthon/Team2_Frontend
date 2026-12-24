@@ -1,13 +1,14 @@
 import type { Classification, StudyType } from '../types'
 
-// 공부 유형 표기(한국어). 결과 화면 lead 줄과 기록 화면들에서 재사용한다.
+// 공부 유형 표기(한국어). 결과 화면 lead 줄과 기록 화면들에서 재사용한다
+// 키는 백엔드 StudyType enum과 1:1. 순서는 자주 쓰는 것부터, CUSTOM은 '직접 설정'이라 마지막
 export const studyTypeLabel: Record<string, string> = {
-  CONCENTRATION: '집중 공부',
-  LECTURE: '강의',
+  PROGRAMMING: '프로그래밍',
+  ONLINE_LECTURE: '온라인 강의',
+  DOCUMENT_WRITING: '문서 작성',
+  EXAM_PREPARATION: '시험 준비',
   READING: '독서',
-  CODING: '코딩',
-  WRITING: '글쓰기',
-  OTHER: '기타',
+  CUSTOM: '직접 설정',
 }
 
 // 세션 시작 시각 표기용 "HH:MM" (24시간).
