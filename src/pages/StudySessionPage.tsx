@@ -7,7 +7,7 @@ import { errorMessage } from '../api/client'
 import { listDevices } from '../api/devices'
 import { getNotificationSettings } from '../api/settings'
 import {
-  endSession,
+  completeSession,
   getActivities,
   getSession,
   pauseSession,
@@ -15,7 +15,9 @@ import {
   updateActivity,
 } from '../api/study'
 import ActivityTimeline from '../components/ActivityTimeline'
+import ConfirmEndDialog from '../components/ConfirmEndDialog'
 import DistractionAlert from '../components/DistractionAlert'
+import StudyEnded from '../components/StudyEnded'
 import ui from '../components/ui.module.css'
 import { useElapsed } from '../hooks/useElapsed'
 import {
@@ -52,6 +54,8 @@ export default function StudySession() {
   const [busy, setBusy] = useState(false)
   // 사용자가 알림을 "나중에"로 미룬 활동과 미룬 시각(ms). 반복 알림 간격이 지나면 다시 뜬다
   const [snoozed, setSnoozed] = useState<Record<number, number>>({})
+  // "공부 끝내기"를 누른 시각(ms). null이 아니면 종료 확인 팝업이 떠 있다
+  const [endAsk, setEndAsk] = useState<number | null>(null)
   const elapsed = useElapsed(session)
 
   const refresh = useCallback(async () => {
@@ -100,12 +104,7 @@ export default function StudySession() {
     }
   }, [id, refresh])
 
-  // 세션이 외부에서 끝나면 결과 화면으로 넘긴다
-  useEffect(() => {
-    if (session?.status === 'COMPLETED') {
-      navigate(`/study/result/${id}`, { replace: true })
-    }
-  }, [session?.status, id, navigate])
+  // 세션이 끝난 뒤의 이동은 StudyEnded(체크 전환 화면)가 맡는다. 1.6초 뒤 결과 화면으로 넘어간다
 
   const stats = useMemo(() => {
     const sum = (c: Classification) =>
@@ -127,10 +126,20 @@ export default function StudySession() {
     }
   }
 
-  async function finish() {
-    if (!window.confirm('공부를 끝낼까요?')) return
-    await run(endSession)
-    navigate(`/study/result/${id}`, { replace: true })
+  // 팝업의 "공부 종료"에서 호출. 사용자가 버튼을 누른 시점을 기준으로 서버에 끝 시각을 보내고,
+  // 성공하면 결과 화면으로 넘어간다. 실패하면 에러만 표시하고 세션은 그대로 둔다
+  async function confirmEnd(tappedMs: number) {
+    setBusy(true)
+    try {
+      const next = await completeSession(id, Date.now() - tappedMs)
+      setSession(next)
+      setError(null)
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+      setEndAsk(null)
+    }
   }
 
   if (!Number.isFinite(id)) return <Navigate to="/dashboard" replace />
@@ -141,7 +150,12 @@ export default function StudySession() {
       <p style={{ padding: 40 }}>불러오는 중…</p>
     )
   }
-  if (session.status === 'COMPLETED') return null
+  if (session.status === 'COMPLETED')
+    return (
+      <StudyEnded
+        onDone={() => navigate(`/study/result/${id}`, { replace: true })}
+      />
+    )
 
   const paused = session.status === 'PAUSED'
   const t0 = new Date(session.startedAt).getTime()
@@ -315,7 +329,7 @@ export default function StudySession() {
             <button
               className={`${styles.act} ${styles.actPrimary}`}
               disabled={busy}
-              onClick={() => void finish()}
+              onClick={() => setEndAsk(Date.now())}
             >
               <img src={stop} alt="" width={10} />
               공부 끝내기
@@ -413,6 +427,15 @@ export default function StudySession() {
             void run(pauseSession)
           }}
           onLater={dismissAlert}
+        />
+      )}
+
+      {/* "공부 끝내기"를 눌렀을 때의 확인 팝업. 사용자가 버튼을 누른 시각을 기준으로 끝 시각을 맞춘다 */}
+      {endAsk !== null && (
+        <ConfirmEndDialog
+          busy={busy}
+          onCancel={() => setEndAsk(null)}
+          onConfirm={() => void confirmEnd(endAsk)}
         />
       )}
 

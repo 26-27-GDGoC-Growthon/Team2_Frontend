@@ -1,0 +1,10 @@
+.wrap {
+  /* 공부를 시작합니다 화면과 같게: 화면 전체를 덮고 체크 표시를 가운데에 둔다 */
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  cursor: pointer;
+}
