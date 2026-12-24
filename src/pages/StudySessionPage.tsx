@@ -4,6 +4,8 @@ import mugHot from '../assets/icons/mug-hot.svg'
 import playWhite from '../assets/icons/play-white.svg'
 import stop from '../assets/icons/stop.svg'
 import { errorMessage } from '../api/client'
+import { listDevices } from '../api/devices'
+import { getNotificationSettings } from '../api/settings'
 import {
   endSession,
   getActivities,
@@ -14,8 +16,14 @@ import {
 import ActivityTimeline from '../components/ActivityTimeline'
 import ui from '../components/ui.module.css'
 import { useElapsed } from '../hooks/useElapsed'
-import { useHelperStatus } from '../hooks/useHelperStatus'
-import type { Activity, Classification, StudySession as Session } from '../types'
+import {
+  isPhonePlatform,
+  type Activity,
+  type Classification,
+  type Device,
+  type NotificationSettings,
+  type StudySession as Session,
+} from '../types'
 import {
   formatClock,
   formatHM,
@@ -28,22 +36,53 @@ export default function StudySession() {
   const id = Number(useParams().sessionId)
   const navigate = useNavigate()
   const [session, setSession] = useState<Session | null>(null)
-  const helper = useHelperStatus()
   const [activities, setActivities] = useState<Activity[]>([])
+  // null = 아직 /api/devices 응답 전. 초기 로딩 중에는 Helper 안내 배너를 보여 주지 않는다
+  const [devices, setDevices] = useState<Device[] | null>(null)
+  const [alertCfg, setAlertCfg] = useState<NotificationSettings | null>(null)
+  const [preview, setPreview] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const elapsed = useElapsed(session)
 
   const refresh = useCallback(async () => {
     try {
-      const [s, a] = await Promise.all([getSession(id), getActivities(id)])
+      const [s, a, d] = await Promise.all([
+        getSession(id),
+        getActivities(id),
+        listDevices().catch(() => [] as Device[]),
+      ])
       setSession(s)
       setActivities(a)
+      setDevices(d)
       setError(null)
     } catch (e) {
       setError(errorMessage(e))
     }
   }, [id])
+
+  // 알림 설정은 세션 중 바뀌지 않으니 한 번만 읽는다
+  useEffect(() => {
+    void getNotificationSettings().then(setAlertCfg)
+  }, [])
+
+  // 알림 미리보기 토스트는 3초 뒤 자동으로 사라진다
+  useEffect(() => {
+    if (!preview) return
+    const t = window.setTimeout(() => setPreview(false), 3000)
+    return () => window.clearTimeout(t)
+  }, [preview])
+
+  const helperDevice =
+    (devices ?? []).find((d) => !isPhonePlatform(d.platform) && d.status === 'CONNECTED') ?? null
+  const phoneDevice =
+    (devices ?? []).find((d) => isPhonePlatform(d.platform) && d.status === 'CONNECTED') ?? null
+  const devicesLoaded = devices !== null
+  const alertLabel = alertCfg
+    ? alertCfg.enabled
+      ? `딴짓 알림 ${alertCfg.firstAlertSeconds}초`
+      : '딴짓 알림 꺼짐'
+    : null
 
   useEffect(() => {
     if (!Number.isFinite(id)) return
@@ -130,10 +169,33 @@ export default function StudySession() {
         <span className={`${styles.status} ${paused ? styles.statusPaused : ''}`}>
           <span className={styles.statusDot} aria-hidden="true" />
           {paused ? '휴식 중' : '기록 중'}
+          {devicesLoaded &&
+            ` · ${helperDevice ? 'Helper 연결됨' : 'Helper 없이 브라우저 탭만 기록 중'}`}
         </span>
+        <div className={styles.headRight}>
+          {/* 서버와 주기적으로 통신하고 있으면 실시간 연결 상태로 간주한다 */}
+          <span title="세션 상태를 주기적으로 서버와 맞추고 있어요">
+            {error ? '재연결 중…' : '실시간 연결됨'}
+          </span>
+          {phoneDevice && <span>휴대폰 연결 완료</span>}
+          <button
+            type="button"
+            className={styles.previewBtn}
+            onClick={() => setPreview(true)}
+          >
+            알림 미리보기
+          </button>
+        </div>
       </header>
 
-      {helper.loaded && !helper.connected && (
+      {preview && (
+        <div className={styles.previewToast} role="status" aria-live="polite">
+          <b>딴짓이 감지됐어요</b>
+          <p>지금 쓰는 프로그램을 잠깐 확인해 보세요.</p>
+        </div>
+      )}
+
+      {devicesLoaded && !helperDevice && (
         <section className={styles.banner} aria-label="기기 연결 안내">
           <span className={styles.bannerDot} aria-hidden="true" />
           <div className={styles.bannerText}>
@@ -157,7 +219,9 @@ export default function StudySession() {
           <div className={styles.timer} role="timer" aria-label="공부 시간">
             {formatClock(elapsed.studySeconds)}
           </div>
-          <div className={styles.meta}>{formatHM(t0)} 시작</div>
+          <div className={styles.meta}>
+            {formatHM(t0)} 시작{alertLabel ? ` · ${alertLabel}` : ''}
+          </div>
         </div>
         <div className={styles.focusSide}>
           <div className={styles.actions}>
