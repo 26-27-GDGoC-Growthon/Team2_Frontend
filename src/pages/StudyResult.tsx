@@ -9,7 +9,7 @@ import { formatHM, formatKoreanDuration } from '../utils/format'
 import styles from './StudyResult.module.css'
 
 // 세션 완료 직후 화면. 축하 히어로 + 공용 ResultView + 자동저장 메모 + 하단 액션.
-// 분류 집계·시간순·프로그램별 섹션은 ResultView로 이동(SessionDetail과 공유).
+// 분류 집계+시간순+프로그램별 섹션은 ResultView로 이동(SessionDetail과 공유).
 
 export default function StudyResult() {
   const params = useParams<{ sessionId: string }>()
