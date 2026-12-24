@@ -9,7 +9,7 @@ const MENU = [
   { to: '/study/setup', label: '공부 시작' },
   { to: '/history',  label: '공부 기록' },
   // { to: '/settings', label: '설정' },         2.12에서 열기
-  // { label: '통계', to: '/analytics' },      //  2.11에서 열림
+  { label: '통계', to: '/analytics' },      //  2.11에서 열림
   { label: '기기 연결', to: '/devices' },   //  2.10에서 열림
 ]
 

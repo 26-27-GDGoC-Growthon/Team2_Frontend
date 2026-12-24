@@ -1,0 +1,236 @@
+/* 통계 화면. 기간 토글 -> 요약 카드 -> 일별 막대 -> 분류 비율 세로 흐름 */
+
+.page {
+  padding: 40px 48px;
+  max-width: 960px;
+}
+.error {
+  color: #c0392b;
+  margin-bottom: 12px;
+}
+.loading {
+  color: var(--zinc-500);
+}
+
+/* 섹션/빈 상태 공용 */
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--zinc-500);
+  background: var(--zinc-50);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+}
+
+/* 제목과 기간 토글을 한 줄에 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--zinc-900);
+}
+
+/* 기간 토글(알약형) */
+.toggle {
+  display: inline-flex;
+  background: var(--zinc-100);
+  padding: 4px;
+  border-radius: 999px;
+}
+.toggleBtn {
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--zinc-600);
+  border: none;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.active {
+  background: var(--white);
+  color: var(--brand);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* 요약 3카드 */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.card {
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+}
+.cardLabel {
+  font-size: 12px;
+  color: var(--zinc-600);
+  font-weight: 600;
+}
+.cardValue {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--zinc-900);
+  font-variant-numeric: tabular-nums;
+}
+.valueGreen {
+  color: var(--brand);
+}
+.cardMeta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+
+/* 섹션 카드 */
+.section {
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--zinc-800);
+  margin-bottom: 16px;
+}
+
+/* 일별 막대 */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 180px;
+  margin-bottom: 12px;
+}
+.barCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-width: 18px;
+}
+.barWrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: var(--zinc-50);
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.barStudy {
+  width: 100%;
+  background: var(--cls-study);
+}
+.barDistraction {
+  width: 100%;
+  background: var(--cls-distraction);
+}
+.barLabel {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--zinc-500);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 범례(막대용) */
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--zinc-700);
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 분류 비율 가로 바(공부/딴짓/휴식 3세그먼트) */
+.ratioBar {
+  display: flex;
+  width: 100%;
+  height: 24px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--zinc-100);
+}
+.segStudy,
+.segDistraction,
+.segBreak {
+  display: block;
+  height: 100%;
+}
+.segStudy {
+  background: var(--cls-study);
+}
+.segDistraction {
+  background: var(--cls-distraction);
+}
+.segBreak {
+  background: var(--cls-break);
+}
+
+/* 분류 비율 범례 */
+.ratioLegend {
+  margin-top: 12px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--zinc-700);
+}
+.ratioLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 범례 색 샘플 */
+.swStudy,
+.swDistraction,
+.swBreak {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.swStudy {
+  background: var(--cls-study);
+}
+.swDistraction {
+  background: var(--cls-distraction);
+}
+.swBreak {
+  background: var(--cls-break);
+}
+
+/* 좁은 화면 */
+@media (max-width: 720px) {
+  .page {
+    padding: 24px 20px;
+  }
+  .stats {
+    grid-template-columns: 1fr;
+  }
+  .bars {
+    height: 140px;
+  }
+}
