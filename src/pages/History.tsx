@@ -7,7 +7,7 @@ import { formatHM, formatKoreanDuration, studyTypeText } from '../utils/format'
 import styles from './History.module.css'
 
 // 공부 기록 목록. 간소판: 서버가 내려준 최신 세션들을 카드 형태로 세로 나열.
-// 날짜 그룹핑(오늘/이번 주/이번 달), 필터, 정렬 토글은 Step 3.x에서.
+// 날짜 그룹핑(오늘/이번 주/이번 달), 필터, 정렬 토글은  3에서.
 export default function History() {
   const [sessions, setSessions] = useState<StudySession[]>([])
   const [error, setError] = useState<string | null>(null)

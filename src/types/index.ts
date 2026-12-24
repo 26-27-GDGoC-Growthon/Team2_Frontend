@@ -68,3 +68,37 @@ export interface ApiError {
   code: string
   message: string
 }
+
+/*여기부터는 기기관련 타입 정의입니다. */
+
+// 기기 플랫폼. Helper(PC)와 휴대폰 둘 다 같은 Device로 다룬다.
+export type DevicePlatform = 'MACOS' | 'WINDOWS' | 'IOS' | 'ANDROID'
+
+// 기기 상태. CONNECTED는 지금 열려 있고 하트비트가 도는 상태.
+export type DeviceStatus = 'CONNECTED' | 'DISCONNECTED'
+
+// 페어링 종류(PC Helper용 / 휴대폰용). 둘은 따로 관리되고 서로의 코드를 쓸 수 없다.
+export type PairingKind = 'DESKTOP' | 'PHONE'
+
+// 사용자 계정에 연결된 기기 1건. Helper 버전과 마지막 접속 시각이 상태 판단에 쓰인다.
+export interface Device {
+  id: number
+  platform: DevicePlatform
+  deviceName: string
+  helperVersion?: string | null
+  status: DeviceStatus
+  createdAt: string
+  lastSeenAt?: string | null
+}
+
+// 일회용 페어링 코드. 10분 지나면 자동으로 무효.
+export interface Pairing {
+  code: string
+  kind: PairingKind
+  expiresAt: string
+}
+
+// 휴대폰 플랫폼 판별 유틸. 이후 해당 함수를 재사용.
+export function isPhonePlatform(p: DevicePlatform): boolean {
+  return p === 'IOS' || p === 'ANDROID'
+}

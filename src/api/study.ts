@@ -3,7 +3,7 @@ import { api } from './client'
 import type { Activity, StudySession } from '../types'
 
 // 공부 세션 관련 서버 호출을 한자리에 모은다.
-// Step 2.6에서는 시작+조회만 있었는데, 이번 PR에서 진행 화면이 쓰는 폴링+휴식+종료를 추가했다.
+//  2.6에서는 시작+조회만 있었는데, 이번 PR에서 진행 화면이 쓰는 폴링+휴식+종료를 추가했다.
 
 export interface StartSessionBody {
   goal: string

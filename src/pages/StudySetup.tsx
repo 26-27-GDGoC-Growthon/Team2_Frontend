@@ -18,7 +18,7 @@ const STUDY_TYPES: { value: StudyType; label: string }[] = [
 ]
 
 // 공부 시작 설정 화면. 목표와 유형을 입력받아 세션을 만들고 진행 화면으로 이동한다.
-// 이미 진행 중인 세션이 있는지는 아직 검사하지 않는다 — Step 2.7에서 "복구" 흐름을 붙일 때 함께 처리.
+// 이미 진행 중인 세션이 있는지는 아직 검사하지 않는다 —  2.7에서 "복구" 흐름을 붙일 때 함께 처리.
 export default function StudySetup() {
   const navigate = useNavigate()
   const setSession = useSessionStore((s) => s.setSession)
