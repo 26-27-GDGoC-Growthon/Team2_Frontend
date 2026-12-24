@@ -1,0 +1,101 @@
+/* 설정 화면. 카드 세로 스택 */
+
+.page {
+  padding: 40px 48px;
+  max-width: 720px;
+}
+.title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--zinc-900);
+  margin-bottom: 20px;
+}
+
+/* 카드 공용 */
+.card {
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+  margin-bottom: 16px;
+}
+.h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--zinc-800);
+  margin-bottom: 12px;
+}
+
+/* 프로필 행: 라벨-값 좌우 정렬 */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--zinc-100);
+}
+.row:first-of-type {
+  border-top: none;
+}
+.label {
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--zinc-800);
+}
+
+/* 토글 설명 */
+.desc {
+  font-size: 13px;
+  color: var(--zinc-500);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+/* 토글 행: 라벨 + 체크박스 */
+.toggleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--zinc-800);
+  cursor: pointer;
+}
+.toggleRow input {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* 에러 메시지 */
+.error {
+  margin-top: 8px;
+  color: #c0392b;
+  font-size: 13px;
+}
+
+/* 위험 액션(로그아웃) */
+.danger {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  color: #c0392b;
+  border: 1px solid #f1c3bc;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.danger:hover {
+  background: #fdecea;
+}
+
+/* 좁은 화면 */
+@media (max-width: 720px) {
+  .page {
+    padding: 24px 20px;
+  }
+}

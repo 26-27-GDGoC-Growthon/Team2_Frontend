@@ -15,6 +15,7 @@ export interface User {
   nickname: string
   /** 소셜 로그인 프로필 사진(없을 수 있음) */
   avatarUrl?: string | null
+  aiConsent: boolean  // AI 분류 동의 여부
 }
 
 // 로그인/회원가입/토큰 갱신 공통 응답

@@ -23,7 +23,7 @@ function rangeDates(range: Range): { from: string; to: string; label: string } {
 const DOW = ['일', '월', '화', '수', '목', '금', '토']
 
 // 통계 간소판: 기간 토글 + 요약 3카드 + 일별 막대 + 분류 비율 바(공부/딴짓/휴식 3종).
-// UNKNOWN은 과도기 상태라 UI에 노출하지 않는다(Demo와 동일 방침).
+// UNKNOWN은 과도기 상태라 UI에 노출하지 않는다
 // 차트 라이브러리는 아직 안 쓰고 CSS로만. Step 3.x에서 교체 여지.
 export default function Analytics() {
   const [range, setRange] = useState<Range>('week')
@@ -57,7 +57,7 @@ export default function Analytics() {
     )
   }, [stats])
 
-  // 공부 비율 공식: 공부 / (공부 + 딴짓 + 휴식) × 100 (Demo 방식, UNKNOWN 제외).
+  // 공부 비율 공식: 공부 / (공부 + 딴짓 + 휴식) × 100 (UNKNOWN 제외).
   const denom =
     (stats?.totalStudySeconds ?? 0) +
     (stats?.totalDistractionSeconds ?? 0) +

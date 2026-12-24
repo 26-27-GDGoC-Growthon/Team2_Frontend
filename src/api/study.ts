@@ -55,7 +55,7 @@ export async function endSession(sessionId: number): Promise<StudySession> {
   return res.data
 }
 
-// 세션 필드 업데이트(범용 PATCH). 지금은 메모만 쓰지만 Demo처럼 일반 PATCH로 열어 둬서
+// 세션 필드 업데이트(범용 PATCH). 지금은 메모만 쓰지만 기존처럼 일반 PATCH로 열어 둬서
 // 앞으로 다른 세션 필드도 같은 함수로 수정하도록.
 export async function updateSession(
   sessionId: number,
