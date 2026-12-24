@@ -1,5 +1,49 @@
 /* 공통 UI 스타일. 여러 페이지가 공유 */
 
+.card {
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--brand);
+  color: var(--white);
+  border: 1px solid var(--zinc-900);
+  border-radius: var(--radius-control);
+  padding: 12px 20px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.STUDY_ESTIMATED {
+  background: var(--brand);
+  color: var(--white);
+  border-color: var(--brand);
+}
+.DISTRACTION_CANDIDATE {
+  background: var(--zinc-100);
+}
+.UNKNOWN {
+  border-style: dashed;
+}
+.BREAK {
+  color: var(--zinc-500);
+}
+
 .error {
   padding: 12px 16px;
   background: #fdecea;
