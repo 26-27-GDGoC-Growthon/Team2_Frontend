@@ -33,3 +33,16 @@ export async function me(): Promise<User> {
 export async function updateAiConsent(enabled: boolean): Promise<void> {
   await api.post('/api/users/me/ai-consent', { enabled })
 }
+
+// 서버가 켜 둔 소셜 로그인 제공자 목록. 하나도 없으면 로그인 화면에 소셜 버튼이 뜨지 않는다
+export const listOAuthProviders = () =>
+  api
+    .get<{ provider: string }[]>('/api/auth/oauth/providers')
+    .then((r) => r.data.map((p) => p.provider))
+    .catch(() => [] as string[])
+
+// 소셜 로그인 성공 뒤 서버가 리다이렉트로 돌려준 일회용 코드를 토큰으로 바꾼다
+export const exchangeOAuthCode = (code: string) =>
+  api
+    .post<TokenResponse>('/api/auth/oauth/exchange', { code })
+    .then((r) => r.data)

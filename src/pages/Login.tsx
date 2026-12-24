@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { login } from '../api/auth'
 import { AuthField, PasswordField } from '../components/AuthField'
 import AuthLayout from '../components/AuthLayout'
+import SocialLogin from '../components/SocialLogin'
 import { useAuthStore } from '../stores/authStore'
 import { afterLoginPath } from '../utils/afterLogin'
 import { authErrorMessage, validateEmail } from '../utils/authForm'
@@ -118,6 +119,7 @@ export default function Login() {
           {loading ? '로그인하는 중…' : '로그인'}
         </button>
       </form>
+      <SocialLogin />
     </AuthLayout>
   )
 }
