@@ -7,7 +7,7 @@ import type { Activity, StudySession } from '../types'
 import ResultView from '../components/ResultView'
 import { formatHM, formatKoreanDuration } from '../utils/format'
 import styles from './StudyResult.module.css'
-
+import Skeleton from '../components/Skeleton'
 // 세션 완료 직후 화면. 축하 히어로 + 공용 ResultView + 자동저장 메모 + 하단 액션.
 // 분류 집계+시간순+프로그램별 섹션은 ResultView로 이동(SessionDetail과 공유).
 
@@ -64,7 +64,21 @@ export default function StudyResult() {
   }
 
   if (error) return <div className={styles.loading}>{error}</div>
-  if (!session) return <div className={styles.loading}>불러오는 중…</div>
+  if (!session) {
+  return (
+    <div className={styles.page}>
+      <div className={styles.skeletonHero}>
+        <Skeleton width="60%" height={24} />
+        <Skeleton width="40%" height={14} />
+      </div>
+      <div className={styles.skeletonStats}>
+        <Skeleton height={92} />
+        <Skeleton height={92} />
+        <Skeleton height={92} />
+      </div>
+    </div>
+  )
+}
 
   // 전체 세션 길이. 완료 직후 화면이라 endedAt이 없으면 길이 0으로 둔다(Date.now 호출 회피).
   const startMs = new Date(session.startedAt).getTime()
