@@ -1,140 +1,188 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import axios from 'axios'
+import check from '../assets/icons/check.svg'
+import { errorMessage } from '../api/client'
 import { getActivities, getSession, updateSession } from '../api/study'
+import ui from '../components/ui.module.css'
 import { useAuthStore } from '../stores/authStore'
-import type { Activity, StudySession } from '../types'
-import ResultView from '../components/ResultView'
-import { formatHM, formatKoreanDuration } from '../utils/format'
+import type { Activity, Classification, StudySession } from '../types'
+import Hero from './StudyResult/Hero'
+import Composition, { type Part } from './StudyResult/Composition'
+import TimelineList from './StudyResult/TimelineList'
+import Usage from './StudyResult/Usage'
+import { DOT } from './StudyResult/types'
 import styles from './StudyResult.module.css'
-import Skeleton from '../components/Skeleton'
-// 세션 완료 직후 화면. 축하 히어로 + 공용 ResultView + 자동저장 메모 + 하단 액션.
-// 분류 집계+시간순+프로그램별 섹션은 ResultView로 이동(SessionDetail과 공유).
 
+// 세션 완료 직후 화면. 데이터 로드와 소감 저장을 담당하고, 각 섹션은 하위 컴포넌트가 그린다
 export default function StudyResult() {
-  const params = useParams<{ sessionId: string }>()
-  // API가 number id를 받으므로 변환. 숫자가 아니면 로드하지 않는다.
-  const sessionId = params.sessionId ? Number(params.sessionId) : NaN
-
-  const navigate = useNavigate()
+  const id = Number(useParams().sessionId)
   const user = useAuthStore((s) => s.user)
-
   const [session, setSession] = useState<StudySession | null>(null)
   const [activities, setActivities] = useState<Activity[]>([])
-  const [memo, setMemo] = useState('')
-  const [memoStatus, setMemoStatus] =
-    useState<'idle' | 'saving' | 'saved'>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [memo, setMemo] = useState<string | null>(null)
+  const [memoState, setMemoState] =
+    useState<'idle' | 'saving' | 'saved'>('idle')
+  const navigate = useNavigate()
 
-  // 세션 메타와 활동 로그를 동시에 로드. 둘 중 하나 실패해도 공통 에러 표시.
+  const load = useCallback(async () => {
+    const [s, a] = await Promise.all([getSession(id), getActivities(id)])
+    setSession(s)
+    setMemo((m) => m ?? s.memo ?? '')
+    setActivities(a)
+  }, [id])
+
   useEffect(() => {
-    if (Number.isNaN(sessionId)) return
-    Promise.all([getSession(sessionId), getActivities(sessionId)])
-      .then(([s, a]) => {
-        setSession(s)
-        setActivities(a)
-        setMemo(s.memo ?? '')
-      })
-      .catch((err) => {
-        if (axios.isAxiosError(err) && err.response?.status === 401) {
-          setError('다시 로그인해 주세요.')
-        } else {
-          setError('결과를 불러올 수 없어요.')
-        }
-      })
-  }, [sessionId])
+    load().catch((e) => setError(errorMessage(e)))
+  }, [load])
 
-  // 메모 자동저장: 1초 디바운스. onChange에서 saving 상태를 세팅하므로
-  // effect는 저장 호출만 담당한다(set-state-in-effect 경고 회피).
+  // 소감 자동 저장
   useEffect(() => {
-    if (!session) return
-    if (memo === (session.memo ?? '')) return
-    const timer = setTimeout(() => {
-      updateSession(session.id, { memo })
-        .then(() => setMemoStatus('saved'))
-        .catch(() => setMemoStatus('idle'))
-    }, 1000)
-    return () => clearTimeout(timer)
-  }, [memo, session])
+    if (memo === null || !session || memo.trim() === (session.memo ?? ''))
+      return
+    setMemoState('saving')
+    const t = window.setTimeout(() => {
+      updateSession(id, { memo })
+        .then((u) => {
+          setSession((cur) => (cur ? { ...cur, memo: u.memo } : cur))
+          setMemoState('saved')
+        })
+        .catch(() => setMemoState('idle'))
+    }, 900)
+    return () => window.clearTimeout(t)
+  }, [memo, session, id])
 
-  // textarea 변경: 값 반영과 동시에 saving 상태를 세팅(렌더 외부 이벤트 핸들러).
-  function handleMemoChange(e: ChangeEvent<HTMLTextAreaElement>) {
-    setMemo(e.target.value)
-    setMemoStatus('saving')
+  async function saveAndLeave() {
+    setBusy(true)
+    try {
+      if ((memo ?? '').trim() !== (session?.memo ?? ''))
+        await updateSession(id, { memo: memo ?? '' })
+      navigate('/history')
+    } catch (e) {
+      setError(`소감을 저장하지 못했어요. ${errorMessage(e)}`)
+      setBusy(false)
+    }
   }
 
-  if (error) return <div className={styles.loading}>{error}</div>
-  if (!session) {
+  const breakdown = useMemo(() => {
+    const sum = (c: Classification) =>
+      activities
+        .filter((a) => a.effectiveClassification === c)
+        .reduce((acc, a) => acc + a.durationSeconds, 0)
+    return {
+      study: sum('STUDY_ESTIMATED'),
+      distraction: sum('DISTRACTION_CANDIDATE'),
+      brk: sum('BREAK'),
+    }
+  }, [activities])
+
+  const usage = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const a of activities) {
+      if (a.effectiveClassification === 'BREAK') continue
+      m.set(a.appName, (m.get(a.appName) ?? 0) + a.durationSeconds)
+    }
+    return [...m.entries()].sort((x, y) => y[1] - x[1])
+  }, [activities])
+
+  if (error) return <p className={ui.error}>{error}</p>
+  if (!session) return <p>불러오는 중…</p>
+
+  const breakSec = breakdown.brk
+  const parts: Part[] = [
+    {
+      key: 'study',
+      label: '공부 추정',
+      sec: breakdown.study,
+      color: DOT.STUDY_ESTIMATED,
+    },
+    {
+      key: 'dist',
+      label: '딴짓 후보',
+      sec: breakdown.distraction,
+      color: DOT.DISTRACTION_CANDIDATE,
+    },
+    { key: 'break', label: '휴식', sec: breakSec, color: DOT.BREAK },
+  ]
+  const total = parts.reduce((acc, p) => acc + p.sec, 0)
+  const ratio = total > 0 ? Math.round((breakdown.study / total) * 100) : 0
+  const confirmed = activities.filter(
+    (a) => a.userClassification !== null,
+  ).length
+  const distractionCount = activities.filter(
+    (a) => a.effectiveClassification === 'DISTRACTION_CANDIDATE',
+  ).length
+  const start = new Date(session.startedAt).getTime()
+  const end = session.endedAt ? new Date(session.endedAt).getTime() : start
+  const recordedSec = Math.max(0, (end - start) / 1000 - breakSec)
+
   return (
-    <div className={styles.page}>
-      <div className={styles.skeletonHero}>
-        <Skeleton width="60%" height={24} />
-        <Skeleton width="40%" height={14} />
-      </div>
-      <div className={styles.skeletonStats}>
-        <Skeleton height={92} />
-        <Skeleton height={92} />
-        <Skeleton height={92} />
-      </div>
-    </div>
-  )
-}
+    <>
+      <Hero
+        user={user}
+        session={session}
+        startMs={start}
+        recordedSec={recordedSec}
+        studySec={breakdown.study}
+        distractionCount={distractionCount}
+        hasActivities={activities.length > 0}
+      />
 
-  // 전체 세션 길이. 완료 직후 화면이라 endedAt이 없으면 길이 0으로 둔다(Date.now 호출 회피).
-  const startMs = new Date(session.startedAt).getTime()
-  const endMs = session.endedAt ? new Date(session.endedAt).getTime() : startMs
-  const totalSeconds = Math.max(0, Math.floor((endMs - startMs) / 1000))
-
-  return (
-    <div className={styles.page}>
-      {/* 히어로: 축하 메시지 + 시작 시각 + 전체 경과 */}
-      <section className={styles.hero}>
-        <h1 className={styles.heroTitle}>
-          {user?.nickname ?? '당신'}, 오늘도 수고했어요!
-        </h1>
-        <p className={styles.heroLead}>
-          {formatHM(startMs)}부터 {formatKoreanDuration(totalSeconds)} 동안 공부했어요.
-        </p>
-      </section>
-
-      {/* 공용 분석 뷰: 3-stat / 분류 비율 / 시간순 / 프로그램별 */}
-     <ResultView session={session} activities={activities} />
-
-      {/* 자동저장 메모 */}
-      <section className={styles.memo}>
-        <div className={styles.memoHead}>
-          <h2 className={styles.h2}>오늘의 메모</h2>
-          <span className={styles.memoState} aria-live="polite">
-            {memoStatus === 'saving' && '저장 중…'}
-            {memoStatus === 'saved' && '저장됨'}
+      <section className={styles.memoCard} aria-label="한 줄 소감">
+        <h2 className={styles.memoTitle}>
+          한 줄 소감
+          <span className={styles.memoHint}>
+            선택, 적으면 자동으로 저장돼요
           </span>
-        </div>
+        </h2>
         <textarea
-          className={styles.memoInput}
-          value={memo}
-          onChange={handleMemoChange}
-          placeholder="오늘의 공부에서 느낀 점이나 다음에 할 일을 적어 보세요."
-          rows={5}
+          className={styles.memo}
+          placeholder="아쉬운 점이나 다음에 할 일을 적어 보세요"
+          aria-label="한 줄 소감"
+          maxLength={1000}
+          value={memo ?? ''}
+          onChange={(e) => setMemo(e.target.value)}
         />
+        <div className={styles.memoState} aria-live="polite">
+          {memoState === 'saving'
+            ? '저장하는 중…'
+            : memoState === 'saved'
+              ? '저장했어요'
+              : ''}
+        </div>
       </section>
 
-      {/* 하단 액션: 보조 + 주 버튼 */}
-      <div className={styles.actions}>
+      {activities.length > 0 && (
+        <>
+          <Composition
+            activities={activities}
+            startMs={start}
+            endMs={end}
+            parts={parts}
+            total={total}
+            ratio={ratio}
+          />
+          <TimelineList activities={activities} confirmed={confirmed} />
+          <Usage usage={usage} breakSec={breakSec} />
+        </>
+      )}
+
+      <div className={styles.save}>
+        {error && (
+          <p className={ui.error} role="alert">
+            {error}
+          </p>
+        )}
         <button
-          className={styles.secondary}
-          onClick={() => navigate('/history')}
-          type="button"
+          className={styles.saveBtn}
+          disabled={busy}
+          onClick={() => void saveAndLeave()}
         >
-          공부 기록 보기
-        </button>
-        <button
-          className={styles.primary}
-          onClick={() => navigate('/dashboard')}
-          type="button"
-        >
-          대시보드로
+          <img src={check} alt="" width={11} />
+          완료
         </button>
       </div>
-    </div>
+    </>
   )
 }
