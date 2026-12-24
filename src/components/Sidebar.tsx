@@ -1,53 +1,74 @@
-import { NavLink, useNavigate } from 'react-router-dom'
-import styles from './Sidebar.module.css'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore'
+import styles from './Sidebar.module.css'
 
-// 이전 PR에서는 MENU에 대시보드만 있었다. 공부 시작 페이지가 생겼으므로 메뉴를 하나 구현.
-// 이전 PR에서는 MENU에 대시보드만 있었다. 공부 시작 페이지가 생겼으니 메뉴를 하나 연다.
+// 사이드바 메뉴. '설정'은 Step 2.12에서 추가된 라우트.
 const MENU = [
-  { to: '/dashboard', label: '대시보드' },
-  { to: '/study/setup', label: '공부 시작' },
-  { to: '/history',  label: '공부 기록' },
-  { to: '/program-rules', label: '프로그램 규칙' },
-  { to: '/settings', label: '설정' },
-  { to: '/analytics', label: '통계', },
-  { to: '/devices' , label: '기기 연결', },
+  { label: '대시보드', to: '/dashboard' },
+  { label: '공부 시작', to: '/study/setup' },
+  { label: '공부 기록', to: '/history' },
+  { label: '기기 연결', to: '/devices' },
+  { label: '통계', to: '/analytics' },
+  { label: '프로그램 규칙', to: '/program-rules' },
+  { label: '설정', to: '/settings' },
 ]
 
 export default function Sidebar() {
-  const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const clear = useAuthStore((s) => s.clear)
+  const navigate = useNavigate()
 
-  // 로그아웃 후에는 랜딩으로 보낸다. 토큰 비우고 나면 ProtectedRoute가 자동으로 /login으로 돌리긴 하지만,
-  // 명시적으로 랜딩을 거쳐 "다시 시작하기" 느낌을 주는 편이 자연스러움.
+  // 아바타 자리채움. 닉네임 첫 글자 → 없으면 이메일 첫 글자 → 그래도 없으면 물음표.
+  const initial = (user?.nickname?.[0] ?? user?.email?.[0] ?? '?').toUpperCase()
+
   function handleLogout() {
     clear()
-    navigate('/', { replace: true })
+    navigate('/login')
   }
 
   return (
     <aside className={styles.sidebar}>
-      <NavLink to="/dashboard" className={styles.brand}>공과사</NavLink>
+      {/* 상단 브랜드: 심볼 + 이름. 클릭 시 대시보드로 복귀 */}
+      <Link to="/dashboard" className={styles.brand}>
+        <span className={styles.logo} aria-hidden>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M4 5c0-1 1-2 2-2h12c1 0 2 1 2 2v14c0 1-1 2-2 2H6c-1 0-2-1-2-2V5z" />
+            <path d="M8 7h8M8 11h8M8 15h5" strokeLinecap="round" />
+          </svg>
+        </span>
+        <span className={styles.brandText}>공과사</span>
+      </Link>
 
-      <nav className={styles.nav} aria-label="주 메뉴">
-        {MENU.map((item) => (
+      {/* 메인 메뉴 */}
+      <nav className={styles.nav}>
+        {MENU.map((m) => (
           <NavLink
-            key={item.to}
-            to={item.to}
+            key={m.to}
+            to={m.to}
             className={({ isActive }) =>
               isActive ? `${styles.navItem} ${styles.navActive}` : styles.navItem
             }
           >
-            {item.label}
+            {m.label}
           </NavLink>
         ))}
       </nav>
 
-      {/* 하단 사용자 블록: 닉네임 + 로그아웃 */}
+      {/* 하단 사용자 영역 */}
       <div className={styles.user}>
-        <p className={styles.userName}>{user?.nickname ?? '손님'}</p>
-        <button type="button" className={styles.logout} onClick={handleLogout}>
+        <div className={styles.userRow}>
+          <span className={styles.avatar}>{initial}</span>
+          <span className={styles.userMeta}>
+            <span className={styles.userName}>{user?.nickname ?? '사용자'}</span>
+            <span className={styles.userEmail}>{user?.email ?? ''}</span>
+          </span>
+        </div>
+        <button className={styles.logout} onClick={handleLogout} type="button">
           로그아웃
         </button>
       </div>
