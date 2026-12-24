@@ -1,102 +1,161 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { signup, updateAiConsent } from '../api/auth'
+import AiConsentFields from '../components/AiConsentFields'
+import { AuthField, PasswordField } from '../components/AuthField'
 import AuthLayout from '../components/AuthLayout'
-import styles from './Signup.module.css'
-import { signup } from '../api/auth'
 import { useAuthStore } from '../stores/authStore'
-import type { ApiError } from '../types'
+import { afterLoginPath } from '../utils/afterLogin'
+import { authErrorMessage, validateEmail } from '../utils/authForm'
+import styles from './auth.module.css'
 
-// 로그인과 같은 구조. 회원가입 성공 시 즉시 로그인 상태가 되어 대시보드로 보낸다
-// (서버가 가입 응답에 TokenResponse를 함께 돌려주는 전제).
+const MIN = 8
+const MAX = 72
+
+// 회원가입 화면
+// Team2 백엔드 signup은 {email, password, nickname} 3필드만 받아 TokenResponse를 돌려준다
+// AI 판단 동의(programConsent)는 가입 성공 뒤 updateAiConsent로 반영한다
+// 페이지 제목 판단(contentConsent)은 백엔드 B 단계에서 추가될 예정이라 지금은 UI에만 둔다
 export default function Signup() {
-  const navigate = useNavigate()
-  const setAuth = useAuthStore((s) => s.setAuth)
-
-  const [nickname, setNickname] = useState('')
   const [email, setEmail] = useState('')
+  const [nickname, setNickname] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
+  const [touched, setTouched] = useState({
+    email: false,
+    nickname: false,
+    password: false,
+  })
+  const [error, setError] = useState<{ text: string; code?: string } | null>(
+    null,
+  )
+  const [loading, setLoading] = useState(false)
+  const [programConsent, setProgramConsent] = useState(false)
+  const [contentConsent, setContentConsent] = useState(false)
+  const setAuth = useAuthStore((s) => s.setAuth)
+  const navigate = useNavigate()
+  const formRef = useRef<HTMLFormElement>(null)
 
-  async function handleSubmit(e: FormEvent) {
+  const emailError = touched.email ? validateEmail(email) : null
+  const nicknameError =
+    touched.nickname && !nickname.trim() ? '닉네임을 입력해 주세요.' : null
+  const longEnough = password.length >= MIN
+  const passwordError =
+    touched.password && !longEnough
+      ? `비밀번호는 ${MIN}자 이상이어야 해요.`
+      : null
+
+  async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!nickname || !email || !password) {
-      setError('모든 항목을 입력해 주세요.')
-      return
-    }
-    if (password.length < 8) {
-      setError('비밀번호는 8자 이상이어야 해요.')
-      return
-    }
+    setTouched({ email: true, nickname: true, password: true })
+    const bad = validateEmail(email)
+      ? 'input[type=email]'
+      : !nickname.trim()
+        ? 'input[name=nickname]'
+        : !longEnough
+          ? 'input[autocomplete=new-password]'
+          : null
+    if (bad)
+      return formRef.current?.querySelector<HTMLInputElement>(bad)?.focus()
+    setLoading(true)
     setError(null)
-    setSubmitting(true)
     try {
-      const res = await signup({ nickname, email, password })
+      const res = await signup({
+        email: email.trim(),
+        password,
+        nickname: nickname.trim(),
+      })
       setAuth(res)
-      navigate('/dashboard', { replace: true })
-    } catch (err) {
-      if (axios.isAxiosError<ApiError>(err) && err.response?.data?.message) {
-        setError(err.response.data.message)
-      } else {
-        setError('서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요.')
+      // 가입 성공 뒤 동의 반영. 실패해도 가입 자체는 성공이므로 홈 이동은 그대로
+      if (programConsent) {
+        await updateAiConsent(true).catch(() => undefined)
       }
-    } finally {
-      setSubmitting(false)
+      navigate(afterLoginPath(), { replace: true })
+    } catch (err) {
+      setError(authErrorMessage(err))
+      setLoading(false)
     }
   }
 
   return (
     <AuthLayout
-      title="회원가입"
-      subtitle="몇 가지만 입력하면 바로 시작할 수 있어요."
+      title="공부 기록을 시작해요"
+      subtitle="1분이면 가입할 수 있어요. 가입 후 바로 공부를 시작해 보세요."
       footer={
         <>
-          이미 계정이 있으신가요?{' '}
-          <Link to="/login" className={styles.inlineLink}>로그인</Link>
+          이미 계정이 있나요? <Link to="/login">로그인</Link>
         </>
       }
     >
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <label className={styles.field}>
-          <span className={styles.label}>닉네임</span>
-          <input
-            className={styles.input}
-            type="text"
-            autoComplete="nickname"
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-            placeholder="공과사"
-            disabled={submitting}
-          />
-        </label>
-        <label className={styles.field}>
-          <span className={styles.label}>이메일</span>
-          <input
-            className={styles.input}
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@example.com"
-            disabled={submitting}
-          />
-        </label>
-        <label className={styles.field}>
-          <span className={styles.label}>비밀번호</span>
-          <input
-            className={styles.input}
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            disabled={submitting}
-          />
-          <span className={styles.hint}>8자 이상</span>
-        </label>
-        {error && <p className={styles.error}>{error}</p>}
-        <button type="submit" className={styles.submit} disabled={submitting}>
-          {submitting ? '가입 중…' : '가입하고 시작하기'}
+      <form
+        ref={formRef}
+        className={styles.form}
+        onSubmit={(e) => void onSubmit(e)}
+        noValidate
+      >
+        {error && (
+          <p className={styles.alert} role="alert">
+            {error.text}{' '}
+            {error.code === 'EMAIL_ALREADY_EXISTS' && (
+              <Link to="/login">로그인하러 가기</Link>
+            )}
+          </p>
+        )}
+        <AuthField
+          label="이메일"
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="name@example.com"
+          autoFocus
+          value={email}
+          error={emailError}
+          onChange={(e) => setEmail(e.target.value)}
+          onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+        />
+        <AuthField
+          label="닉네임"
+          name="nickname"
+          autoComplete="nickname"
+          maxLength={50}
+          placeholder="화면에 표시될 이름"
+          value={nickname}
+          error={nicknameError}
+          onChange={(e) => setNickname(e.target.value)}
+          onBlur={() => setTouched((t) => ({ ...t, nickname: true }))}
+        />
+        <PasswordField
+          label="비밀번호"
+          name="password"
+          autoComplete="new-password"
+          maxLength={MAX}
+          placeholder={`${MIN}자 이상`}
+          value={password}
+          error={passwordError}
+          onChange={(e) => setPassword(e.target.value)}
+          onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+        />
+        <ul className={styles.rules} aria-label="비밀번호 조건">
+          <li className={longEnough ? styles.ok : ''}>
+            {MIN}자 이상
+            <span className="sr-only">{longEnough ? ' (충족)' : ''}</span>
+          </li>
+        </ul>
+        <AiConsentFields
+          program={programConsent}
+          content={contentConsent}
+          onProgram={setProgramConsent}
+          onContent={setContentConsent}
+        />
+        <button
+          className={styles.submit}
+          disabled={loading}
+          style={{ marginTop: 24 }}
+        >
+          {loading && <span className={styles.spinner} aria-hidden="true" />}
+          {loading ? '가입하는 중…' : '가입하기'}
         </button>
       </form>
     </AuthLayout>
