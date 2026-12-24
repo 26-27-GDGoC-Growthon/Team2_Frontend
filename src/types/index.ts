@@ -111,3 +111,71 @@ export interface StudyBreak {
   endedAt: string | null
   reason?: string | null
 }
+
+// 홈/분석에서 쓰는 비교 기간 지시자
+export type AnalysisPeriod = 'TODAY' | 'WEEK' | 'MONTH'
+
+// 전후 기간 대조를 위한 쌍
+export interface Compared {
+  current: number
+  previous: number
+}
+
+// 참조 코드 호환 분석 응답. Team2 현 백엔드에서는 timeOfDay/apps는 빈 값으로 채움
+export interface Analysis {
+  period: AnalysisPeriod
+  zone: string
+  from: string
+  to: string
+  days: { date: string; studySeconds: number; distractionCount: number }[]
+  studySeconds: Compared
+  distractionCount: Compared
+  avgFocusSeconds: Compared
+  completedSessions: number
+  avgSessionSeconds: number
+  timeOfDay: { label: string; startHour: number; endHour: number; count: number }[]
+  timeOfDayTotal: number
+  timeOfDayWeeks: number
+  apps: { appName: string; count: number; seconds: number }[]
+  appsTotal: number
+  // 개별 딴짓 후보 활동 수(distractionCount는 딴짓 흐름 횟수)
+  distractionActivityCount?: number
+}
+
+// 일별이 아닌 기간 요약. 오늘 카드 바/범례와 "첫 딴짓까지" 평균에 쓰인다
+export interface StatsSummary {
+  sessionCount: number
+  totalSessionSeconds: number
+  estimatedStudySeconds: number
+  confirmedStudySeconds: number
+  distractionCandidateSeconds: number
+  confirmedDistractionSeconds: number
+  breakSeconds: number
+  // 이어지는 딴짓 기록을 하나로 묶은 발생 횟수
+  distractionCount: number
+  firstDistraction: {
+    averageSeconds: number | null
+    sessionsWithDistraction: number
+    sessionsWithoutDistraction: number
+  }
+  // 개별 딴짓 후보 활동 수(distractionCount는 딴짓 흐름 횟수)
+  distractionActivityCount?: number
+}
+
+// 참조 코드 호환 알림/보관 설정. Team2 백엔드에 해당 엔드포인트가 아직 없어
+// 프런트에서 로컬 스텁으로 제공하고, 이후 백엔드가 붙으면 실 API로 교체한다
+export interface NotificationSettings {
+  enabled: boolean
+  firstAlertSeconds: number
+  repeatAlertSeconds: number
+  // 끝난 기록 보관 개월 수. 0이면 계속 보관
+  retentionMonths: number
+  // 프로그램 이름 AI 판단 동의(기본 꺼짐). 가입할 때 받는다
+  programCheckConsent: boolean
+  programCheckConsentAt: string | null
+  // 소셜 로그인으로 새로 만든 계정이 AI 판단 동의 화면을 아직 거치지 않았다
+  consentPending: boolean
+  // 애매한 경우의 페이지 제목 AI 판단 동의(기본 꺼짐). 가입할 때 받는다
+  contentCheckConsent: boolean
+  contentCheckConsentAt: string | null
+}
