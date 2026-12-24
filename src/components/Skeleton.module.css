@@ -1,0 +1,24 @@
+/* 로딩 자리의 스켈레톤 블록. shimmer 그라데이션으로 생기 있게 */
+
+.skeleton {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    var(--zinc-100) 0%,
+    var(--zinc-200) 50%,
+    var(--zinc-100) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s linear infinite;
+  border-radius: var(--radius-control);
+}
+
+/* 좌우로 흐르는 shimmer */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

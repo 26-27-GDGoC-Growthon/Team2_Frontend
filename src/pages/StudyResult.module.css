@@ -118,6 +118,9 @@
 
 /* 좁은 화면 */
 @media (max-width: 720px) {
+  .skeletonStats {
+  grid-template-columns: 1fr;
+}
   .page {
     padding: 24px 20px;
   }
@@ -131,4 +134,19 @@
   .secondary {
     width: 100%;
   }
+}
+
+/* 로딩 자리를 히어로와 3-stat 모양으로 흉내 내는 스켈레톤 레이아웃 */
+.skeletonHero {
+  padding: 32px;
+  background: var(--brand-soft);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.skeletonStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
 }
