@@ -38,3 +38,10 @@ export function errorMessage(err: unknown): string {
   if (err instanceof Error) return err.message
   return String(err)
 }
+
+// axios 응답 에러에서 백엔드가 내려 준 code 문자열(예: ACTIVE_SESSION_ALREADY_EXISTS)만 꺼낸다
+export function errorCode(err: unknown): string | undefined {
+  if (!axios.isAxiosError(err)) return undefined
+  const data = err.response?.data as { code?: string } | undefined
+  return data?.code
+}
