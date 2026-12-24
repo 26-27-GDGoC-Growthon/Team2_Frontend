@@ -47,6 +47,8 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           {/* 세션 복구 화면은 전체 화면 레이아웃이라 Layout 밖에 둔다 */}
           <Route path="/recover" element={<SessionRecovery />} />
+          {/* 설정: 디자인에 상단바가 없어 사이드바만 쓰는 전체 화면(Layout 밖) */}
+          <Route path="/settings" element={<Settings />} />
           <Route element={<Layout />}>
           <Route path="/devices" element={<DeviceConnect />} />
             <Route path="/dashboard" element={<Dashboard />} />
@@ -58,7 +60,6 @@ export default function App() {
             {/* 세션 종료 시 이쪽으로 리다이렉트. 실제 결과 화면은  2.8. */}
             <Route path="/study/result/:sessionId" element={<StudyResult />} />
             <Route path="/analytics" element={<Analytics />} />
-            <Route path="/settings" element={<Settings />} />
             <Route path="/program-rules" element={<ProgramRules />} />
             <Route path="/guide" element={<Guide />} />
             <Route path="/mypage" element={<MyPage />} />
