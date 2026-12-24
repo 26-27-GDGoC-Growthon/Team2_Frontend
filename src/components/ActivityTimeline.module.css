@@ -1,0 +1,27 @@
+/* 분류별 비율 가로 바. Demo의 시간 척도 타임라인을 간소화한 버전 */
+
+/* 둥근 끝처리로 배경을 가린 바 */
+.bar {
+  display: flex;
+  width: 100%;
+  height: 24px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--zinc-100);
+}
+
+/* 각 분류 세그먼트. width %를 inline으로 받는다 */
+.seg {
+  display: block;
+  height: 100%;
+}
+
+/* 활동이 없는 세션에 대한 안내 */
+.empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--zinc-500);
+  background: var(--zinc-50);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+}
