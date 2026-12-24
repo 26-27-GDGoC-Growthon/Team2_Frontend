@@ -60,7 +60,15 @@
   color: var(--zinc-500);
   font-size: 13px;
 }
-
+/* 시간 축 양 끝에 시작, 종료 시각 레이블 */
+.rangeLabels {
+  margin-top: 4px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--zinc-500);
+  font-variant-numeric: tabular-nums;
+}
 /* 분류 비율 범례 */
 .legend {
   margin-top: 12px;

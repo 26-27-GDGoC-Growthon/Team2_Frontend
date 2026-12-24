@@ -1,24 +1,25 @@
 import { useMemo } from 'react'
-import type { Activity, Classification } from '../types'
+import type { Activity, Classification, StudySession } from '../types'
 import ActivityTimeline from './ActivityTimeline'
 import { formatHM, formatKoreanDuration } from '../utils/format'
 import styles from './ResultView.module.css'
 
-// 결과+상세 공통 뷰. 활동 로그를 받아 3-stat / 분류 비율 / 시간순 / 프로그램별을 그린다.
-// 히어로+메모+액션 같은 페이지별 고유 영역은 호출 측에서 ResultView 바깥에 둔다.
+// 결과·상세 공통 뷰. 세션과 활동 로그를 받아 3-stat, 시간 축, 시간순, 프로그램별을 그린다.
+// 히어로, 메모, 액션 같은 페이지별 고유 영역은 호출 측에서 이 컴포넌트 바깥에 둔다.
 
 interface ResultViewProps {
+  session: StudySession
   activities: Activity[]
 }
 
-// 노출 분류(UNKNOWN 제외, Demo 방침과 동일)
+// 노출 분류(UNKNOWN 제외, Demo 방침과 동일).
 const VISIBLE: Classification[] = [
   'STUDY_ESTIMATED',
   'DISTRACTION_CANDIDATE',
   'BREAK',
 ]
 
-// 분류 라벨. UNKNOWN도 타입 완전성 때문에 유지하되 UI에선 노출 안 됨
+// 분류 라벨. UNKNOWN도 타입 완전성 때문에 유지하되 UI에선 노출 안 됨.
 const CLS_LABEL: Record<Classification, string> = {
   STUDY_ESTIMATED: '공부',
   DISTRACTION_CANDIDATE: '딴짓',
@@ -26,7 +27,7 @@ const CLS_LABEL: Record<Classification, string> = {
   UNKNOWN: '확인 필요',
 }
 
-// 색상도 ActivityTimeline과 동일 토큰(--cls-*)로 맞춘다
+// 색상도 ActivityTimeline과 같은 토큰으로 맞춘다.
 const CLS_DOT: Record<Classification, string> = {
   STUDY_ESTIMATED: 'var(--cls-study)',
   DISTRACTION_CANDIDATE: 'var(--cls-distraction)',
@@ -34,7 +35,7 @@ const CLS_DOT: Record<Classification, string> = {
   UNKNOWN: 'var(--cls-check)',
 }
 
-export default function ResultView({ activities }: ResultViewProps) {
+export default function ResultView({ session, activities }: ResultViewProps) {
   // 분류별 누적 초. effectiveClassification(사용자 override 반영된 최종값) 기준.
   const totals = useMemo(() => {
     const t: Record<Classification, number> = {
@@ -49,10 +50,10 @@ export default function ResultView({ activities }: ResultViewProps) {
     return t
   }, [activities])
 
-  // 공부 비율 분모 = 공부 + 딴짓 + 휴식 (Demo 공식, UNKNOWN 제외)
+  // 공부 비율 분모 = 공부 + 딴짓 + 휴식 (Demo 공식, UNKNOWN 제외).
   const recorded =
     totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.BREAK
-  // 기록한 시간 = 공부 + 딴짓 (휴식 제외)
+  // 기록한 시간 = 공부 + 딴짓 (휴식 제외).
   const recordedExBreak =
     totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE
   const studyRatio =
@@ -60,14 +61,16 @@ export default function ResultView({ activities }: ResultViewProps) {
       ? Math.round((totals.STUDY_ESTIMATED / recorded) * 100)
       : 0
 
-  // ActivityTimeline이 요구하는 총합. UNKNOWN도 포함해 바 전체 길이 산출에 쓰인다.
-  const timelineTotal =
-    totals.STUDY_ESTIMATED +
-    totals.DISTRACTION_CANDIDATE +
-    totals.BREAK +
-    totals.UNKNOWN
+  // 시간 축 범위. 진행 중 세션이라 endedAt이 없으면 가장 늦은 활동 종료 시각을 쓴다.
+  // Date.now를 쓰지 않아 렌더 purity를 유지한다.
+  const rangeStart = new Date(session.startedAt).getTime()
+  const rangeEnd = session.endedAt
+    ? new Date(session.endedAt).getTime()
+    : activities.length > 0
+      ? Math.max(...activities.map((a) => new Date(a.endedAt).getTime()))
+      : rangeStart
 
-  // 시간순 기록: 시작 시각 오름차순
+  // 시간순 기록: 시작 시각 오름차순.
   const sorted = useMemo(
     () =>
       [...activities].sort(
@@ -77,7 +80,7 @@ export default function ResultView({ activities }: ResultViewProps) {
     [activities],
   )
 
-  // 프로그램별 사용 시간: appName 기준 묶어 내림차순, 상위 10개만.
+  // 프로그램별 사용 시간: appName 기준 묶어 내림차순, 상위 10개.
   const byProgram = useMemo(() => {
     const map = new Map<string, number>()
     for (const a of activities) {
@@ -117,10 +120,18 @@ export default function ResultView({ activities }: ResultViewProps) {
         </div>
       </section>
 
-      {/* 분류 비율 바 + 범례 */}
+      {/* 시간 축 바 + 양 끝 시각 라벨 + 범례 */}
       <section className={styles.section}>
-        <h2 className={styles.h2}>분류 비율</h2>
-        <ActivityTimeline activities={activities} totalSeconds={timelineTotal} />
+        <h2 className={styles.h2}>시간 축</h2>
+        <ActivityTimeline
+          activities={activities}
+          rangeStart={rangeStart}
+          rangeEnd={rangeEnd}
+        />
+        <div className={styles.rangeLabels}>
+          <span>{formatHM(rangeStart)}</span>
+          <span>{formatHM(rangeEnd)}</span>
+        </div>
         <div className={styles.legend}>
           {VISIBLE.map((c) => (
             <span key={c} className={styles.legendItem}>
@@ -134,7 +145,7 @@ export default function ResultView({ activities }: ResultViewProps) {
         </div>
       </section>
 
-      {/* 시간순 기록: 시작 시각(HH:MM) + 점 + 앱 이름 + (분류+길이) */}
+      {/* 시간순 기록: 시작 시각, 점, 앱 이름, 분류와 길이 */}
       <section className={styles.section}>
         <h2 className={styles.h2}>시간순 기록</h2>
         {sorted.length === 0 ? (
@@ -153,8 +164,8 @@ export default function ResultView({ activities }: ResultViewProps) {
                 <span className={styles.eventBody}>
                   <span className={styles.eventName}>{a.appName}</span>
                   <span className={styles.eventMeta}>
-                    {CLS_LABEL[a.effectiveClassification]} +{' '}
-                    {formatKoreanDuration(a.durationSeconds)}
+                    {CLS_LABEL[a.effectiveClassification]} (
+                    {formatKoreanDuration(a.durationSeconds)})
                   </span>
                 </span>
               </li>
