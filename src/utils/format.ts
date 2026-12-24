@@ -26,6 +26,16 @@ export function formatHMS(ms: number): string {
   return `${hh}:${mm}:${ss}`
 }
 
+// 타이머용 "H:MM:SS" 또는 "MM:SS". 한 시간을 넘기면 시간 자리를 붙인다
+export function formatClock(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const ss = s % 60
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return h > 0 ? `${h}:${pad(m)}:${pad(ss)}` : `${pad(m)}:${pad(ss)}`
+}
+
 // 사람이 읽기 좋은 길이 표기. "0분"을 피하려고 1분 미만은 초 단위로.
 export function formatKoreanDuration(total: number): string {
   if (total <= 0) return '0초'
