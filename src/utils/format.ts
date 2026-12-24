@@ -36,11 +36,8 @@ export function formatCountdown(ms: number): string {
 // 타이머용 "H:MM:SS" 또는 "MM:SS". 한 시간을 넘기면 시간 자리를 붙인다
 export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds))
-  const h = Math.floor(s / 3600)
-  const m = Math.floor((s % 3600) / 60)
-  const ss = s % 60
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return h > 0 ? `${h}:${pad(m)}:${pad(ss)}` : `${pad(m)}:${pad(ss)}`
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`
 }
 
 // 초 → "1시간 32분" / "23분" 형태. 소수점 입력도 안전하게 정수로 환산한다
