@@ -5,7 +5,6 @@
   max-width: 960px;
 }
 
-/* 상단 히어로 */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -40,6 +39,7 @@
   font-weight: 600;
   color: var(--brand);
 }
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -57,6 +57,7 @@
   font-size: 14px;
   font-weight: 500;
 }
+
 .actions {
   display: flex;
   align-items: center;
@@ -64,8 +65,6 @@
   gap: 8px 16px;
   margin-top: 20px;
 }
-
-/* 공부 시작/이어서 공부 버튼 */
 .start {
   height: 56px;
   padding: 0 40px;
@@ -79,6 +78,7 @@
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
+  text-decoration: none;
 }
 .start:hover {
   background: var(--brand-hover);
@@ -102,7 +102,29 @@
   color: #b42318;
 }
 
-/* 오늘 카드 */
+.helperLine {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--zinc-600);
+}
+.helperLine a {
+  color: var(--zinc-900);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9a441;
+}
+.dotOn {
+  background: var(--brand);
+}
+
 .todayCard {
   padding: 28px;
   border-radius: 24px;
@@ -163,7 +185,49 @@
   color: var(--zinc-900);
 }
 
-/* 이번 주 섹션 */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 16px;
+  background: var(--white);
+}
+.bannerDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9a441;
+}
+.bannerText {
+  flex: 1;
+  min-width: 0;
+}
+.bannerTitle {
+  font-size: 16px;
+  font-weight: 700;
+}
+.bannerDesc {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.bannerBtn {
+  flex: none;
+  height: 44px;
+  padding: 0 24px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--zinc-300);
+  border-radius: 12px;
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .week {
   padding-top: 8px;
 }
@@ -181,17 +245,13 @@
 .more {
   font-size: 13px;
   color: var(--zinc-600);
+  text-decoration: none;
 }
 .weekGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   padding-top: 16px;
-}
-@media (max-width: 880px) {
-  .weekGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .statLabel {
   font-size: 13px;
@@ -205,4 +265,25 @@
 }
 .green {
   color: var(--brand);
+}
+
+.guide {
+  margin: 0;
+  font-size: 14px;
+  color: var(--zinc-600);
+}
+.guide a {
+  color: var(--zinc-900);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* 세션 시작 직후 전체 화면 플래시: 체크 애니메이션용 */
+.flashFull {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--white);
 }
