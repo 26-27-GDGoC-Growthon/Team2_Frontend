@@ -14,6 +14,7 @@ import {
 import ActivityTimeline from '../components/ActivityTimeline'
 import ui from '../components/ui.module.css'
 import { useElapsed } from '../hooks/useElapsed'
+import { useHelperStatus } from '../hooks/useHelperStatus'
 import type { Activity, Classification, StudySession as Session } from '../types'
 import {
   formatClock,
@@ -27,6 +28,7 @@ export default function StudySession() {
   const id = Number(useParams().sessionId)
   const navigate = useNavigate()
   const [session, setSession] = useState<Session | null>(null)
+  const helper = useHelperStatus()
   const [activities, setActivities] = useState<Activity[]>([])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -131,18 +133,20 @@ export default function StudySession() {
         </span>
       </header>
 
-      <section className={styles.banner} aria-label="기기 연결 안내">
-        <span className={styles.bannerDot} aria-hidden="true" />
-        <div className={styles.bannerText}>
-          <div className={styles.bannerTitle}>Helper를 연결하면 딴짓을 자동으로 찾아 줘요</div>
-          <div className={styles.bannerDesc}>
-            지금은 이 브라우저 탭 활동만 기록하고 있어요. 공부는 계속해도 돼요.
+      {helper.loaded && !helper.connected && (
+        <section className={styles.banner} aria-label="기기 연결 안내">
+          <span className={styles.bannerDot} aria-hidden="true" />
+          <div className={styles.bannerText}>
+            <div className={styles.bannerTitle}>Helper를 연결하면 딴짓을 자동으로 찾아 줘요</div>
+            <div className={styles.bannerDesc}>
+              지금은 이 브라우저 탭 활동만 기록하고 있어요. 공부는 계속해도 돼요.
+            </div>
           </div>
-        </div>
-        <Link to="/devices" className={styles.bannerBtn}>
-          연결하기
-        </Link>
-      </section>
+          <Link to="/devices" className={styles.bannerBtn}>
+            연결하기
+          </Link>
+        </section>
+      )}
 
       <section className={styles.focus} aria-label="타이머">
         <div className={styles.focusMain}>
