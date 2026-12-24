@@ -6,6 +6,7 @@ import { getAnalysis, getSummary, toDateParam } from '../api/statistics'
 import {
   getActiveSession,
   listSessions,
+  restartSessionClock,
   startSession,
 } from '../api/study'
 import playWhite from '../assets/icons/play-white.svg'
@@ -109,13 +110,20 @@ export default function Dashboard() {
     }
   }, [navigate])
 
-  // 시작 체크 화면이 끝나면 공부 화면으로 이동한다
+  // 시작 체크 화면이 끝나면 시작 시각을 지금으로 맞춘 뒤 공부 화면으로 이동한다
+  // (보여 주는 1.6초가 공부 시간에 들어가지 않게)
   useEffect(() => {
     if (startingId === null) return
+    let cancelled = false
     const t = window.setTimeout(() => {
-      navigate(`/study/session/${startingId}`)
+      void restartSessionClock(startingId)
+        .catch(() => undefined)
+        .then(() => !cancelled && navigate(`/study/session/${startingId}`))
     }, 1600)
-    return () => window.clearTimeout(t)
+    return () => {
+      cancelled = true
+      window.clearTimeout(t)
+    }
   }, [startingId, navigate])
 
   const last = useMemo(
