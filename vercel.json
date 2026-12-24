@@ -5,6 +5,14 @@
       "destination": "http://134.185.103.190:3000/api/:path*"
     },
     {
+      "source": "/downloads/:path*",
+      "destination": "http://134.185.103.190:3000/downloads/:path*"
+    },
+    {
+      "source": "/install",
+      "destination": "http://134.185.103.190:3000/install"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

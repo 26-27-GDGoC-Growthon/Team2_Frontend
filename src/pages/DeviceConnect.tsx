@@ -6,6 +6,10 @@ import circleExclamation from '../assets/icons/circle-exclamation.svg'
 import laptop from '../assets/icons/laptop.svg'
 import mobile from '../assets/icons/mobile.svg'
 import { createPairing, listDevices, revokeDevice } from '../api/devices'
+import HelperDownloads from '../components/HelperDownloads'
+import PhoneQrDialog from '../components/PhoneQrDialog'
+import { useDownloads } from '../hooks/useDownloads'
+import { useDevicePairing } from '../hooks/useDevicePairing'
 import type { Device, DevicePlatform, Pairing } from '../types'
 import styles from './DeviceConnect.module.css'
 
@@ -22,12 +26,6 @@ const STATES: { key: State; label: string }[] = [
   { key: 'WAITING', label: '연결 대기 중' },
   { key: 'CONNECTED', label: '연결 완료' },
   { key: 'LOST', label: '연결 끊김' },
-]
-
-// Helper 다운로드 링크. 실제 배포 주소가 정해지면 교체
-const HELPER_DOWNLOADS: { label: string; href: string; platform: DevicePlatform }[] = [
-  { label: 'macOS용 받기 (.dmg)', href: '#', platform: 'MACOS' },
-  { label: 'Windows용 받기 (.exe)', href: '#', platform: 'WINDOWS' },
 ]
 
 // 남은 시간 "MM:SS"
@@ -52,6 +50,10 @@ export default function DeviceConnect() {
   const [copied, setCopied] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // 휴대폰 연결 코드는 PC Helper와 따로 만들고 따로 만료된다
+  const phonePair = useDevicePairing('PHONE')
+  const [qrOpen, setQrOpen] = useState(false)
+  const downloads = useDownloads()
 
   const reload = useCallback(async () => {
     try {
@@ -187,12 +189,15 @@ export default function DeviceConnect() {
               <div className={styles.stepBody}>
                 <div className={styles.stepTitle}>Helper 내려받기</div>
                 <div className={styles.oses}>
-                  {HELPER_DOWNLOADS.map((f) => (
-                    <a key={f.platform} href={f.href} className={styles.os}>
-                      {f.label}
-                    </a>
-                  ))}
+                  <HelperDownloads files={downloads} className={styles.os} />
                 </div>
+                {downloads.length > 0 && (
+                  <div className={styles.stepDesc}>
+                    <a href="/install" style={{ textDecoration: 'underline' }}>
+                      자세한 설치 방법
+                    </a>
+                  </div>
+                )}
               </div>
             </li>
             <li className={styles.step}>
@@ -312,16 +317,25 @@ export default function DeviceConnect() {
             <span className={styles.optional}>선택 사항</span>
           </div>
           <p className={styles.asideDesc}>
-            휴대폰 QR 연결과 뒤집어서 시작은 다음 업데이트에서 지원해요. 지금은 PC Helper만 연결해요.
+            휴대폰을 QR로 연결하면 공과사 웹을 로그인 없이 바로 열 수 있어요.
           </p>
           <div className={styles.kv} style={{ borderBottom: 0 }}>
             <span>QR 코드</span>
-            <button className={styles.gen} disabled>
-              곧 지원
+            <button
+              className={styles.gen}
+              disabled={phonePair.busy}
+              onClick={() => {
+                void phonePair.makeCode()
+                setQrOpen(true)
+              }}
+            >
+              QR 코드 만들기
             </button>
           </div>
+          {phonePair.message && <p className={styles.msg}>{phonePair.message}</p>}
         </aside>
       </div>
+      {qrOpen && <PhoneQrDialog phone={phonePair} onClose={() => setQrOpen(false)} />}
     </>
   )
 }
