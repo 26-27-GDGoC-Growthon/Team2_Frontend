@@ -12,8 +12,10 @@ import {
   getSession,
   pauseSession,
   resumeSession,
+  updateActivity,
 } from '../api/study'
 import ActivityTimeline from '../components/ActivityTimeline'
+import DistractionAlert from '../components/DistractionAlert'
 import ui from '../components/ui.module.css'
 import { useElapsed } from '../hooks/useElapsed'
 import {
@@ -32,6 +34,16 @@ import {
 } from '../utils/format'
 import styles from './StudySession.module.css'
 
+// 타이머 화면이 보이고 포커스된 상태(= 사용자가 지금 이 탭을 보고 있는 상태)인지. 그동안은 딴짓 알림을 띄우지 않는다
+function isViewing() {
+  return typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus()
+}
+
+// 딴짓 활동이 "이어지는 하나의 흐름"으로 묶이는지 판단할 때 쓰는 허용 공백(ms)
+const ALERT_RUN_GAP_MS = 5000
+// 마지막 활동이 끝난 지 이 시간이 지나면 새로운 딴짓이 아니라고 보고 알리지 않는다
+const ALERT_STALE_MS = 90_000
+
 export default function StudySession() {
   const id = Number(useParams().sessionId)
   const navigate = useNavigate()
@@ -43,6 +55,12 @@ export default function StudySession() {
   const [preview, setPreview] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // 사용자가 알림을 "나중에"로 미룬 활동과 미룬 시각(ms). 반복 알림 간격이 지나면 다시 뜬다
+  const [snoozed, setSnoozed] = useState<Record<number, number>>({})
+  // 타이머 화면이 보이고 포커스된 상태인지. 그동안은 알림을 띄우지 않는다
+  const [focused, setFocused] = useState(() => isViewing())
+  // 화면에 (다시) 들어온 서버 시각. 그 전에 이미 끝난 활동은 알림 대상에서 뺀다
+  const [ackedAt, setAckedAt] = useState(0)
   const elapsed = useElapsed(session)
 
   const refresh = useCallback(async () => {
@@ -66,12 +84,24 @@ export default function StudySession() {
     void getNotificationSettings().then(setAlertCfg)
   }, [])
 
-  // 알림 미리보기 토스트는 3초 뒤 자동으로 사라진다
+  // 타이머 화면이 보이고 있는지 추적. 화면을 다른 데로 돌리거나 가렸다 돌아오면 ackedAt을 지금으로 밀어
+  // "그 전에 이미 끝난 딴짓"을 더 이상 알림 대상으로 치지 않는다
   useEffect(() => {
-    if (!preview) return
-    const t = window.setTimeout(() => setPreview(false), 3000)
-    return () => window.clearTimeout(t)
-  }, [preview])
+    const sync = () => {
+      const viewing = isViewing()
+      setFocused(viewing)
+      if (viewing) setAckedAt(Date.now())
+    }
+    sync()
+    window.addEventListener('focus', sync)
+    window.addEventListener('blur', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.removeEventListener('focus', sync)
+      window.removeEventListener('blur', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
 
   const helperDevice =
     (devices ?? []).find((d) => !isPhonePlatform(d.platform) && d.status === 'CONNECTED') ?? null
@@ -146,6 +176,61 @@ export default function StudySession() {
   const nowMs = serverMs
   const t1 = Math.max(nowMs, t0 + 60_000)
 
+  // 딴짓 알림 흐름 계산
+  // 지금 이어지는 딴짓 후보(아직 사용자가 판단하지 않은 것)가 알림 기준 시간을 넘겼으면 알림 대상이 된다.
+  // 참조와 달리 Team2는 Helper의 에피소드 API를 쓰지 않아 웹이 자체 기준으로만 판단한다.
+  const isOpen = (a: Activity) =>
+    a.autoClassification === 'DISTRACTION_CANDIDATE' && a.userClassification === null
+  const alertRun: Activity[] | null = (() => {
+    if (!alertCfg?.enabled || paused || focused) return null
+    const sorted = [...activities].sort((x, y) => x.startedAt.localeCompare(y.startedAt))
+    const last = sorted.at(-1)
+    if (!last || !isOpen(last)) return null
+    if (nowMs - new Date(last.endedAt).getTime() > ALERT_STALE_MS) return null
+    // 화면에 (다시) 들어오기 전에 이미 끝난 활동은 알리지 않는다
+    if (new Date(last.endedAt).getTime() < ackedAt) return null
+    const run = [last]
+    for (let i = sorted.length - 2; i >= 0; i--) {
+      const prev = sorted[i]
+      const gap = new Date(run[0].startedAt).getTime() - new Date(prev.endedAt).getTime()
+      if (prev.appName !== last.appName || !isOpen(prev) || gap > ALERT_RUN_GAP_MS) break
+      run.unshift(prev)
+    }
+    const startMs = new Date(run[0].startedAt).getTime()
+    if ((nowMs - startMs) / 1000 < alertCfg.firstAlertSeconds) return null
+    const at = snoozed[run[0].id]
+    if (at !== undefined && nowMs - at < alertCfg.repeatAlertSeconds * 1000) return null
+    return run
+  })()
+  const dismissAlert = () => {
+    if (!alertRun) return
+    const firstId = alertRun[0].id
+    setSnoozed((m) => ({ ...m, [firstId]: nowMs }))
+  }
+  const alertActivity: Activity | null = alertRun
+    ? {
+        ...alertRun[alertRun.length - 1],
+        id: alertRun[0].id,
+        startedAt: alertRun[0].startedAt,
+        durationSeconds: alertRun.reduce((sum, a) => sum + a.durationSeconds, 0),
+      }
+    : null
+  async function classifyRun(group: Activity[], classification: Classification) {
+    setBusy(true)
+    try {
+      await Promise.all(
+        group.map((a) => updateActivity(id, a.id, { classification })),
+      )
+      await refresh()
+      setSnoozed((m) => ({ ...m, [group[0].id]: nowMs }))
+      setError(null)
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const nowUsing = (() => {
     const sorted = [...activities].sort((x, y) => x.startedAt.localeCompare(y.startedAt))
     const last = sorted.at(-1)
@@ -187,13 +272,6 @@ export default function StudySession() {
           </button>
         </div>
       </header>
-
-      {preview && (
-        <div className={styles.previewToast} role="status" aria-live="polite">
-          <b>딴짓이 감지됐어요</b>
-          <p>지금 쓰는 프로그램을 잠깐 확인해 보세요.</p>
-        </div>
-      )}
 
       {devicesLoaded && !helperDevice && (
         <section className={styles.banner} aria-label="기기 연결 안내">
@@ -316,6 +394,54 @@ export default function StudySession() {
           )}
         </section>
       </div>
+
+      {/* 실제 딴짓 알림: Helper가 감지한 딴짓 흐름을 공부 화면 위에 모달로 띄운다 */}
+      {alertActivity && alertRun && (
+        <DistractionAlert
+          activity={alertActivity}
+          now={nowMs}
+          busy={busy}
+          onFocus={() => void classifyRun(alertRun, 'DISTRACTION_CANDIDATE')}
+          onStudy={() => void classifyRun(alertRun, 'STUDY_ESTIMATED')}
+          onBreak={() => {
+            dismissAlert()
+            void run(pauseSession)
+          }}
+          onLater={dismissAlert}
+        />
+      )}
+
+      {/* 설정의 "알림 미리보기" 버튼으로 띄우는 예시. 서버에는 아무것도 저장하지 않는다 */}
+      {preview && (
+        <DistractionAlert
+          preview
+          activity={{
+            id: -1,
+            eventId: 'preview',
+            appId: 'steam',
+            appName: 'Steam',
+            startedAt: new Date(
+              nowMs - (alertCfg?.firstAlertSeconds ?? 30) * 1000,
+            ).toISOString(),
+            endedAt: new Date(nowMs).toISOString(),
+            durationSeconds: alertCfg?.firstAlertSeconds ?? 30,
+            autoClassification: 'DISTRACTION_CANDIDATE',
+            userClassification: null,
+            effectiveClassification: 'DISTRACTION_CANDIDATE',
+            reason: `${studyTypeLabel[session.studyType]} 공부에서 AI가 딴짓으로 판단한 프로그램이에요`,
+            version: 0,
+            distractionReason: null,
+            customReason: null,
+            episodeId: null,
+          }}
+          now={nowMs}
+          busy={false}
+          onFocus={() => setPreview(false)}
+          onStudy={() => setPreview(false)}
+          onBreak={() => setPreview(false)}
+          onLater={() => setPreview(false)}
+        />
+      )}
     </div>
   )
 }
