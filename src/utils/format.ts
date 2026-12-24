@@ -1,4 +1,4 @@
-import type { StudyType } from '../types'
+import type { Classification, StudyType } from '../types'
 
 // 공부 유형 표기(한국어). 결과 화면 lead 줄과 기록 화면들에서 재사용한다.
 export const studyTypeLabel: Record<string, string> = {
@@ -40,4 +40,23 @@ export function formatKoreanDuration(total: number): string {
 // 안전한 유형 라벨(모르는 값이면 raw enum 그대로).
 export function studyTypeText(t: StudyType | string): string {
   return studyTypeLabel[t as string] ?? String(t)
+}
+
+// Chrome 사이트는 appId가 site:로 시작하거나 appName이 도메인 모양. 그 경우 정확한 사이트 이름 대신 분류명으로 표시
+const DOMAIN_NAME = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/
+
+// 그래프와 기록에 노출할 이름. 사이트는 공부/딴짓 분류명, 일반 프로그램은 appName 그대로
+export function displayName(a: {
+  appId?: string
+  appName: string
+  effectiveClassification: Classification
+}): string {
+  const isSite =
+    a.appId !== undefined
+      ? a.appId.startsWith('site:')
+      : DOMAIN_NAME.test(a.appName)
+  if (!isSite) return a.appName
+  if (a.effectiveClassification === 'STUDY_ESTIMATED') return '공부'
+  if (a.effectiveClassification === 'DISTRACTION_CANDIDATE') return '딴짓'
+  return 'Chrome'
 }

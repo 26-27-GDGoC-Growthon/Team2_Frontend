@@ -1,28 +1,122 @@
-/* 시간 축 분류 바. 활동 세그먼트를 절대 위치로 배치한다 */
-
-.bar {
+.timeline {
+  margin-top: 40px;
+}
+.track {
   position: relative;
-  width: 100%;
-  height: 24px;
+  height: 48px;
+  border-radius: 8px;
   background: var(--zinc-100);
-  border-radius: 4px;
   overflow: hidden;
 }
-
-/* 각 활동 세그먼트. left와 width로 세션 시간 축 상의 위치를 지정한다 */
 .seg {
   position: absolute;
   top: 0;
   bottom: 0;
+  background: var(--cls-study);
+  border-left: 2px solid var(--zinc-50);
+}
+.segDist {
+  background: var(--cls-distraction);
+}
+.segCheck {
+  background: var(--cls-check);
+  outline: 1px dashed var(--cls-check-line);
+  outline-offset: -2px;
+}
+.segBreak {
+  background: var(--cls-break);
+}
+.labels {
+  position: relative;
+  height: 44px;
+  margin-top: 10px;
+}
+.label {
+  position: absolute;
+  top: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding-left: 2px;
+  padding-right: 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.label small {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--zinc-600);
+}
+.axis {
+  position: relative;
+  height: 24px;
+  border-top: 1px solid var(--zinc-200);
+  margin-top: 8px;
+}
+.tick {
+  position: absolute;
+  top: 6px;
+  font-size: 12px;
+  color: var(--zinc-600);
+  white-space: nowrap;
+}
+.tickNow {
+  font-weight: 600;
+  color: var(--zinc-900);
+  transform: translateX(-100%);
+}
+.emptyNote {
+  font-size: 13px;
+  color: var(--zinc-500);
+  padding: 14px 16px;
+}
+.scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 16px;
+}
+.inner {
+  position: relative;
+  min-width: 100%;
+}
+.toNow {
+  margin-top: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--zinc-300);
+  border-radius: 16px;
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+}
+.toNow:hover {
+  background: var(--zinc-100);
+}
+.toNow:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
-/* 활동이 없거나 범위가 0일 때 메시지 */
-.empty {
-  padding: 16px;
-  text-align: center;
-  color: var(--zinc-500);
-  font-size: 13px;
+/* 짧은 구간의 이름을 위/아래 여백에 선으로 이어 주석처럼 표시 */
+.annoTop {
+  position: relative;
+}
+.annoLine {
+  position: absolute;
+  width: 1px;
+  background: var(--zinc-400);
+}
+.annoText {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--zinc-700);
   background: var(--zinc-50);
-  border-radius: 4px;
+  padding: 0 4px;
 }
