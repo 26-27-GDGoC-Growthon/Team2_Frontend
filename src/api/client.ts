@@ -28,3 +28,13 @@ api.interceptors.response.use(
     return Promise.reject(err)
   },
 )
+
+// axios 에러나 일반 Error에서 사람이 읽을 메시지를 꺼낸다. 서버가 보낸 message 우선.
+export function errorMessage(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as { message?: string } | undefined
+    return data?.message ?? err.message
+  }
+  if (err instanceof Error) return err.message
+  return String(err)
+}
