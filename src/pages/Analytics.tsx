@@ -42,13 +42,13 @@ const addDays = (d: Date, n: number) => {
   return x
 }
 
-// "평균 32분" 같은 첫 딴짓까지의 시간
+/** "평균 32분" 같은 첫 딴짓까지의 시간 */
 const firstMinutes = (s: StatsSummary | null) =>
   s?.firstDistraction.averageSeconds != null
     ? Math.max(1, Math.round(s.firstDistraction.averageSeconds / 60))
     : null
 
-// 이전보다 늘었는지, 줄었는지를 말로
+/** 이전보다 늘었는지·줄었는지를 말로 */
 function compare(
   cur: number,
   prev: number,
@@ -81,10 +81,9 @@ export default function Analytics() {
         const len = Math.round((to.getTime() - from.getTime()) / 86_400_000) + 1
         const [c, p] = await Promise.all([
           getSummary(a.from, a.to).catch(() => null),
-          getSummary(
-            toDateParam(addDays(from, -len)),
-            toDateParam(addDays(from, -1)),
-          ).catch(() => null),
+          getSummary(toDateParam(addDays(from, -len)), toDateParam(addDays(from, -1))).catch(
+            () => null,
+          ),
         ])
         if (!cancelled) {
           setCur(c)
@@ -107,18 +106,16 @@ export default function Analytics() {
     const step = maxHours <= 4 ? 1 : Math.ceil(maxHours / 4)
     const ticks: number[] = []
     for (let h = 0; h <= maxHours; h += step) ticks.push(h)
-    if (ticks[ticks.length - 1] < maxHours)
-      ticks.push(ticks[ticks.length - 1] + step)
+    if (ticks[ticks.length - 1] < maxHours) ticks.push(ticks[ticks.length - 1] + step)
     const top = ticks[ticks.length - 1]
     return {
       top,
       ticks,
-      topIndex:
-        max > 0 ? data.days.findIndex((d) => d.studySeconds === max) : -1,
+      topIndex: max > 0 ? data.days.findIndex((d) => d.studySeconds === max) : -1,
     }
   }, [data])
 
-  // 시간대 버킷을 1시간 단위 24칸으로 펼친다(버킷의 횟수를 그 시간대에 고르게 나눈다)
+  // 시간대 버킷을 1시간 단위 24칸으로 펼친다(버킷의 횟수를 그 시간대에 고르게 나눈다).
   const hours = useMemo(() => {
     const h = Array<number>(24).fill(0)
     for (const b of data?.timeOfDay ?? []) {
@@ -132,8 +129,7 @@ export default function Analytics() {
   if (error && !data) return <p className={ui.error}>{error}</p>
   if (!data || !chart) return <p>불러오는 중…</p>
 
-  const hasPrev =
-    data.studySeconds.previous > 0 || data.distractionCount.previous > 0
+  const hasPrev = data.studySeconds.previous > 0 || data.distractionCount.previous > 0
   const dense = data.days.length > 7
   const first = firstMinutes(cur)
   const firstPrev = firstMinutes(prev)
@@ -145,9 +141,7 @@ export default function Analytics() {
     data.days[0],
   )
   const heat = (v: number) =>
-    v <= 0
-      ? 'var(--zinc-100)'
-      : `rgba(217, 140, 74, ${0.25 + 0.75 * (v / hourMax)})`
+    v <= 0 ? 'var(--zinc-100)' : `rgba(217, 140, 74, ${0.25 + 0.75 * (v / hourMax)})`
   const dayLabel = (iso: string) => DOW[parse(iso).getDay()]
 
   return (
@@ -155,9 +149,7 @@ export default function Analytics() {
       <div className={styles.head}>
         <div>
           <h1 className={styles.title}>습관 분석</h1>
-          <p className={styles.sub}>
-            AI가 공부와 딴짓으로 나눈 기록을 바탕으로 보여 줘요
-          </p>
+          <p className={styles.sub}>AI가 공부와 딴짓으로 나눈 기록을 바탕으로 보여 줘요</p>
         </div>
         <div className={styles.seg} role="group" aria-label="분석 기간">
           {PERIODS.map((p) => (
@@ -196,9 +188,7 @@ export default function Analytics() {
         </div>
         <div className={styles.card}>
           <div className={styles.cardLabel}>첫 딴짓까지</div>
-          <div className={styles.cardValue}>
-            {first !== null ? `평균 ${first}분` : '—'}
-          </div>
+          <div className={styles.cardValue}>{first !== null ? `평균 ${first}분` : '—'}</div>
           <div className={styles.cardSub}>
             {first !== null && firstPrev !== null
               ? compare(first, firstPrev, (n) => `${n}분`, true, meta.prev)
@@ -209,9 +199,7 @@ export default function Analytics() {
         </div>
         <div className={styles.card}>
           <div className={styles.cardLabel}>딴짓</div>
-          <div className={styles.cardValue}>
-            {data.distractionCount.current}번
-          </div>
+          <div className={styles.cardValue}>{data.distractionCount.current}번</div>
           <div className={styles.cardSub}>
             {compare(
               data.distractionCount.current,
@@ -219,7 +207,7 @@ export default function Analytics() {
               (n) => `${n}번`,
               hasPrev,
               meta.prev,
-            )}
+            ).replace('늘었어요', '늘었어요')}
           </div>
         </div>
       </section>
@@ -234,14 +222,8 @@ export default function Analytics() {
           </div>
           <div className={styles.plot}>
             {chart.ticks.map((h) => (
-              <div
-                key={h}
-                className={styles.grid}
-                style={{ bottom: `${(h / chart.top) * 100}%` }}
-              >
-                <span className={styles.gridLabel}>
-                  {h === 0 ? '0' : `${h}시간`}
-                </span>
+              <div key={h} className={styles.grid} style={{ bottom: `${(h / chart.top) * 100}%` }}>
+                <span className={styles.gridLabel}>{h === 0 ? '0' : `${h}시간`}</span>
                 <span className={styles.gridLine} />
               </div>
             ))}
@@ -273,10 +255,7 @@ export default function Analytics() {
               const isToday = i === data.days.length - 1
               const show = !dense || i % 5 === 0 || isToday
               return (
-                <span
-                  key={d.date}
-                  className={`${styles.xcell} ${isToday ? styles.xToday : ''}`}
-                >
+                <span key={d.date} className={`${styles.xcell} ${isToday ? styles.xToday : ''}`}>
                   {show ? (dense ? `${parse(d.date).getDate()}` : dayLabel(d.date)) : ''}
                 </span>
               )
@@ -289,9 +268,7 @@ export default function Analytics() {
             <h2 className={styles.h2}>딴짓으로 많이 연 앱</h2>
           </div>
           {data.apps.length === 0 ? (
-            <p className={styles.empty}>
-              {meta.scope} 딴짓으로 기록된 앱이 없어요.
-            </p>
+            <p className={styles.empty}>{meta.scope} 딴짓으로 기록된 앱이 없어요.</p>
           ) : (
             <ul className={styles.apps}>
               {data.apps.slice(0, 5).map((a) => (
@@ -353,9 +330,7 @@ export default function Analytics() {
         )}
         {longest && longest.studySeconds > 0 && (
           <div className={styles.best}>
-            <div className={styles.bestLabel}>
-              {meta.scope} 가장 오래 공부한 날
-            </div>
+            <div className={styles.bestLabel}>{meta.scope} 가장 오래 공부한 날</div>
             <div className={styles.bestValue}>
               {DOW_FULL[parse(longest.date).getDay()]} ·{' '}
               {formatKoreanDuration(longest.studySeconds)}

@@ -1,13 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
-import { deleteAccount, updateNickname } from '../api/users'
+import { deleteAccount, logout, updateNickname } from '../api/users'
 import ui from '../components/ui.module.css'
 import { useAuthStore } from '../stores/authStore'
 import styles from './MyPage.module.css'
 
-// 마이페이지: 계정 정보, 닉네임 수정, 로그아웃, 수집 범위 안내, 계정 삭제
-// Team2 백엔드에는 서버 측 로그아웃 엔드포인트가 없어 클라이언트에서 토큰만 비운다
+/** 마이페이지(명세 12.1): 계정 정보, 닉네임 수정, 로그아웃, 수집 범위 안내, 계정 삭제. */
 export default function MyPage() {
   const user = useAuthStore((s) => s.user)
   const setUser = useAuthStore((s) => s.setUser)
@@ -32,7 +31,8 @@ export default function MyPage() {
     }
   }
 
-  function signOut() {
+  async function signOut() {
+    await logout().catch(() => undefined)
     clear()
     navigate('/', { replace: true })
   }
@@ -74,11 +74,7 @@ export default function MyPage() {
               />
               <button
                 className={styles.btn}
-                disabled={
-                  busy ||
-                  !nickname.trim() ||
-                  nickname.trim() === user?.nickname
-                }
+                disabled={busy || !nickname.trim() || nickname.trim() === user?.nickname}
               >
                 저장
               </button>
@@ -89,11 +85,7 @@ export default function MyPage() {
               {message}
             </p>
           )}
-          <button
-            type="button"
-            className={styles.btn}
-            onClick={() => signOut()}
-          >
+          <button className={styles.btn} onClick={() => void signOut()}>
             로그아웃
           </button>
         </section>
@@ -101,25 +93,25 @@ export default function MyPage() {
         <section aria-label="개인정보">
           <h2 className={styles.h2}>수집하는 정보</h2>
           <ul className={styles.list}>
-            <li>공부 목표, 공부의 시작, 종료 시각</li>
-            <li>공부 중 활성 프로그램의 식별자와 이름, 사용 시작, 종료 시각</li>
+            <li>공부 목표, 공부의 시작·종료 시각</li>
+            <li>공부 중 활성 프로그램의 식별자와 이름, 사용 시작·종료 시각</li>
             <li>AI 판단 동의 여부와 시각, 연결한 기기 정보</li>
             <li>
-              동의한 경우: 프로그램 이름과 (애매한 경우) 보고 있는 페이지의
-              제목을 AI 판단에 보내요. 제목은 저장하지 않아요.
+              동의한 경우: 프로그램 이름과 (애매한 경우) 보고 있는 페이지의 제목을 AI 판단에 보내요.
+              제목은 저장하지 않아요.
             </li>
           </ul>
           <p className={styles.note}>
-            키보드 입력, 메신저 대화, 문서 본문, 화면 캡처, 비밀번호, 파일
-            경로는 수집하지 않아요. 공부가 진행 중일 때만 활동을 기록해요.
+            키보드 입력, 메신저 대화, 문서 본문, 화면 캡처, 비밀번호, 파일 경로는 수집하지 않아요.
+            공부가 진행 중일 때만 활동을 기록해요.
           </p>
 
           <h2 className={styles.h2} style={{ marginTop: 40 }}>
             계정 삭제
           </h2>
           <p className={styles.note}>
-            계정을 삭제하면 모든 공부 기록, 활동 기록, 설정, 연결한 기기가 함께
-            삭제되고 되돌릴 수 없어요.
+            계정을 삭제하면 모든 공부 기록, 활동 기록, 설정, 연결한 기기가 함께 삭제되고 되돌릴
+            수 없어요.
           </p>
           <label htmlFor="mp-del" className={styles.label}>
             확인을 위해 <b>삭제</b>라고 입력하세요
@@ -132,7 +124,6 @@ export default function MyPage() {
               onChange={(e) => setConfirmText(e.target.value)}
             />
             <button
-              type="button"
               className={`${styles.btn} ${styles.danger}`}
               disabled={busy || confirmText.trim() !== '삭제'}
               onClick={() => void removeAccount()}
@@ -140,9 +131,7 @@ export default function MyPage() {
               계정 삭제
             </button>
           </div>
-          {message && message.includes('삭제하지') && (
-            <p className={ui.error}>{message}</p>
-          )}
+          {message && message.includes('삭제하지') && <p className={ui.error}>{message}</p>}
         </section>
       </div>
     </>
