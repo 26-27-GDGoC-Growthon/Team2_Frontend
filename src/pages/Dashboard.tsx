@@ -314,7 +314,7 @@ export default function Home() {
         <section className={styles.week} aria-label="이번 주">
           <div className={styles.weekHead}>
             <h2 className={styles.h2}>이번 주</h2>
-            <Link to="/statistics" className={styles.more}>
+            <Link to="/analytics" className={styles.more}>
               습관 분석 보기 ›
             </Link>
           </div>
