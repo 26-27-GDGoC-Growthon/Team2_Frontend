@@ -19,7 +19,7 @@ const CLS_DOT: Record<Classification, string> = {
   UNKNOWN: 'var(--cls-check)',
   BREAK: 'var(--cls-break)',
 }
-
+const VISIBLE: Classification[] = ['STUDY_ESTIMATED', 'DISTRACTION_CANDIDATE', 'BREAK']
 // 지난 세션 상세. StudyResult와 분석 구성은 같다. 다른 점:
 // - 자동 저장 안내 대신 날짜+목표를 크게
 // - 완료 버튼 대신 "기록으로 돌아가기"
@@ -113,12 +113,11 @@ export default function SessionDetail() {
     )
   }
 
-  const recorded =
-    totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.UNKNOWN + totals.BREAK
-  const studyEligible =
-    totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.UNKNOWN
-  const studyRatio =
-    studyEligible > 0 ? Math.round((totals.STUDY_ESTIMATED / studyEligible) * 100) : 0
+ const recorded =
+  totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.BREAK
+const recordedExBreak = totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE
+const studyRatio =
+  recorded > 0 ? Math.round((totals.STUDY_ESTIMATED / recorded) * 100) : 0
   const distractionCount = activities.filter(
     (a) => a.effectiveClassification === 'DISTRACTION_CANDIDATE',
   ).length
@@ -160,7 +159,7 @@ export default function SessionDetail() {
             <section className={styles.stats}>
               <div>
                 <div className={styles.statLabel}>기록한 시간</div>
-                <div className={styles.statValue}>{formatKoreanDuration(studyEligible)}</div>
+               <div className={styles.statValue}>{formatKoreanDuration(recordedExBreak)}</div>
               </div>
               <div>
                 <div className={styles.statLabel}>진짜 공부</div>
@@ -184,14 +183,7 @@ export default function SessionDetail() {
               </div>
               <ActivityTimeline activities={activities} totalSeconds={recorded} />
               <div className={styles.legend}>
-                {(
-                  [
-                    'STUDY_ESTIMATED',
-                    'DISTRACTION_CANDIDATE',
-                    'UNKNOWN',
-                    'BREAK',
-                  ] as Classification[]
-                ).map((c) => (
+                {VISIBLE.map((c) => (
                   <span key={c} className={styles.legendItem}>
                     <span className={styles.sw} style={{ background: CLS_DOT[c] }} />
                     {CLS_LABEL[c]} {formatKoreanDuration(totals[c])}

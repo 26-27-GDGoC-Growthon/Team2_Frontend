@@ -21,8 +21,8 @@ const CLS_DOT: Record<Classification, string> = {
   BREAK: 'var(--cls-break)',
 }
 
-//  2.7 placeholder를 Demo 기준 결과 화면으로 교체.
-// Demo의 결과 화면이 AI 분류 결과를 보여 주는 핵심 지면이라서 그 구성을 거의 그대로 가져왔다.
+// Demo와 동일 방침: 결과 범례에선 UNKNOWN을 숨긴다(과도기 상태라 노출 가치 낮음).
+const VISIBLE: Classification[] = ['STUDY_ESTIMATED', 'DISTRACTION_CANDIDATE', 'BREAK']
 // 간소판과의 차이는 "시간순 기록" 병합+흐름 묶기와 세밀한 시간 척도 타임라인을 생략한 것뿐.
 //  3에서 그 두 가지를 Demo와 똑같이 보강.
 export default function StudyResult() {
@@ -130,12 +130,13 @@ export default function StudyResult() {
     )
   }
 
-  const recorded =
-    totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.UNKNOWN + totals.BREAK
-  const studyEligible =
-    totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.UNKNOWN
-  const studyRatio =
-    studyEligible > 0 ? Math.round((totals.STUDY_ESTIMATED / studyEligible) * 100) : 0
+const recorded =
+  totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.BREAK
+// 기록한 시간 = 공부 + 딴짓 (Demo 방식, 휴식 제외)
+const recordedExBreak = totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE
+// 공부 비율 = 공부 / (공부 + 딴짓 + 휴식) — 휴식도 분모에 포함(Demo 공식)
+const studyRatio =
+  recorded > 0 ? Math.round((totals.STUDY_ESTIMATED / recorded) * 100) : 0
   const distractionCount = activities.filter(
     (a) => a.effectiveClassification === 'DISTRACTION_CANDIDATE',
   ).length
@@ -153,13 +154,12 @@ export default function StudyResult() {
           수고했어요, {user?.nickname ?? '당신'}님
         </h1>
         <p className={styles.lead}>
-          {studyTypeText(session.studyType)} + {session.goal} + {formatHM(start)}부터{' '}
-          {formatKoreanDuration(studyEligible)}
+          {formatHM(start)}부터 {formatKoreanDuration(recordedExBreak)}
         </p>
         <div className={styles.heroStats}>
           <div>
             <div className={styles.heroLabel}>기록한 시간</div>
-            <div className={styles.heroValue}>{formatKoreanDuration(studyEligible)}</div>
+           <div className={styles.heroValue}>{formatKoreanDuration(recordedExBreak)}</div>
           </div>
           {activities.length > 0 && (
             <>
@@ -208,14 +208,7 @@ export default function StudyResult() {
             </div>
             <ActivityTimeline activities={activities} totalSeconds={recorded} />
             <div className={styles.legend}>
-              {(
-                [
-                  'STUDY_ESTIMATED',
-                  'DISTRACTION_CANDIDATE',
-                  'UNKNOWN',
-                  'BREAK',
-                ] as Classification[]
-              ).map((c) => (
+            {VISIBLE.map((c) => (
                 <span key={c} className={styles.legendItem}>
                   <span className={styles.sw} style={{ background: CLS_DOT[c] }} />
                   {CLS_LABEL[c]} {formatKoreanDuration(totals[c])}
