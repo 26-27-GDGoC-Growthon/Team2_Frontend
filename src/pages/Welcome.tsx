@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuthStore } from '../stores/authStore'
 import arrowRight from '../assets/icons/arrow-right-white.svg'
 import bell from '../assets/icons/bell-feature.svg'
 import chart from '../assets/icons/chart-feature.svg'
@@ -39,6 +41,15 @@ const FEATURES = [
 // 로그인하지 않은 사용자의 소개 화면
 // 히어로 + 예시 카드 + 기능 리스트 3단 구성
 export default function Welcome() {
+  const loggedIn = useAuthStore((s) => !!s.accessToken)
+  const navigate = useNavigate()
+  // 로그인한 유저가 홈("/")으로 오면 대시보드로 자동 이동. 참조에서는 "/"가 곧 대시보드 역할이라
+  // 사이드바 "홈" 경로와 자연스럽게 맞추기 위해 Team2에서는 이 분기를 둔다
+  useEffect(() => {
+    if (loggedIn) navigate('/dashboard', { replace: true })
+  }, [loggedIn, navigate])
+  if (loggedIn) return null
+
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
