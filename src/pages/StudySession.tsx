@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import axios from 'axios'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import mugHot from '../assets/icons/mug-hot.svg'
+import playWhite from '../assets/icons/play-white.svg'
+import stop from '../assets/icons/stop.svg'
+import { errorMessage } from '../api/client'
 import {
   endSession,
   getActivities,
@@ -8,185 +11,243 @@ import {
   pauseSession,
   resumeSession,
 } from '../api/study'
-import { useSessionStore } from '../stores/sessionStore'
+import ActivityTimeline from '../components/ActivityTimeline'
+import ui from '../components/ui.module.css'
 import { useElapsed } from '../hooks/useElapsed'
-import type { Activity, ApiError, Classification, StudySession } from '../types'
+import type { Activity, Classification, StudySession as Session } from '../types'
+import {
+  formatClock,
+  formatHM,
+  formatKoreanDuration,
+  studyTypeLabel,
+} from '../utils/format'
 import styles from './StudySession.module.css'
 
-// 분류별 표시 레이블. 색상 자체는 index.css의 --cls-* 변수에서 data 속성으로 분기한다.
-const CLASSIFICATION_LABEL: Record<Classification, string> = {
-  STUDY_ESTIMATED: '공부',
-  DISTRACTION_CANDIDATE: '딴짓',
-  UNKNOWN: '확인 필요',
-  BREAK: '휴식',
-}
-
-// mm:ss 또는 h:mm:ss. 한 시간을 넘어가면 시간 자릿수를 붙인다.
-function formatSeconds(total: number): string {
-  const s = total % 60
-  const m = Math.floor(total / 60) % 60
-  const h = Math.floor(total / 3600)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`
-}
-
-// 공부 진행 화면.  2.6의 placeholder를 본격 구현으로 교체한 것.
-// 서버 상태는 3초 폴링으로 받아 오고, 화면 숫자는 1초 타이머(useElapsed)로 부드럽게 흐르게 한다.
-// 세션이 COMPLETED가 되면 자동으로 결과 화면으로 이동한다(사용자가 다른 창에서 끝낸 경우 포함).
 export default function StudySession() {
-  const { sessionId } = useParams<{ sessionId: string }>()
+  const id = Number(useParams().sessionId)
   const navigate = useNavigate()
-  const storeSession = useSessionStore((s) => s.session)
-  const setSession = useSessionStore((s) => s.setSession)
-
-  // 스토어에 같은 세션이 들어있으면 그대로 초기값으로 쓰고, 아니면 서버 응답을 기다린다(새로고침+외부 진입 포함).
-  const [session, setLocal] = useState<StudySession | null>(
-    storeSession?.id === Number(sessionId) ? storeSession : null,
-  )
+  const [session, setSession] = useState<Session | null>(null)
   const [activities, setActivities] = useState<Activity[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [actionBusy, setActionBusy] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const elapsed = useElapsed(session)
 
-  const id = Number(sessionId)
-
-  // 세션 + 활동 동시 폴링. 처음 진입하자마자 한 번 돌고, 이후 3초마다.
-  useEffect(() => {
-    if (!id || Number.isNaN(id)) return
-    let stopped = false
-
-    async function tick() {
-      try {
-        const [sess, acts] = await Promise.all([getSession(id), getActivities(id)])
-        if (stopped) return
-        setLocal(sess)
-        setSession(sess)
-        setActivities(acts)
-        setError(null)
-        if (sess.status === 'COMPLETED') {
-          navigate(`/study/result/${sess.id}`, { replace: true })
-        }
-      } catch (err) {
-        if (stopped) return
-        // 404/401 정도만 문구로. 일시적 네트워크 끊김은 다음 주기에 자동 재시도되므로 조용히 둔다.
-        if (axios.isAxiosError(err) && err.response?.status === 404) {
-          setError('세션을 찾을 수 없어요.')
-        }
-      }
-    }
-
-    tick()
-    const int = setInterval(tick, 3000)
-    return () => {
-      stopped = true
-      clearInterval(int)
-    }
-  }, [id, navigate, setSession])
-
-  // 타이머: 세션 시작 시각부터 지금까지. 휴식 중이면 멈춘다.
-  const startedAtMs = session ? new Date(session.startedAt).getTime() : Date.now()
-  const paused = session?.status === 'PAUSED'
-  const elapsed = useElapsed(startedAtMs, paused)
-
-  // 휴식/재개/종료 공통 핸들러. 응답으로 받은 세션을 바로 반영해 UI 지연을 줄인다.
-  async function handleAction(action: 'pause' | 'resume' | 'end') {
-    if (!session || actionBusy) return
-    setActionBusy(true)
+  const refresh = useCallback(async () => {
     try {
-      const fn =
-        action === 'pause' ? pauseSession : action === 'resume' ? resumeSession : endSession
-      const next = await fn(session.id)
-      setLocal(next)
-      setSession(next)
-      if (action === 'end') {
-        navigate(`/study/result/${next.id}`, { replace: true })
-      }
-    } catch (err) {
-      if (axios.isAxiosError<ApiError>(err) && err.response?.data?.message) {
-        setError(err.response.data.message)
-      } else {
-        setError('잠시 뒤 다시 시도해 주세요.')
-      }
+      const [s, a] = await Promise.all([getSession(id), getActivities(id)])
+      setSession(s)
+      setActivities(a)
+      setError(null)
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }, [id])
+
+  useEffect(() => {
+    if (!Number.isFinite(id)) return
+    void refresh()
+    // Helper 실시간 통신이 없어 3초 폴링으로 세션과 활동을 따라간다
+    const timer = window.setInterval(() => void refresh(), 3000)
+    const onVisible = () => document.visibilityState === 'visible' && void refresh()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [id, refresh])
+
+  // 세션이 외부에서 끝나면 결과 화면으로 넘긴다
+  useEffect(() => {
+    if (session?.status === 'COMPLETED') {
+      navigate(`/study/result/${id}`, { replace: true })
+    }
+  }, [session?.status, id, navigate])
+
+  const stats = useMemo(() => {
+    const sum = (c: Classification) =>
+      activities
+        .filter((a) => a.effectiveClassification === c)
+        .reduce((acc, a) => acc + a.durationSeconds, 0)
+    return { distraction: sum('DISTRACTION_CANDIDATE') }
+  }, [activities])
+
+  async function run(fn: (id: number) => Promise<Session>) {
+    setBusy(true)
+    try {
+      setSession(await fn(id))
+      setError(null)
+    } catch (e) {
+      setError(errorMessage(e))
     } finally {
-      setActionBusy(false)
+      setBusy(false)
     }
   }
 
-  // 아직 세션 데이터가 들어오지 않은 첫 로딩
+  async function finish() {
+    if (!window.confirm('공부를 끝낼까요?')) return
+    await run(endSession)
+    navigate(`/study/result/${id}`, { replace: true })
+  }
+
+  if (!Number.isFinite(id)) return <Navigate to="/dashboard" replace />
   if (!session) {
-    return (
-      <div className={styles.page}>
-        <p className={styles.loading}>세션 정보를 불러오는 중…</p>
-      </div>
+    return error ? (
+      <p className={ui.error}>{error}</p>
+    ) : (
+      <p style={{ padding: 40 }}>불러오는 중…</p>
     )
   }
+  if (session.status === 'COMPLETED') return null
+
+  const paused = session.status === 'PAUSED'
+  const t0 = new Date(session.startedAt).getTime()
+  const serverMs = session.serverTime ? new Date(session.serverTime).getTime() : Date.now()
+  const nowMs = serverMs
+  const t1 = Math.max(nowMs, t0 + 60_000)
+
+  const nowUsing = (() => {
+    const sorted = [...activities].sort((x, y) => x.startedAt.localeCompare(y.startedAt))
+    const last = sorted.at(-1)
+    if (!last || nowMs - new Date(last.endedAt).getTime() > 60_000) return null
+    let startMs = new Date(last.startedAt).getTime()
+    for (let i = sorted.length - 2; i >= 0; i--) {
+      const prev = sorted[i]
+      if (prev.appName !== last.appName || startMs - new Date(prev.endedAt).getTime() > 5000) break
+      startMs = new Date(prev.startedAt).getTime()
+    }
+    return {
+      name: last.appName,
+      distraction: last.effectiveClassification === 'DISTRACTION_CANDIDATE',
+      seconds: Math.max(0, (nowMs - startMs) / 1000),
+    }
+  })()
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.subtle}>오늘의 목표</p>
-        <h1 className={styles.goal}>{session.goal}</h1>
+        <span className={`${styles.status} ${paused ? styles.statusPaused : ''}`}>
+          <span className={styles.statusDot} aria-hidden="true" />
+          {paused ? '휴식 중' : '기록 중'}
+        </span>
       </header>
 
-      {/* 타이머 카드: 상태 배지 + 큰 숫자 + 액션 버튼 세 개 */}
-      <section
-        className={paused ? `${styles.timerCard} ${styles.timerPaused}` : styles.timerCard}
-      >
-        <div className={styles.timerBadge}>{paused ? '휴식 중' : '공부 중'}</div>
-        <div className={styles.timerValue}>{formatSeconds(elapsed)}</div>
-        <div className={styles.timerActions}>
-          {paused ? (
-            <button
-              type="button"
-              className={styles.primary}
-              onClick={() => handleAction('resume')}
-              disabled={actionBusy}
-            >
-              다시 시작
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={styles.secondary}
-              onClick={() => handleAction('pause')}
-              disabled={actionBusy}
-            >
-              휴식
-            </button>
-          )}
-          <button
-            type="button"
-            className={styles.danger}
-            onClick={() => handleAction('end')}
-            disabled={actionBusy}
-          >
-            공부 종료
-          </button>
+      <section className={styles.banner} aria-label="기기 연결 안내">
+        <span className={styles.bannerDot} aria-hidden="true" />
+        <div className={styles.bannerText}>
+          <div className={styles.bannerTitle}>Helper를 연결하면 딴짓을 자동으로 찾아 줘요</div>
+          <div className={styles.bannerDesc}>
+            지금은 이 브라우저 탭 활동만 기록하고 있어요. 공부는 계속해도 돼요.
+          </div>
         </div>
+        <Link to="/devices" className={styles.bannerBtn}>
+          연결하기
+        </Link>
       </section>
 
-      {error && <p className={styles.error}>{error}</p>}
-
-      {/* 활동 리스트: 최신이 위로 오도록 뒤집어 보여 준다 */}
-      <section className={styles.activities}>
-        <h2 className={styles.sectionTitle}>활동 기록</h2>
-        {activities.length === 0 ? (
-          <p className={styles.empty}>
-            아직 기록이 없어요. Helper가 켜져 있는지 확인해 주세요.
+      <section className={styles.focus} aria-label="타이머">
+        <div className={styles.focusMain}>
+          <div className={styles.goalLabel}>
+            오늘의 목표, {studyTypeLabel[session.studyType]}
+          </div>
+          <h1 className={styles.goal}>{session.goal}</h1>
+          <div className={styles.timer} role="timer" aria-label="공부 시간">
+            {formatClock(elapsed.studySeconds)}
+          </div>
+          <div className={styles.meta}>{formatHM(t0)} 시작</div>
+        </div>
+        <div className={styles.focusSide}>
+          <div className={styles.actions}>
+            {paused ? (
+              <button
+                className={styles.act}
+                disabled={busy}
+                onClick={() => void run(resumeSession)}
+              >
+                <img src={playWhite} alt="" width={10} style={{ filter: 'brightness(0)' }} />
+                다시 시작
+              </button>
+            ) : (
+              <button
+                className={styles.act}
+                disabled={busy}
+                onClick={() => void run(pauseSession)}
+              >
+                <img src={mugHot} alt="" width={13} />
+                휴식
+              </button>
+            )}
+            <button
+              className={`${styles.act} ${styles.actPrimary}`}
+              disabled={busy}
+              onClick={() => void finish()}
+            >
+              <img src={stop} alt="" width={10} />
+              공부 끝내기
+            </button>
+          </div>
+        </div>
+        {error && (
+          <p className={`${ui.error} ${styles.errorMsg}`} role="alert">
+            {error}
           </p>
-        ) : (
-          <ul className={styles.list}>
-            {[...activities].reverse().map((a) => (
-              <li key={a.id} className={styles.row}>
-                <span className={styles.chip} data-cls={a.effectiveClassification}>
-                  {CLASSIFICATION_LABEL[a.effectiveClassification]}
-                </span>
-                <span className={styles.appName}>{a.appName}</span>
-                <span className={styles.duration}>{formatSeconds(a.durationSeconds)}</span>
-              </li>
-            ))}
-          </ul>
         )}
       </section>
+
+      <section className={styles.panel} aria-label="지금까지의 흐름">
+        <div className={styles.panelHead}>
+          <h2 className={styles.h2}>지금까지의 흐름</h2>
+          <span className={styles.legend}>
+            <span>
+              <i style={{ background: 'var(--cls-study)' }} />
+              공부
+            </span>
+            <span>
+              <i style={{ background: 'var(--cls-distraction)' }} />
+              딴짓
+            </span>
+            <span>
+              <i style={{ background: 'var(--cls-break)' }} />
+              휴식
+            </span>
+          </span>
+        </div>
+        <ActivityTimeline activities={activities} startMs={t0} endMs={t1} live />
+      </section>
+
+      <div className={styles.two}>
+        <section className={styles.panel} aria-label="지금 쓰는 프로그램">
+          <div className={styles.panelHead}>
+            <h2 className={styles.h2}>지금 쓰는 프로그램</h2>
+          </div>
+          {nowUsing ? (
+            <div className={styles.using}>
+              <div className={styles.usingName}>{nowUsing.name}</div>
+              <div
+                className={`${styles.usingTag} ${nowUsing.distraction ? styles.usingDist : ''}`}
+              >
+                {nowUsing.distraction ? '딴짓' : '공부'}, {formatKoreanDuration(nowUsing.seconds)}째
+              </div>
+            </div>
+          ) : (
+            <p className={styles.empty}>최근 활동 기록이 없어요.</p>
+          )}
+        </section>
+
+        <section className={styles.panel} aria-label="이번 공부의 딴짓">
+          <div className={styles.panelHead}>
+            <h2 className={styles.h2}>이번 공부의 딴짓</h2>
+            <span className={styles.metaRight}>
+              딴짓 {session.distractionCount}번
+              {stats.distraction > 0 ? `, ${formatKoreanDuration(stats.distraction)}` : ''}
+            </span>
+          </div>
+          {stats.distraction === 0 ? (
+            <p className={styles.empty}>아직 딴짓이 없어요. 잘하고 있어요!</p>
+          ) : (
+            <p className={styles.empty}>딴짓 구간은 결과 화면에서 자세히 확인할 수 있어요.</p>
+          )}
+        </section>
+      </div>
     </div>
   )
 }
