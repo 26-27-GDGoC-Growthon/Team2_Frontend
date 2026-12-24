@@ -4,6 +4,7 @@
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
+  /* 오른쪽 버튼이 제목보다 커서 제목이 내려가는 만큼 올려, 다른 화면 제목과 같은 높이에 둔다 */
   margin-top: -16px;
 }
 .title {
@@ -28,7 +29,6 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--zinc-900);
-  cursor: pointer;
 }
 .btnPrimary {
   background: var(--brand);
@@ -46,16 +46,6 @@
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
-.err {
-  margin-top: 16px;
-  padding: 10px 14px;
-  border: 1px solid #e5b1b1;
-  background: #fdf2f2;
-  color: #c0392b;
-  border-radius: 8px;
-  font-size: 13px;
-}
-
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
@@ -68,7 +58,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
 .helperHead {
   display: flex;
   align-items: center;
@@ -103,11 +92,8 @@
 .dotOn {
   background: var(--brand);
 }
-
 .steps {
-  list-style: none;
-  padding: 0;
-  margin: 32px 0 0;
+  margin-top: 32px;
   border-top: 1px solid var(--zinc-200);
   border-bottom: 1px solid var(--zinc-200);
 }
@@ -166,9 +152,11 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--zinc-900);
-  text-decoration: none;
 }
-
+.os:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .code {
   margin-top: 12px;
   font-size: 32px;
@@ -203,7 +191,6 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--zinc-900);
-  cursor: pointer;
 }
 .genPrimary {
   background: var(--brand);
@@ -214,7 +201,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-
 .lost {
   margin-top: 32px;
 }
@@ -257,67 +243,7 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--zinc-900);
-  cursor: pointer;
 }
-
-/* 내 기기 목록 */
-.myDevices {
-  margin-top: 32px;
-}
-.myDevicesHead {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--zinc-700);
-  margin-bottom: 12px;
-}
-.deviceList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.device {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--zinc-200);
-  border-radius: 10px;
-  background: var(--white);
-}
-.deviceInfo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.deviceName {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--zinc-900);
-}
-.deviceMeta {
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--zinc-500);
-}
-.revoke {
-  padding: 6px 12px;
-  background: transparent;
-  color: var(--zinc-600);
-  border: 1px solid var(--zinc-300);
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.revoke:hover {
-  color: #c0392b;
-  border-color: #c0392b;
-}
-
 .msg {
   margin-top: 16px;
   font-size: 13px;
@@ -326,8 +252,6 @@
   background: var(--zinc-100);
   border: 1px solid var(--zinc-300);
 }
-
-/* 휴대폰 사이드 */
 .aside {
   border: 1px solid var(--zinc-200);
   border-radius: 12px;
@@ -350,11 +274,19 @@
   font-weight: 400;
   color: var(--zinc-500);
 }
-.asideDesc {
-  margin-top: 16px;
-  font-size: 13px;
-  color: var(--zinc-500);
-  line-height: 1.5;
+
+.phoneRows {
+  margin-top: 24px;
+}
+.phoneConnected {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--zinc-100);
+  font-size: 15px;
+  font-weight: 600;
 }
 .kv {
   display: flex;
@@ -365,4 +297,92 @@
   border-bottom: 1px solid var(--zinc-100);
   font-size: 15px;
   color: var(--zinc-700);
+}
+.kv b {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--zinc-900);
+}
+
+a.os {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* 내 기기 목록과 에러 메시지(참조 디자인에는 없는 Team2 전용 블록) */
+.asideDesc {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--zinc-500);
+  line-height: 1.5;
+}
+
+.err {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid #e5b1b1;
+  background: #fdf2f2;
+  color: #c0392b;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.myDevices {
+  margin-top: 32px;
+}
+
+.myDevicesHead {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zinc-700);
+  margin-bottom: 12px;
+}
+
+.deviceList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.deviceInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.deviceName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--zinc-900);
+}
+
+.deviceMeta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+
+.revoke {
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--zinc-600);
+  border: 1px solid var(--zinc-300);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }

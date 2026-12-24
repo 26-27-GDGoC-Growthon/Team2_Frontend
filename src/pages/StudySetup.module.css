@@ -25,7 +25,7 @@
 .row:last-child {
   border-bottom: 0;
 }
-/* 기기 연결: 제목을 위에 두고 아래 전체 너비를 써서 배너를 가로로 길게 둔다 */
+/* 기기 연결: 제목을 위에 두고 아래 전체 너비를 써서 Helper와 휴대폰을 가로로 나란히 놓는다(스크롤 없이 한눈에) */
 .rowWide {
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -174,43 +174,6 @@
     0 1px 2px rgba(0, 0, 0, 0.1),
     0 1px 3px rgba(0, 0, 0, 0.1);
 }
-/* 기기 연결 배너: 레이아웃은 참조 톤 유지, 내용은 기기 연결 메뉴 안내 */
-.devicePlaceholder {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 24px;
-  border: 1px solid var(--zinc-200);
-  border-radius: 12px;
-  background: var(--zinc-50);
-}
-.placeholderText {
-  flex: 1;
-  min-width: 0;
-}
-.placeholderTitle {
-  font-size: 15px;
-  font-weight: 600;
-}
-.placeholderSub {
-  font-size: 13px;
-  color: var(--zinc-500);
-  margin-top: 2px;
-}
-.placeholderLink {
-  height: 40px;
-  padding: 0 16px;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--zinc-300);
-  border-radius: 8px;
-  background: var(--white);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--zinc-900);
-  text-decoration: none;
-  white-space: nowrap;
-}
 .panel {
   border: 1px solid var(--zinc-200);
   border-radius: 12px;
@@ -231,9 +194,8 @@
   border-bottom: 1px solid var(--zinc-100);
 }
 .deviceName {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
-  color: var(--zinc-700);
 }
 .summary {
   border-top: 1px solid var(--zinc-200);
@@ -268,7 +230,8 @@
   text-decoration: underline;
 }
 
-/* 낮은 화면: 여백을 줄여 한 화면에 더 크게 들어오게 한다 */
+
+/* 낮은 화면: 여백을 줄여 한 화면에 더 크게 들어오게 한다(그래도 넘치면 FitToViewport가 배율을 줄인다) */
 @media (max-height: 820px) {
   .row {
     padding: 16px 0;
@@ -276,4 +239,46 @@
   .layout {
     margin-top: 20px;
   }
+}
+
+/* 기기 연결이 아직 안 된 경우의 안내 플레이스홀더(참조 디자인에는 없는 Team2 전용 영역) */
+.devicePlaceholder {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 12px;
+  background: var(--zinc-50);
+}
+
+.placeholderLink {
+  height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--zinc-300);
+  border-radius: 8px;
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--zinc-900);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.placeholderSub {
+  font-size: 13px;
+  color: var(--zinc-500);
+  margin-top: 2px;
+}
+
+.placeholderText {
+  flex: 1;
+  min-width: 0;
+}
+
+.placeholderTitle {
+  font-size: 15px;
+  font-weight: 600;
 }
