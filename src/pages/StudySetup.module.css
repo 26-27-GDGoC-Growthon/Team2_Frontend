@@ -217,11 +217,26 @@
   font-weight: 500;
 }
 .start {
+  /* ui.btn에 의존하지 않고도 primary 톤이 보이도록 자체 배경/색 지정(ui.btn은 보강만 함) */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   height: 56px;
   margin-top: 24px;
   justify-content: center;
+  background: var(--brand);
+  color: var(--white);
+  border: 1px solid var(--zinc-900);
+  border-radius: var(--radius-control);
+  padding: 0 20px;
+  font-weight: 600;
   font-size: 16px;
+  cursor: pointer;
+}
+.start:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .msg {
   margin-top: 16px;
