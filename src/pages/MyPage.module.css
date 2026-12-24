@@ -71,7 +71,6 @@
   font-weight: 600;
   color: var(--zinc-900);
   white-space: nowrap;
-  cursor: pointer;
 }
 .btn:disabled {
   opacity: 0.5;

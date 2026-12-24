@@ -19,7 +19,6 @@
   margin: 0 auto;
   padding: 64px 40px 80px;
 }
-
 .live {
   display: inline-flex;
   align-items: center;
@@ -68,7 +67,6 @@
 .paused .dot::after {
   background: var(--zinc-500);
 }
-
 .title {
   margin-top: 16px;
   font-size: 32px;
@@ -81,7 +79,6 @@
   font-size: 17px;
   color: var(--zinc-700);
 }
-
 .summary {
   margin-top: 48px;
   background: var(--zinc-50);
@@ -105,7 +102,6 @@
   font-size: 15px;
   color: var(--zinc-700);
 }
-
 .list {
   margin-top: 28px;
   border-top: 1px solid var(--zinc-200);
@@ -157,7 +153,6 @@
   font-size: 17px;
   font-weight: 600;
 }
-
 .bottom {
   margin-top: 48px;
   padding-top: 33px;
@@ -193,12 +188,9 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--zinc-700);
-  text-decoration: none;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
-.reconnect:hover {
-  background: var(--zinc-100);
-}
-
 .actions {
   display: flex;
   flex-direction: column;
@@ -216,8 +208,6 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--zinc-900);
-  text-decoration: none;
-  cursor: pointer;
 }
 .btnPrimary {
   background: var(--brand);
@@ -235,7 +225,6 @@
 .err {
   margin-top: 12px;
 }
-
 @media (max-width: 860px) {
   .bottom {
     grid-template-columns: 1fr;
