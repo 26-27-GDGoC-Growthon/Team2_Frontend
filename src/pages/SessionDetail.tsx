@@ -1,288 +1,149 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState, type ChangeEvent } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { getActivities, getSession, updateSession } from '../api/study'
-import ActivityTimeline from '../components/ActivityTimeline'
-import type { Activity, Classification, StudySession } from '../types'
-import { formatHM, formatHMS, formatKoreanDuration, studyTypeText } from '../utils/format'
+import type { Activity, StudySession } from '../types'
+import ResultView from '../components/ResultView'
+import { formatHM, formatKoreanDuration } from '../utils/format'
 import styles from './SessionDetail.module.css'
 
-const CLS_LABEL: Record<Classification, string> = {
-  STUDY_ESTIMATED: '공부 추정',
-  DISTRACTION_CANDIDATE: '딴짓 후보',
-  UNKNOWN: '확인 필요',
-  BREAK: '휴식',
+// 세션 상세 화면. 메타 헤더(뒤로가기 + 제목 + 상태 뱃지) + 공용 ResultView +
+// 자동저장 메모 + 상태별 액션. 분류 집계는 ResultView로 이동.
+
+// 세션 상태 뱃지 라벨(SessionStatus와 매핑)
+const STATUS_LABEL: Record<string, string> = {
+  RUNNING: '진행 중',
+  PAUSED: '일시정지',
+  COMPLETED: '완료',
 }
-const CLS_DOT: Record<Classification, string> = {
-  STUDY_ESTIMATED: 'var(--cls-study)',
-  DISTRACTION_CANDIDATE: 'var(--cls-distraction)',
-  UNKNOWN: 'var(--cls-check)',
-  BREAK: 'var(--cls-break)',
-}
-const VISIBLE: Classification[] = ['STUDY_ESTIMATED', 'DISTRACTION_CANDIDATE', 'BREAK']
-// 지난 세션 상세. StudyResult와 분석 구성은 같다. 다른 점:
-// - 자동 저장 안내 대신 날짜+목표를 크게
-// - 완료 버튼 대신 "기록으로 돌아가기"
-// - 진행 중 세션이면 상세 분석 대신 안내만
-// 공통 컴포넌트로 분리해도 좋지만 간소판에선 두 화면이 서로 다른 흐름을 가지므로
-// 각자 파일에서 유지( 3에서 ResultView 공용 컴포넌트로 묶는 리팩터링 여지).
+
 export default function SessionDetail() {
-  const { sessionId } = useParams<{ sessionId: string }>()
-  const id = Number(sessionId)
+  const params = useParams<{ sessionId: string }>()
+  // API가 number id를 받으므로 변환.
+  const sessionId = params.sessionId ? Number(params.sessionId) : NaN
+
+  const navigate = useNavigate()
 
   const [session, setSession] = useState<StudySession | null>(null)
   const [activities, setActivities] = useState<Activity[]>([])
-  const [memo, setMemo] = useState<string | null>(null)
-  const [memoState, setMemoState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [memo, setMemo] = useState('')
+  const [memoStatus, setMemoStatus] =
+    useState<'idle' | 'saving' | 'saved'>('idle')
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    const [s, a] = await Promise.all([getSession(id), getActivities(id)])
-    setSession(s)
-    setMemo((m) => m ?? s.memo ?? '')
-    setActivities(a)
-  }, [id])
-
+  // 세션 메타와 활동 로그 동시 로드. 둘 중 하나 실패해도 공통 에러 표시.
   useEffect(() => {
-    if (!id || Number.isNaN(id)) {
-      setError('잘못된 세션 번호예요.')
-      return
-    }
-    load().catch((err) => {
-      if (axios.isAxiosError(err) && err.response?.status === 404) {
-        setError('세션을 찾을 수 없어요.')
-      } else {
-        setError('상세를 불러올 수 없어요.')
-      }
-    })
-  }, [id, load])
+    if (Number.isNaN(sessionId)) return
+    Promise.all([getSession(sessionId), getActivities(sessionId)])
+      .then(([s, a]) => {
+        setSession(s)
+        setActivities(a)
+        setMemo(s.memo ?? '')
+      })
+      .catch((err) => {
+        if (axios.isAxiosError(err) && err.response?.status === 401) {
+          setError('다시 로그인해 주세요.')
+        } else {
+          setError('세션을 불러올 수 없어요.')
+        }
+      })
+  }, [sessionId])
 
-  // 지난 기록의 소감도 그 자리에서 고칠 수 있게. 결과 화면과 같은 900ms 디바운스.
+  // 메모 자동저장: 1초 디바운스. onChange에서 saving 상태를 세팅하므로
+  // effect는 저장 호출만 담당한다(set-state-in-effect 경고 회피).
   useEffect(() => {
-    if (memo === null || !session) return
-    if (memo.trim() === (session.memo ?? '').trim()) return
-    setMemoState('saving')
-    const t = window.setTimeout(() => {
-      updateSession(id, { memo })
-        .then((u) => {
-          setSession((cur) => (cur ? { ...cur, memo: u.memo } : cur))
-          setMemoState('saved')
-        })
-        .catch(() => setMemoState('idle'))
-    }, 900)
-    return () => window.clearTimeout(t)
-  }, [memo, session, id])
+    if (!session) return
+    if (memo === (session.memo ?? '')) return
+    const timer = setTimeout(() => {
+      updateSession(session.id, { memo })
+        .then(() => setMemoStatus('saved'))
+        .catch(() => setMemoStatus('idle'))
+    }, 1000)
+    return () => clearTimeout(timer)
+  }, [memo, session])
 
-  const totals = useMemo(() => {
-    const t: Record<Classification, number> = {
-      STUDY_ESTIMATED: 0,
-      DISTRACTION_CANDIDATE: 0,
-      UNKNOWN: 0,
-      BREAK: 0,
-    }
-    activities.forEach((a) => {
-      t[a.effectiveClassification] += a.durationSeconds
-    })
-    return t
-  }, [activities])
-
-  const usage = useMemo(() => {
-    const m = new Map<string, number>()
-    for (const a of activities) {
-      if (a.effectiveClassification === 'BREAK') continue
-      m.set(a.appName, (m.get(a.appName) ?? 0) + a.durationSeconds)
-    }
-    return [...m.entries()].sort((x, y) => y[1] - x[1])
-  }, [activities])
-
-  if (error) {
-    return (
-      <div className={styles.page}>
-        <nav className={styles.breadcrumb}>
-          <Link to="/history">← 공부 기록</Link>
-        </nav>
-        <p className={styles.error}>{error}</p>
-      </div>
-    )
-  }
-  if (!session) {
-    return (
-      <div className={styles.page}>
-        <p>불러오는 중…</p>
-      </div>
-    )
+  // textarea 변경: 값 반영 + saving 상태 세팅(렌더 외부 이벤트 핸들러).
+  function handleMemoChange(e: ChangeEvent<HTMLTextAreaElement>) {
+    setMemo(e.target.value)
+    setMemoStatus('saving')
   }
 
- const recorded =
-  totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.BREAK
-const recordedExBreak = totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE
-const studyRatio =
-  recorded > 0 ? Math.round((totals.STUDY_ESTIMATED / recorded) * 100) : 0
-  const distractionCount = activities.filter(
-    (a) => a.effectiveClassification === 'DISTRACTION_CANDIDATE',
-  ).length
-  const confirmedCount = activities.filter((a) => a.userClassification !== null).length
-  const usageTotal = usage.reduce((acc, [, s]) => acc + s, 0)
-  const usageMax = usage[0]?.[1] ?? 1
-  const start = new Date(session.startedAt)
-  const dateLabel = `${start.getFullYear()}.${String(start.getMonth() + 1).padStart(
-    2,
-    '0',
-  )}.${String(start.getDate()).padStart(2, '0')}`
+  if (error) return <div className={styles.loading}>{error}</div>
+  if (!session) return <div className={styles.loading}>불러오는 중…</div>
+
+  // 세션 길이. 진행 중(endedAt 없음)이면 길이 0으로 표시(Date.now 호출 회피).
+  const startMs = new Date(session.startedAt).getTime()
+  const endMs = session.endedAt ? new Date(session.endedAt).getTime() : startMs
+  const totalSeconds = Math.max(0, Math.floor((endMs - startMs) / 1000))
+
+  const isRunning = session.status !== 'COMPLETED'
 
   return (
     <div className={styles.page}>
-      <nav className={styles.breadcrumb}>
-        <Link to="/history">← 공부 기록</Link>
-      </nav>
+      {/* 헤더: 뒤로가기 + 제목+상태 + 메타 */}
+      <header className={styles.header}>
+        <button
+          className={styles.back}
+          onClick={() => navigate('/history')}
+          type="button"
+          aria-label="공부 기록으로 돌아가기"
+        >
+          ← 공부 기록
+        </button>
 
-      {/* 헤더: 날짜+유형+목표를 크게 */}
-      <section className={styles.header}>
-        <p className={styles.date}>
-          {dateLabel} + {formatHM(start.getTime())} 시작
-        </p>
-        <h1 className={styles.title}>{session.goal}</h1>
-        <p className={styles.sub}>
-          {studyTypeText(session.studyType)}
-       {session.status !== 'COMPLETED' && <span className={styles.active}> + 진행 중</span>}
-        </p>
-      </section>
-
-  {session.status !== 'COMPLETED' ? (
-        <section className={styles.notice}>
-          진행 중인 세션이에요. 상세 분석은 세션을 종료한 뒤 볼 수 있어요.
-        </section>
-      ) : (
-        activities.length > 0 && (
-          <>
-            {/* 요약 3지표 */}
-            <section className={styles.stats}>
-              <div>
-                <div className={styles.statLabel}>기록한 시간</div>
-               <div className={styles.statValue}>{formatKoreanDuration(recordedExBreak)}</div>
-              </div>
-              <div>
-                <div className={styles.statLabel}>진짜 공부</div>
-                <div className={`${styles.statValue} ${styles.statGreen}`}>
-                  {formatKoreanDuration(totals.STUDY_ESTIMATED)}
-                </div>
-              </div>
-              <div>
-                <div className={styles.statLabel}>딴짓</div>
-                <div className={styles.statValue}>{distractionCount}번</div>
-              </div>
-            </section>
-
-            {/* 공부 구성 */}
-            <section className={styles.section}>
-              <div className={styles.head}>
-                <h2 className={styles.h2}>공부 구성</h2>
-                <span className={styles.meta}>
-                  총 {formatKoreanDuration(recorded)} + 공부 비율 {studyRatio}%
-                </span>
-              </div>
-              <ActivityTimeline activities={activities} totalSeconds={recorded} />
-              <div className={styles.legend}>
-                {VISIBLE.map((c) => (
-                  <span key={c} className={styles.legendItem}>
-                    <span className={styles.sw} style={{ background: CLS_DOT[c] }} />
-                    {CLS_LABEL[c]} {formatKoreanDuration(totals[c])}
-                  </span>
-                ))}
-              </div>
-            </section>
-
-            {/* 시간순 기록 */}
-            <section className={styles.section}>
-              <div className={styles.head}>
-                <h2 className={styles.h2}>시간순 기록</h2>
-                {confirmedCount > 0 && (
-                  <span className={styles.meta}>직접 확인 {confirmedCount}건</span>
-                )}
-              </div>
-              <div className={styles.list}>
-                {activities.map((a) => {
-                  const s = new Date(a.startedAt).getTime()
-                  const e = new Date(a.endedAt).getTime()
-                  return (
-                    <div key={a.id} className={styles.item}>
-                      <span className={styles.time}>
-                        {formatHMS(s)}~{formatHMS(e)}
-                      </span>
-                      <span
-                        className={styles.dot}
-                        style={{ background: CLS_DOT[a.effectiveClassification] }}
-                      />
-                      <span className={styles.app}>
-                        {a.appName}
-                        {a.userClassification !== null && (
-                          <span className={styles.confirmed} title="직접 확인함">
-                            ✓
-                          </span>
-                        )}
-                      </span>
-                      <span className={styles.dur}>
-                        {formatKoreanDuration(a.durationSeconds)}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
-
-            {/* 프로그램별 사용 시간 */}
-            {usage.length > 0 && (
-              <section className={styles.section}>
-                <h2 className={styles.h2}>프로그램별 사용 시간</h2>
-                <div className={styles.usage}>
-                  {usage.slice(0, 6).map(([name, sec], i) => (
-                    <div key={name} className={styles.usageRow}>
-                      <span className={styles.usageName}>{name}</span>
-                      <div className={styles.track}>
-                        <div
-                          className={i === 0 ? `${styles.fill} ${styles.fillTop}` : styles.fill}
-                          style={{ width: `${(sec / usageMax) * 100}%` }}
-                        />
-                      </div>
-                      <span className={styles.usageTime}>{formatKoreanDuration(sec)}</span>
-                      <span className={styles.usagePct}>
-                        {Math.round((sec / usageTotal) * 100)}%
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <p className={styles.note}>
-                  합계 {formatKoreanDuration(usageTotal)} + 휴식{' '}
-                  {formatKoreanDuration(totals.BREAK)} 제외
-                </p>
-              </section>
-            )}
-          </>
-        )
-      )}
-
-      {/* 소감(수정 가능) */}
-      <section className={styles.memoCard} aria-label="한 줄 소감">
-        <h2 className={styles.memoTitle}>
-          한 줄 소감 <span className={styles.memoHint}>고치면 자동으로 저장돼요</span>
-        </h2>
-        <textarea
-          className={styles.memo}
-          placeholder="아쉬운 점이나 다음에 할 일을 적어 보세요"
-          aria-label="한 줄 소감"
-          maxLength={1000}
-          value={memo ?? ''}
-          onChange={(e) => setMemo(e.target.value)}
-        />
-        <div className={styles.memoState} aria-live="polite">
-          {memoState === 'saving' ? '저장하는 중…' : memoState === 'saved' ? '저장했어요' : ''}
+        <div className={styles.titleRow}>
+          <h1 className={styles.title}>{formatHM(startMs)} 세션</h1>
+          <span className={styles.badge} data-status={session.status}>
+            {STATUS_LABEL[session.status] ?? session.status}
+          </span>
         </div>
+
+        <p className={styles.meta}>
+          {session.endedAt
+            ? `${formatHM(startMs)}~${formatHM(endMs)} + ${formatKoreanDuration(totalSeconds)}`
+            : `${formatHM(startMs)} 시작 + 아직 진행 중`}
+        </p>
+      </header>
+
+      {/* 공용 분석 뷰: 3-stat / 분류 비율 / 시간순 / 프로그램별 */}
+      <ResultView activities={activities} />
+
+      {/* 자동저장 메모 */}
+      <section className={styles.memo}>
+        <div className={styles.memoHead}>
+          <h2 className={styles.h2}>메모</h2>
+          <span className={styles.memoState} aria-live="polite">
+            {memoStatus === 'saving' && '저장 중…'}
+            {memoStatus === 'saved' && '저장됨'}
+          </span>
+        </div>
+        <textarea
+          className={styles.memoInput}
+          value={memo}
+          onChange={handleMemoChange}
+          placeholder="이 세션에 대한 메모를 적어 보세요."
+          rows={5}
+        />
       </section>
 
-      <div className={styles.foot}>
-        <Link to="/history" className={styles.back}>
-          ← 공부 기록으로
-        </Link>
+      {/* 하단 액션: 진행 중이면 이어서 공부하기 버튼 추가 */}
+      <div className={styles.actions}>
+        <button
+          className={styles.secondary}
+          onClick={() => navigate('/history')}
+          type="button"
+        >
+          목록으로
+        </button>
+        {isRunning && (
+          <button
+            className={styles.primary}
+            onClick={() => navigate(`/study/session/${session.id}`)}
+            type="button"
+          >
+            이어서 공부하기
+          </button>
+        )}
       </div>
     </div>
   )

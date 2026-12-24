@@ -23,7 +23,7 @@ const LABEL: Record<Classification, string> = {
   UNKNOWN: '확인 필요',
 }
 
-// 프로그램별 분류 규칙 관리: 조회·추가·삭제 3가지.
+// 프로그램별 분류 규칙 관리: 조회+추가+삭제 3가지.
 // 간소판: 수정은 삭제 후 재추가로 대체.
 export default function ProgramRules() {
   const [rules, setRules] = useState<ProgramRule[]>([])
