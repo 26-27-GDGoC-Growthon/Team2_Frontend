@@ -1,0 +1,64 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 22px;
+  text-decoration: none;
+  color: inherit;
+}
+.user:hover {
+  background: var(--zinc-100);
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--zinc-100);
+  border: 1px solid var(--zinc-200);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zinc-700);
+  text-transform: uppercase;
+}
+.nick {
+  font-size: 15px;
+  font-weight: 500;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.logout {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--zinc-700);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.logout:hover {
+  background: var(--zinc-100);
+}
+.user:focus-visible,
+.logout:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .nick {
+    display: none;
+  }
+}
