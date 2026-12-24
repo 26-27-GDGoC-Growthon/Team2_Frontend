@@ -1,101 +1,235 @@
-/* 랜딩 전용 스타일. 색상과 radius는 index.css의 전역 토큰을 쓴다. */
-
-/* 페이지 바깥 틀 */
 .page {
   min-height: 100vh;
   background: var(--white);
 }
 .wrap {
-  max-width: 1040px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 80px 24px 120px;
+  padding: 80px 48px 120px;
 }
 
-/* 히어로: 메시지와 CTA가 가운데 정렬 */
+.cta:focus-visible,
+.ghost:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 .hero {
-  text-align: center;
-  padding: 40px 0 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
 }
 .h1 {
   font-size: 44px;
-  font-weight: 800;
-  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 55px;
   color: var(--zinc-900);
 }
 .lead {
-  margin-top: 20px;
-  font-size: 18px;
-  color: var(--zinc-600);
-  line-height: 1.6;
+  margin-top: 24px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 27.6px;
+  letter-spacing: -0.03em;
+  color: var(--zinc-800);
 }
-
-/* CTA: 주 버튼(초록) + 보조 버튼(외곽선) 조합 */
+.sub {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--zinc-600);
+}
 .actions {
-  margin-top: 36px;
   display: flex;
   gap: 12px;
-  justify-content: center;
+  margin-top: 40px;
 }
 .cta {
-  padding: 14px 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+  padding: 0 32px;
+  border-radius: 8px;
   background: var(--brand);
   color: var(--white);
-  border-radius: var(--radius-control);
-  font-weight: 600;
   font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
 }
 .cta:hover {
   background: var(--brand-hover);
 }
 .ghost {
-  padding: 14px 24px;
-  background: var(--white);
-  color: var(--zinc-700);
+  display: inline-flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 28px;
   border: 1px solid var(--zinc-300);
-  border-radius: var(--radius-control);
-  font-weight: 600;
+  border-radius: 8px;
   font-size: 15px;
+  font-weight: 600;
+  color: var(--zinc-900);
+  background: var(--white);
+  text-decoration: none;
 }
 .ghost:hover {
   background: var(--zinc-50);
 }
 
-/* 기능 카드 3개. 데스크톱에선 가로 3열, 모바일은 아래에서 세로 1열 */
-.features {
-  margin-top: 40px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-.feature {
-  padding: 24px;
+/* 예시 카드 */
+.card {
   background: var(--zinc-50);
-  border-radius: var(--radius-card);
+  border-radius: 12px;
+  padding: 32px;
 }
-.featureTitle {
-  font-size: 16px;
+.cardLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zinc-600);
+}
+.cardTitle {
+  margin-top: 12px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 30px;
+  color: var(--zinc-900);
+}
+.rows {
+  margin-top: 28px;
+  border-top: 1px solid var(--zinc-200);
+}
+.rowItem {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 16px 0 17px;
+  border-bottom: 1px solid var(--zinc-200);
+}
+.rowIcon {
+  padding-top: 4px;
+}
+.rowTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--zinc-900);
+}
+.rowDesc {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--zinc-600);
+}
+.rowTime {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--zinc-900);
+}
+.result {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding-top: 20px;
+}
+.resultLabel {
+  font-size: 17px;
   font-weight: 700;
   color: var(--zinc-900);
 }
-.featureDesc {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--zinc-600);
-  line-height: 1.55;
+.resultTime {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--zinc-900);
+}
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--white);
+  font-size: 13px;
+  color: var(--zinc-700);
 }
 
-/* 좁은 화면 대응: 여백 축소 + 카드 세로 정렬 */
-@media (max-width: 720px) {
+/* 기능 리스트 */
+.features {
+  margin-top: 80px;
+}
+.h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--zinc-900);
+}
+.featureList {
+  margin-top: 16px;
+  border-top: 1px solid var(--zinc-200);
+  border-bottom: 1px solid var(--zinc-200);
+}
+.feature {
+  display: grid;
+  grid-template-columns: 40px 240px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 0 21px;
+  border-bottom: 1px solid var(--zinc-100);
+}
+.feature:last-child {
+  border-bottom: 0;
+}
+.featureTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--zinc-900);
+}
+.featureDesc {
+  font-size: 15px;
+  color: var(--zinc-700);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--zinc-100);
+  font-size: 13px;
+  color: var(--zinc-700);
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
   .wrap {
-    padding: 48px 20px 80px;
+    padding: 48px 24px 80px;
   }
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 40px;
+  }
+  .feature {
+    grid-template-columns: 32px 1fr;
+  }
+  .feature .featureDesc,
+  .feature .chip {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 720px) {
   .h1 {
     font-size: 32px;
+    line-height: 1.25;
   }
   .lead {
     font-size: 16px;
-  }
-  .features {
-    grid-template-columns: 1fr;
+    line-height: 1.6;
   }
 }
