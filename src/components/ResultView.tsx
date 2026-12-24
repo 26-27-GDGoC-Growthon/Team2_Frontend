@@ -12,7 +12,7 @@ interface ResultViewProps {
   activities: Activity[]
 }
 
-// 노출 분류(UNKNOWN 제외, Demo 방침과 동일).
+// 노출 분류(UNKNOWN 제외, 기존 방침과 동일).
 const VISIBLE: Classification[] = [
   'STUDY_ESTIMATED',
   'DISTRACTION_CANDIDATE',
@@ -50,7 +50,7 @@ export default function ResultView({ session, activities }: ResultViewProps) {
     return t
   }, [activities])
 
-  // 공부 비율 분모 = 공부 + 딴짓 + 휴식 (Demo 공식, UNKNOWN 제외).
+  // 공부 비율 분모 = 공부 + 딴짓 + 휴식 (기존 공식, UNKNOWN 제외).
   const recorded =
     totals.STUDY_ESTIMATED + totals.DISTRACTION_CANDIDATE + totals.BREAK
   // 기록한 시간 = 공부 + 딴짓 (휴식 제외).

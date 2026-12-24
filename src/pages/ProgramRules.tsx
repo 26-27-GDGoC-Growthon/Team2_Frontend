@@ -9,7 +9,7 @@ import {
 import type { Classification } from '../types'
 import styles from './ProgramRules.module.css'
 
-// 노출 분류: UNKNOWN 제외(Demo 방침과 동일).
+// 노출 분류: UNKNOWN 제외(기존 방침과 동일).
 const OPTIONS: { value: Classification; label: string }[] = [
   { value: 'STUDY_ESTIMATED', label: '공부' },
   { value: 'DISTRACTION_CANDIDATE', label: '딴짓' },
