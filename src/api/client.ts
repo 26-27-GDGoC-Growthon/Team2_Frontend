@@ -3,8 +3,16 @@ import { useAuthStore } from '../stores/authStore'
 
 // 모든 서버 호출의 공통 베이스. 개발은 .env.local의 VITE_API_BASE로 백엔드 노트북에 바로 붙고,
 // 배포 뒤에는 이 값을 비워 두면 같은 origin으로 가서 vercel.json의 /api rewrites가 받는다.
+// SocialLogin이 "소셜 로그인 시작" 전체 주소를 만들 때 쓰는 값
+// 트레일링 슬래시가 섞여 들어와도 href에 더블 슬래시가 생기지 않도록 자른다
+// production 빌드(Vercel 등 HTTPS 호스팅)에서는 무조건 상대 경로를 쓴다
+// HTTPS 페이지에서 HTTP 백엔드를 직접 호출하면 브라우저가 mixed content로 차단하므로
+// /api/*는 vercel.json rewrites가 백엔드로 중계하도록 맡긴다
+const envBase = (import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '')
+export const baseURL = import.meta.env.PROD ? '' : envBase
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE ?? '',
+  baseURL,
   timeout: 10_000,
 })
 
