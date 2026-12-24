@@ -1,98 +1,95 @@
-import { NavLink } from 'react-router-dom'
-import type { ReactNode } from 'react'
-import styles from './Sidebar.module.css'
+import { NavLink, useLocation } from 'react-router-dom'
+import calendar from '../assets/icons/calendar.svg'
+import chartLine from '../assets/icons/chart-line.svg'
+import gear from '../assets/icons/gear.svg'
+import house from '../assets/icons/house-dark.svg'
+import question from '../assets/icons/circle-question.svg'
+import { useAuthStore } from '../stores/authStore'
+import Brand from './Brand'
+import styles from './Layout.module.css'
 
 interface NavItem {
   label: string
-  to: string
-  icon: ReactNode
+  to?: string
+  icon: string
+  dark?: boolean
+  // 로그인한 뒤에만 보이는 메뉴
+  authOnly?: boolean
+  // 정확히 이 경로일 때만 활성
+  end?: boolean
+  // 이 경로 하위 화면에서도 활성 표시
+  alsoActive?: string[]
 }
 
-// Demo 톤의 아이콘 라이브러리. 현재 색은 currentColor로 상속해 active 상태를 자연스럽게 반영
-const ICONS = {
-  home: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M3 11.5l9-8 9 8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5 10v10h4v-6h6v6h4V10" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  play: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M10 8.5l6 3.5-6 3.5V8.5z" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  calendar: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 3v4M16 3v4" strokeLinecap="round" />
-    </svg>
-  ),
-  device: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <rect x="7" y="2.5" width="10" height="19" rx="2" />
-      <path d="M11 18h2" strokeLinecap="round" />
-    </svg>
-  ),
-  chart: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M4 20V4" strokeLinecap="round" />
-      <path d="M4 20h16" strokeLinecap="round" />
-      <path d="M8 16v-5M12 16V9M16 16v-8" strokeLinecap="round" />
-    </svg>
-  ),
-  rules: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M4 6h10M4 12h10M4 18h10" strokeLinecap="round" />
-      <circle cx="18" cy="6" r="2" />
-      <circle cx="18" cy="12" r="2" />
-      <circle cx="18" cy="18" r="2" />
-    </svg>
-  ),
-  gear: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4.8a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.5a7 7 0 0 0-2 1.2l-2.4-.8-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-.8a7 7 0 0 0 2 1.2L10 21h4l.5-2.5a7 7 0 0 0 2-1.2l2.4.8 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z" strokeLinejoin="round" />
-    </svg>
-  ),
-}
-
-
-const MENU: NavItem[] = [
-  { label: '대시보드', to: '/dashboard', icon: ICONS.home },
-  { label: '공부 시작', to: '/study/setup', icon: ICONS.play },
-  { label: '공부 기록', to: '/history', icon: ICONS.calendar },
-  { label: '기기 연결', to: '/devices', icon: ICONS.device },
-  { label: '통계', to: '/analytics', icon: ICONS.chart },
-  { label: '프로그램 규칙', to: '/program-rules', icon: ICONS.rules },
-  { label: '설정', to: '/settings', icon: ICONS.gear },
+// 참조 디자인과 동일한 5개 메뉴. 경로는 Team2 라우팅에 맞춰 조정
+// (참조의 /statistics는 Team2에서 /analytics로 대응)
+// 홈은 참조와 동일하게 "/"로 간다. 로그인 유저는 홈에서 대시보드 CTA로 진입한다
+const items: NavItem[] = [
+  { label: '홈', to: '/', icon: house, dark: true, end: true },
+  {
+    label: '공부 기록',
+    to: '/history',
+    icon: calendar,
+    alsoActive: ['/study/result', '/history'],
+  },
+  { label: '습관 분석', to: '/analytics', icon: chartLine },
+  { label: '설정', to: '/settings', icon: gear },
+  { label: '사용법', to: '/guide', icon: question },
 ]
 
-// 라이트 톤 사이드바. 로고 블록은 "공|사" 배지 + 서비스 이름.
-// 아이콘은 inline SVG로 currentColor를 상속받아 active 색 전환을 자연스럽게 처리.
+function NavIcon({ item, active }: { item: NavItem; active: boolean }) {
+  const cls = [
+    styles.icon,
+    active ? styles.iconActive : item.dark ? styles.iconDim : '',
+  ].join(' ')
+  return (
+    <span className={styles.iconBox}>
+      <img src={item.icon} alt="" className={cls} />
+    </span>
+  )
+}
+
 export default function Sidebar() {
+  const { pathname } = useLocation()
+  const loggedIn = useAuthStore((s) => !!s.accessToken)
+  const visible = items.filter((i) => loggedIn || !i.authOnly)
+  const isOn = (item: NavItem, routerActive: boolean) =>
+    routerActive ||
+    (item.alsoActive?.some((p) => pathname.startsWith(p)) ?? false)
+
   return (
     <aside className={styles.sidebar}>
-      <NavLink to="/dashboard" className={styles.brand} aria-label="공과사 홈">
-        <span className={styles.mark}>
-          공<i />사
-        </span>
-        <span className={styles.brandName}>공과사</span>
-      </NavLink>
-
+      <Brand className={styles.brand} />
       <nav className={styles.nav} aria-label="주 메뉴">
-        {MENU.map((m) => (
-          <NavLink
-            key={m.to}
-            to={m.to}
-            className={({ isActive }) =>
-              isActive ? `${styles.link} ${styles.active}` : styles.link
-            }
-          >
-            <span className={styles.iconBox}>{m.icon}</span>
-            {m.label}
-          </NavLink>
-        ))}
+        {visible.map((item) =>
+          item.to ? (
+            <NavLink
+              key={item.label}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                `${styles.link} ${isOn(item, isActive) ? styles.active : ''}`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <NavIcon item={item} active={isOn(item, isActive)} />
+                  {item.label}
+                </>
+              )}
+            </NavLink>
+          ) : (
+            <span
+              key={item.label}
+              className={`${styles.link} ${styles.disabled}`}
+              aria-disabled="true"
+              title="준비 중"
+            >
+              <NavIcon item={item} active={false} />
+              {item.label}
+            </span>
+          ),
+        )}
       </nav>
     </aside>
   )
