@@ -13,6 +13,11 @@ export async function startSession(body: StartSessionBody): Promise<StudySession
   return res.data
 }
 
+// 참조 프런트와 호출 시그니처를 맞추기 위한 얇은 wrapper
+export function createSession(goal: string, studyType: StudySession['studyType']): Promise<StudySession> {
+  return startSession({ goal, studyType })
+}
+
 // "공부를 시작합니다" 체크 화면을 보여 주는 동안 흐른 시간이 공부 시간에 들어가지 않게
 // 체크가 끝나는 순간 서버의 시작 시각을 지금으로 다시 맞춘다
 export async function restartSessionClock(sessionId: number): Promise<StudySession> {

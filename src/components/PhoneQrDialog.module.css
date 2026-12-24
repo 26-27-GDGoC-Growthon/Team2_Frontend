@@ -7,6 +7,14 @@
   background: rgba(24, 24, 27, 0.55);
   padding: 24px;
 }
+.flashFull {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+}
 .dialog {
   width: min(100%, 420px);
   border-radius: 16px;
