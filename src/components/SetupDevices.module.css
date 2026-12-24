@@ -1,0 +1,116 @@
+.wrap {
+  /* 1(노트북 Helper)과 2(휴대폰)를 가로로 나란히: 한 칸이 200px보다 좁아지면 저절로 세로로 쌓인다 */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 24px;
+  align-items: start;
+}
+.step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 14px;
+}
+.locked {
+  opacity: 0.55;
+}
+.num {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--zinc-100);
+  border: 1px solid var(--zinc-200);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.done {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--white);
+}
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 28px;
+}
+.opt {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--zinc-500);
+}
+.desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--zinc-700);
+}
+.code {
+  margin-top: 12px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.meta {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--zinc-300);
+  border-radius: 8px;
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+}
+.btn:hover {
+  background: var(--zinc-100);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--white);
+}
+.primary:hover {
+  background: var(--brand-hover);
+}
+.linkBtn {
+  margin-top: 8px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--zinc-500);
+  text-decoration: underline;
+}
+.msg {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.btn:focus-visible,
+.linkBtn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.notice {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--zinc-900);
+}
