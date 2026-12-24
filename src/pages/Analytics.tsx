@@ -1,299 +1,368 @@
 import { useEffect, useMemo, useState } from 'react'
-import axios from 'axios'
-import {
-  Bar,
-  BarChart,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
-import { getStatistics, type PeriodStats } from '../api/statistics'
+import { Link } from 'react-router-dom'
+import { errorMessage } from '../api/client'
+import { getAnalysis, getSummary, toDateParam } from '../api/statistics'
+import ui from '../components/ui.module.css'
+import type { Analysis, AnalysisPeriod, StatsSummary } from '../types'
 import { formatKoreanDuration } from '../utils/format'
 import styles from './Analytics.module.css'
 
-// 기간 프리셋(간소판은 최근 7일/30일 두 개만).
-type Range = 'week' | 'month'
-
-function toYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-function rangeDates(range: Range): { from: string; to: string; label: string } {
-  const now = new Date()
-  const to = toYmd(now)
-  const days = range === 'week' ? 6 : 29
-  const start = new Date(now)
-  start.setDate(now.getDate() - days)
-  return {
-    from: toYmd(start),
-    to,
-    label: range === 'week' ? '최근 7일' : '최근 30일',
-  }
-}
-
+const PERIODS: {
+  key: Exclude<AnalysisPeriod, 'TODAY'>
+  label: string
+  scope: string
+  prev: string
+  chart: string
+}[] = [
+  {
+    key: 'WEEK',
+    label: '이번 주',
+    scope: '이번 주',
+    prev: '지난주',
+    chart: '요일별 진짜 공부 시간',
+  },
+  {
+    key: 'MONTH',
+    label: '이번 달',
+    scope: '이번 달',
+    prev: '지난 30일',
+    chart: '날짜별 진짜 공부 시간',
+  },
+]
 const DOW = ['일', '월', '화', '수', '목', '금', '토']
+const DOW_FULL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일']
 
-// 통계 간소판. 기간 토글, 요약 3카드, 일별 Bar 차트, 분류 비율 Pie 차트.
-// UNKNOWN은 과도기 상태라 UI에 노출하지 않는다(기존과 동일 방침).
+const parse = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+const addDays = (d: Date, n: number) => {
+  const x = new Date(d)
+  x.setDate(x.getDate() + n)
+  return x
+}
+
+// "평균 32분" 같은 첫 딴짓까지의 시간
+const firstMinutes = (s: StatsSummary | null) =>
+  s?.firstDistraction.averageSeconds != null
+    ? Math.max(1, Math.round(s.firstDistraction.averageSeconds / 60))
+    : null
+
+// 이전보다 늘었는지, 줄었는지를 말로
+function compare(
+  cur: number,
+  prev: number,
+  unit: (n: number) => string,
+  hasPrev: boolean,
+  prevName: string,
+): string {
+  if (!hasPrev) return `비교할 ${prevName} 기록이 아직 없어요`
+  const diff = cur - prev
+  if (diff === 0) return `${prevName}와 같아요`
+  return `${prevName}보다 ${unit(Math.abs(diff))} ${diff > 0 ? '늘었어요' : '줄었어요'}`
+}
+
 export default function Analytics() {
-  const [range, setRange] = useState<Range>('week')
-  const [stats, setStats] = useState<PeriodStats | null>(null)
+  const [period, setPeriod] = useState<Exclude<AnalysisPeriod, 'TODAY'>>('WEEK')
+  const [data, setData] = useState<Analysis | null>(null)
+  const [cur, setCur] = useState<StatsSummary | null>(null)
+  const [prev, setPrev] = useState<StatsSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  // range 변경 핸들러에서 loading, error 세팅. effect 안의 동기 setState 경고 회피.
-  function handleRangeChange(next: Range) {
-    if (next === range) return
-    setRange(next)
-    setLoading(true)
-    setError(null)
-  }
 
   useEffect(() => {
-    const { from, to } = rangeDates(range)
-    getStatistics(from, to)
-      .then((data) => {
-        setStats(data)
+    let cancelled = false
+    getAnalysis(period)
+      .then(async (a) => {
+        if (cancelled) return
+        setData(a)
         setError(null)
-      })
-      .catch((err) => {
-        if (axios.isAxiosError(err) && err.response?.status === 401) {
-          setError('다시 로그인해 주세요.')
-        } else {
-          setError('통계를 불러올 수 없어요.')
+        const from = parse(a.from)
+        const to = parse(a.to)
+        const len = Math.round((to.getTime() - from.getTime()) / 86_400_000) + 1
+        const [c, p] = await Promise.all([
+          getSummary(a.from, a.to).catch(() => null),
+          getSummary(
+            toDateParam(addDays(from, -len)),
+            toDateParam(addDays(from, -1)),
+          ).catch(() => null),
+        ])
+        if (!cancelled) {
+          setCur(c)
+          setPrev(p)
         }
       })
-      .finally(() => setLoading(false))
-  }, [range])
+      .catch((e) => !cancelled && setError(errorMessage(e)))
+    return () => {
+      cancelled = true
+    }
+  }, [period])
 
-  const info = rangeDates(range)
+  const meta = PERIODS.find((p) => p.key === period)!
+  const switching = data !== null && data.period !== period
 
-  // 일별 차트 데이터. X축 라벨은 주간일 땐 요일, 월간일 땐 날짜.
-  const dailyData = useMemo(() => {
-    if (!stats) return []
-    return stats.daily.map((d) => {
-      const date = new Date(d.date + 'T00:00:00')
-      return {
-        label: range === 'week' ? DOW[date.getDay()] : String(date.getDate()),
-        date: d.date,
-        studySeconds: d.studySeconds,
-        distractionSeconds: d.distractionSeconds,
-      }
-    })
-  }, [stats, range])
+  const chart = useMemo(() => {
+    if (!data) return null
+    const max = Math.max(0, ...data.days.map((d) => d.studySeconds))
+    const maxHours = Math.max(1, Math.ceil(max / 3600))
+    const step = maxHours <= 4 ? 1 : Math.ceil(maxHours / 4)
+    const ticks: number[] = []
+    for (let h = 0; h <= maxHours; h += step) ticks.push(h)
+    if (ticks[ticks.length - 1] < maxHours)
+      ticks.push(ticks[ticks.length - 1] + step)
+    const top = ticks[ticks.length - 1]
+    return {
+      top,
+      ticks,
+      topIndex:
+        max > 0 ? data.days.findIndex((d) => d.studySeconds === max) : -1,
+    }
+  }, [data])
 
-  // 공부 비율 공식. 공부 / (공부 + 딴짓 + 휴식) × 100 ( 방식, UNKNOWN 제외).
-  const denom =
-    (stats?.totalStudySeconds ?? 0) +
-    (stats?.totalDistractionSeconds ?? 0) +
-    (stats?.totalBreakSeconds ?? 0)
-  const studyRatio =
-    stats && denom > 0
-      ? Math.round((stats.totalStudySeconds / denom) * 100)
-      : 0
+  // 시간대 버킷을 1시간 단위 24칸으로 펼친다(버킷의 횟수를 그 시간대에 고르게 나눈다)
+  const hours = useMemo(() => {
+    const h = Array<number>(24).fill(0)
+    for (const b of data?.timeOfDay ?? []) {
+      const end = b.endHour > b.startHour ? b.endHour : 24
+      const span = Math.max(1, end - b.startHour)
+      for (let x = b.startHour; x < end && x < 24; x++) h[x] += b.count / span
+    }
+    return h
+  }, [data])
 
-  // 분류 비율 파이에 쓸 3 조각. 값이 0인 조각은 제거.
-  const pieData = useMemo(() => {
-    if (!stats) return []
-    return [
-      {
-        name: '공부',
-        value: stats.totalStudySeconds,
-        color: 'var(--cls-study)',
-      },
-      {
-        name: '딴짓',
-        value: stats.totalDistractionSeconds,
-        color: 'var(--cls-distraction)',
-      },
-      {
-        name: '휴식',
-        value: stats.totalBreakSeconds,
-        color: 'var(--cls-break)',
-      },
-    ].filter((p) => p.value > 0)
-  }, [stats])
+  if (error && !data) return <p className={ui.error}>{error}</p>
+  if (!data || !chart) return <p>불러오는 중…</p>
+
+  const hasPrev =
+    data.studySeconds.previous > 0 || data.distractionCount.previous > 0
+  const dense = data.days.length > 7
+  const first = firstMinutes(cur)
+  const firstPrev = firstMinutes(prev)
+  const hourMax = Math.max(0, ...hours)
+  const peakHour = hourMax > 0 ? hours.indexOf(hourMax) : -1
+  const appMax = Math.max(1, ...data.apps.map((a) => a.seconds))
+  const longest = data.days.reduce(
+    (best, d) => (d.studySeconds > best.studySeconds ? d : best),
+    data.days[0],
+  )
+  const heat = (v: number) =>
+    v <= 0
+      ? 'var(--zinc-100)'
+      : `rgba(217, 140, 74, ${0.25 + 0.75 * (v / hourMax)})`
+  const dayLabel = (iso: string) => DOW[parse(iso).getDay()]
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>통계</h1>
-        <div className={styles.toggle} role="tablist">
-          <button
-            className={
-              range === 'week'
-                ? `${styles.toggleBtn} ${styles.active}`
-                : styles.toggleBtn
-            }
-            onClick={() => handleRangeChange('week')}
-            role="tab"
-            aria-selected={range === 'week'}
-          >
-            최근 7일
-          </button>
-          <button
-            className={
-              range === 'month'
-                ? `${styles.toggleBtn} ${styles.active}`
-                : styles.toggleBtn
-            }
-            onClick={() => handleRangeChange('month')}
-            role="tab"
-            aria-selected={range === 'month'}
-          >
-            최근 30일
-          </button>
+    <div className={`${styles.wrap} ${switching ? styles.busy : ''}`}>
+      <div className={styles.head}>
+        <div>
+          <h1 className={styles.title}>습관 분석</h1>
+          <p className={styles.sub}>
+            AI가 공부와 딴짓으로 나눈 기록을 바탕으로 보여 줘요
+          </p>
         </div>
-      </header>
-
-      {error && <p className={styles.error}>{error}</p>}
-      {loading && !stats && <p className={styles.loading}>불러오는 중…</p>}
-
-      {stats && (
-        <>
-          <section className={styles.stats}>
-            <div className={styles.card}>
-              <div className={styles.cardLabel}>총 공부 시간</div>
-              <div className={styles.cardValue}>
-                {formatKoreanDuration(stats.totalStudySeconds)}
-              </div>
-              <div className={styles.cardMeta}>{info.label}</div>
-            </div>
-            <div className={styles.card}>
-              <div className={styles.cardLabel}>공부 비율</div>
-              <div className={`${styles.cardValue} ${styles.valueGreen}`}>
-                {studyRatio}%
-              </div>
-              <div className={styles.cardMeta}>휴식 포함 계산</div>
-            </div>
-            <div className={styles.card}>
-              <div className={styles.cardLabel}>세션 수</div>
-              <div className={styles.cardValue}>{stats.sessionCount}회</div>
-              <div className={styles.cardMeta}>이 기간 동안</div>
-            </div>
-          </section>
-
-          <section className={styles.section}>
-            <h2 className={styles.h2}>일별 공부 시간</h2>
-            {dailyData.length === 0 ? (
-              <p className={styles.empty}>기록이 없어요.</p>
-            ) : (
-              <div className={styles.chartWrap}>
-                <ResponsiveContainer width="100%" height={240}>
-                  <BarChart
-                    data={dailyData}
-                    margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-                  >
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 11, fill: 'var(--zinc-500)' }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 11, fill: 'var(--zinc-500)' }}
-                      axisLine={false}
-                      tickLine={false}
-                      tickFormatter={(v: number) => {
-                        if (v >= 3600) return `${Math.floor(v / 3600)}h`
-                        if (v >= 60) return `${Math.floor(v / 60)}m`
-                        return `${v}s`
-                      }}
-                    />
-                    <Tooltip
-                      formatter={(v, name) => [
-                        formatKoreanDuration(Number(v)),
-                        String(name) === 'studySeconds' ? '공부' : '딴짓',
-                      ]}
-                      labelFormatter={(_, payload) =>
-                        payload?.[0]?.payload?.date ?? ''
-                      }
-                      contentStyle={{
-                        fontSize: 12,
-                        border: '1px solid var(--zinc-200)',
-                        borderRadius: 8,
-                      }}
-                    />
-                    <Bar
-                      dataKey="studySeconds"
-                      stackId="total"
-                      fill="var(--cls-study)"
-                    />
-                    <Bar
-                      dataKey="distractionSeconds"
-                      stackId="total"
-                      fill="var(--cls-distraction)"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-            <div className={styles.legend}>
-              <span className={styles.legendItem}>
-                <span className={styles.swStudy} /> 진짜 공부
-              </span>
-              <span className={styles.legendItem}>
-                <span className={styles.swDistraction} /> 딴짓
-              </span>
-            </div>
-          </section>
-
-          <section className={styles.section}>
-            <h2 className={styles.h2}>분류 비율</h2>
-            {denom === 0 || pieData.length === 0 ? (
-              <p className={styles.empty}>기록이 없어요.</p>
-            ) : (
-              <div className={styles.pieWrap}>
-                <div className={styles.pieChart}>
-                  <ResponsiveContainer width="100%" height={220}>
-                    <PieChart>
-                      <Pie
-                        data={pieData}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={60}
-                        outerRadius={90}
-                        paddingAngle={2}
-                      >
-                        {pieData.map((p) => (
-                          <Cell key={p.name} fill={p.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        formatter={(v, name) => [
-                          formatKoreanDuration(Number(v)),
-                          name,
-                        ]}
-                        contentStyle={{
-                          fontSize: 12,
-                          border: '1px solid var(--zinc-200)',
-                          borderRadius: 8,
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className={styles.pieLegend}>
-                  {pieData.map((p) => (
-                    <span key={p.name} className={styles.pieLegendItem}>
-                      <span
-                        className={styles.pieDot}
-                        style={{ background: p.color }}
-                      />
-                      {p.name} {formatKoreanDuration(p.value)}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
-        </>
+        <div className={styles.seg} role="group" aria-label="분석 기간">
+          {PERIODS.map((p) => (
+            <button
+              key={p.key}
+              className={`${styles.segBtn} ${p.key === period ? styles.segOn : ''}`}
+              aria-pressed={p.key === period}
+              onClick={() => setPeriod(p.key)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {error && (
+        <p className={ui.error} role="alert">
+          {error}
+        </p>
       )}
+
+      <section className={styles.cards} aria-label="요약">
+        <div className={styles.card}>
+          <div className={styles.cardLabel}>{meta.scope} 진짜 공부</div>
+          <div className={`${styles.cardValue} ${styles.green}`}>
+            {formatKoreanDuration(data.studySeconds.current)}
+          </div>
+          <div className={styles.cardSub}>
+            {compare(
+              data.studySeconds.current,
+              data.studySeconds.previous,
+              formatKoreanDuration,
+              hasPrev,
+              meta.prev,
+            )}
+          </div>
+        </div>
+        <div className={styles.card}>
+          <div className={styles.cardLabel}>첫 딴짓까지</div>
+          <div className={styles.cardValue}>
+            {first !== null ? `평균 ${first}분` : '—'}
+          </div>
+          <div className={styles.cardSub}>
+            {first !== null && firstPrev !== null
+              ? compare(first, firstPrev, (n) => `${n}분`, true, meta.prev)
+              : first !== null
+                ? `비교할 ${meta.prev} 기록이 아직 없어요`
+                : '딴짓이 없었어요'}
+          </div>
+        </div>
+        <div className={styles.card}>
+          <div className={styles.cardLabel}>딴짓</div>
+          <div className={styles.cardValue}>
+            {data.distractionCount.current}번
+          </div>
+          <div className={styles.cardSub}>
+            {compare(
+              data.distractionCount.current,
+              data.distractionCount.previous,
+              (n) => `${n}번`,
+              hasPrev,
+              meta.prev,
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className={styles.row}>
+        <section className={styles.panel} aria-label={meta.chart}>
+          <div className={styles.panelHead}>
+            <h2 className={styles.h2}>{meta.chart}</h2>
+            <Link to="/history" className={styles.more}>
+              날짜별 기록 ›
+            </Link>
+          </div>
+          <div className={styles.plot}>
+            {chart.ticks.map((h) => (
+              <div
+                key={h}
+                className={styles.grid}
+                style={{ bottom: `${(h / chart.top) * 100}%` }}
+              >
+                <span className={styles.gridLabel}>
+                  {h === 0 ? '0' : `${h}시간`}
+                </span>
+                <span className={styles.gridLine} />
+              </div>
+            ))}
+            <div className={styles.cols}>
+              {data.days.map((d, i) => {
+                const h = (d.studySeconds / (chart.top * 3600)) * 100
+                const isTop = i === chart.topIndex
+                return (
+                  <div
+                    key={d.date}
+                    className={styles.col}
+                    title={`${parse(d.date).getMonth() + 1}/${parse(d.date).getDate()} · ${formatKoreanDuration(d.studySeconds)}`}
+                  >
+                    <div className={styles.barBox} style={{ height: `${h}%` }}>
+                      {isTop && !dense && (
+                        <span className={styles.topValue}>
+                          {formatKoreanDuration(d.studySeconds)}
+                        </span>
+                      )}
+                      <div className={styles.bar} />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <div className={styles.xrow}>
+            {data.days.map((d, i) => {
+              const isToday = i === data.days.length - 1
+              const show = !dense || i % 5 === 0 || isToday
+              return (
+                <span
+                  key={d.date}
+                  className={`${styles.xcell} ${isToday ? styles.xToday : ''}`}
+                >
+                  {show ? (dense ? `${parse(d.date).getDate()}` : dayLabel(d.date)) : ''}
+                </span>
+              )
+            })}
+          </div>
+        </section>
+
+        <section className={styles.panel} aria-label="딴짓으로 많이 연 앱">
+          <div className={styles.panelHead}>
+            <h2 className={styles.h2}>딴짓으로 많이 연 앱</h2>
+          </div>
+          {data.apps.length === 0 ? (
+            <p className={styles.empty}>
+              {meta.scope} 딴짓으로 기록된 앱이 없어요.
+            </p>
+          ) : (
+            <ul className={styles.apps}>
+              {data.apps.slice(0, 5).map((a) => (
+                <li key={a.appName} className={styles.app}>
+                  <span className={styles.appName}>{a.appName}</span>
+                  <span className={styles.appTime}>
+                    {Math.max(1, Math.round(a.seconds / 60))}분
+                  </span>
+                  <span className={styles.appTrack} aria-hidden="true">
+                    <span style={{ width: `${(a.seconds / appMax) * 100}%` }} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <section className={styles.panel} aria-label="자주 딴짓하는 시간대">
+        <div className={styles.panelHead}>
+          <h2 className={styles.h2}>자주 딴짓하는 시간대</h2>
+          <span className={styles.legendBar} aria-hidden="true">
+            적음
+            <i style={{ background: 'rgba(217,140,74,0.25)' }} />
+            <i style={{ background: 'rgba(217,140,74,0.6)' }} />
+            <i style={{ background: 'rgba(217,140,74,1)' }} />
+            많음
+          </span>
+        </div>
+        {data.timeOfDayTotal === 0 ? (
+          <p className={styles.empty}>
+            최근 {data.timeOfDayWeeks}주 동안 딴짓으로 기록된 시간이 없어요.
+          </p>
+        ) : (
+          <>
+            <div className={styles.heat} role="img" aria-label="시간대별 딴짓 횟수">
+              {hours.map((v, i) => (
+                <span
+                  key={i}
+                  className={styles.heatCell}
+                  style={{ background: heat(v) }}
+                  title={`${i}시 · ${Math.round(v * 10) / 10}번`}
+                />
+              ))}
+            </div>
+            <div className={styles.heatAxis}>
+              {[0, 6, 12, 18].map((h) => (
+                <span key={h} style={{ left: `${(h / 24) * 100}%` }}>
+                  {h}시
+                </span>
+              ))}
+            </div>
+            {peakHour >= 0 && (
+              <p className={styles.tip}>
+                <b>{peakHour}시</b> 무렵에 딴짓이 가장 많아요. 이 시간 전에 짧게 쉬어 보세요.
+              </p>
+            )}
+          </>
+        )}
+        {longest && longest.studySeconds > 0 && (
+          <div className={styles.best}>
+            <div className={styles.bestLabel}>
+              {meta.scope} 가장 오래 공부한 날
+            </div>
+            <div className={styles.bestValue}>
+              {DOW_FULL[parse(longest.date).getDay()]} ·{' '}
+              {formatKoreanDuration(longest.studySeconds)}
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   )
 }
