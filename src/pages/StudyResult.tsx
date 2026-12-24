@@ -101,18 +101,18 @@ export default function StudyResult() {
   }, [activities])
 
   async function handleComplete() {
-    setBusy(true)
-    try {
-      if (memo !== null && memo.trim() !== (session?.memo ?? '').trim()) {
-        await updateSession(id, { memo })
-      }
-      // History 화면은 Step 2.9에서 추가 예정. 그 전까진 대시보드로.
-      navigate('/dashboard')
-    } catch {
-      setError('소감을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
-      setBusy(false)
+  setBusy(true)
+  try {
+    if (memo !== null && memo.trim() !== (session?.memo ?? '').trim()) {
+      await updateSession(id, { memo })
     }
+    // Step 2.9부터 공부 기록 화면이 생겼으므로 완료 후 그쪽으로 이동.
+    navigate('/history')
+  } catch {
+    setError('소감을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
+    setBusy(false)
   }
+}
 
   if (error) {
     return (
