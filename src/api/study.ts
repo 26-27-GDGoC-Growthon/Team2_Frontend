@@ -68,6 +68,15 @@ export async function endSession(sessionId: number): Promise<StudySession> {
   return res.data
 }
 
+// 참조 프런트와 함수명을 맞춘 alias. endedAgoMs를 넘기면 "몇 ms 전에 끝난 걸로 처리"된다
+export const completeSession = (id: number, endedAgoMs = 0) =>
+  api
+    .post<StudySession>(
+      `/api/study-sessions/${id}/complete`,
+      endedAgoMs > 0 ? { endedAgoMs } : undefined,
+    )
+    .then((r) => r.data)
+
 // 세션 필드 업데이트(범용 PATCH). 지금은 메모만 쓰지만 기존처럼 일반 PATCH로 열어 둬서
 // 앞으로 다른 세션 필드도 같은 함수로 수정하도록.
 // 세션의 메모, 공부 목적, 공부 유형을 고친다. 활동 기록과 시간은 바꾸지 않는다
