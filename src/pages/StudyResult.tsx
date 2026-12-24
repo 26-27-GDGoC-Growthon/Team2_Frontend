@@ -84,7 +84,7 @@ export default function StudyResult() {
       </section>
 
       {/* 공용 분석 뷰: 3-stat / 분류 비율 / 시간순 / 프로그램별 */}
-      <ResultView activities={activities} />
+     <ResultView session={session} activities={activities} />
 
       {/* 자동저장 메모 */}
       <section className={styles.memo}>
