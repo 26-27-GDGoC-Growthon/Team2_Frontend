@@ -1,7 +1,6 @@
 import axios from 'axios'
 import { api } from './client'
-import type { Activity, Classification, StudySession, StudyBreak } from '../types'
-
+import type { Activity, Classification, StudySession,StudyType, StudyBreak } from '../types'
 // 공부 세션 관련 서버 호출을 한자리에 모은다.
 
 export interface StartSessionBody {
@@ -56,12 +55,14 @@ export async function endSession(sessionId: number): Promise<StudySession> {
 
 // 세션 필드 업데이트(범용 PATCH). 지금은 메모만 쓰지만 기존처럼 일반 PATCH로 열어 둬서
 // 앞으로 다른 세션 필드도 같은 함수로 수정하도록.
+// 세션의 메모, 공부 목적, 공부 유형을 고친다. 활동 기록과 시간은 바꾸지 않는다
+// 세션의 메모, 공부 목적, 공부 유형을 고친다. 활동 기록과 시간은 바꾸지 않는다
 export async function updateSession(
-  sessionId: number,
-  patch: { memo?: string },
+  id: number,
+  payload: { memo?: string; goal?: string; studyType?: StudyType },
 ): Promise<StudySession> {
-  const res = await api.patch<StudySession>(`/api/study-sessions/${sessionId}`, patch)
-  return res.data
+  const { data } = await api.patch<StudySession>(`/api/study-sessions/${id}`, payload)
+  return data
 }
 
 // 내 세션 목록(최신순). 서버가 페이징을 지원하면 limit+cursor를 넘겨 받는다.
