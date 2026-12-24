@@ -1,0 +1,168 @@
+/* 결과+상세 공통 뷰. 세로 섹션 스택 */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 요약 3카드: 가로 3등분 */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.card {
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+}
+.cardLabel {
+  font-size: 12px;
+  color: var(--zinc-600);
+  font-weight: 600;
+}
+.cardValue {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--zinc-900);
+  font-variant-numeric: tabular-nums;
+}
+.valueGreen {
+  color: var(--brand);
+}
+.cardMeta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+
+/* 섹션 카드 공용 */
+.section {
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+  padding: 20px;
+}
+.h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--zinc-800);
+  margin-bottom: 12px;
+}
+
+/* 빈 상태 */
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--zinc-500);
+  font-size: 13px;
+}
+
+/* 분류 비율 범례 */
+.legend {
+  margin-top: 12px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--zinc-700);
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* 시간순 기록: 세로 리스트, 각 행에 시각+점+이름+메타 */
+.events {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.event {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: var(--zinc-50);
+}
+.eventTime {
+  width: 56px;
+  font-size: 12px;
+  color: var(--zinc-500);
+  font-variant-numeric: tabular-nums;
+}
+.eventDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.eventBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.eventName {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zinc-800);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eventMeta {
+  font-size: 11px;
+  color: var(--zinc-500);
+}
+
+/* 프로그램별 사용 시간: 테이블형 리스트 */
+.programs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.programRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 2px;
+  border-top: 1px solid var(--zinc-100);
+  font-size: 13px;
+}
+.programRow:first-child {
+  border-top: none;
+}
+.programName {
+  color: var(--zinc-800);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 12px;
+}
+.programTime {
+  color: var(--zinc-600);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* 좁은 화면: 3카드를 1열로 */
+@media (max-width: 720px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
