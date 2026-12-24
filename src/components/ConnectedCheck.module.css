@@ -1,0 +1,79 @@
+.done {
+  position: relative;
+  padding: 8px 0 0;
+  text-align: center;
+}
+/* 확인 버튼은 체크/제목 아래에 따로 얹는다. 버튼이 있어도 없어도 체크 표시가 같은 자리에 오게 한다 */
+.actions {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.check {
+  width: 104px;
+  height: 84px;
+  display: block;
+  margin: 0 auto;
+  animation: pop 0.45s ease-out both;
+}
+.tick {
+  stroke: var(--zinc-900);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 46;
+  stroke-dashoffset: 46;
+  animation: draw 0.5s ease-out 0.2s forwards;
+}
+.doneTitle {
+  margin-top: 20px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  animation: rise 0.4s ease-out 0.6s both;
+}
+.doneName {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--zinc-700);
+  animation: rise 0.4s ease-out 0.7s both;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .check,
+  .doneTitle,
+  .doneName {
+    animation: none;
+  }
+  .tick {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
