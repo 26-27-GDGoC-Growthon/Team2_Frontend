@@ -18,6 +18,7 @@ import Settings from './pages/Settings'
 import ProgramRules from './pages/ProgramRules'
 import Guide from './pages/Guide'
 import SessionRecovery from './pages/SessionRecovery'
+import MyPage from './pages/MyPage'
 export default function App() {
   return (
     <BrowserRouter>
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/program-rules" element={<ProgramRules />} />
             <Route path="/guide" element={<Guide />} />
+            <Route path="/mypage" element={<MyPage />} />
           </Route>
         </Route>
 
