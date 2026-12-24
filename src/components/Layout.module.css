@@ -1,20 +1,134 @@
-/* 로그인 후 공통 틀. 사이드바는 position: fixed, 콘텐츠는 margin-left로 비켜준다 */
-
 .shell {
   min-height: 100vh;
 }
-
-/* 콘텐츠 영역: 사이드바 폭만큼 왼쪽을 비우고, 페이지별 스크롤 */
-.main {
-  margin-left: var(--sidebar-width);
-  min-height: 100vh;
-  padding: 28px 40px 64px;
-  background: var(--zinc-50);
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  background: var(--white);
+  border-right: 1px solid var(--zinc-200);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  height: 32px;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--zinc-500);
+  text-decoration: none;
+}
+.link.active {
+  background: var(--zinc-100);
+  color: var(--zinc-900);
+  font-weight: 600;
+}
+.link.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.iconBox {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.icon {
+  max-width: 16px;
+  max-height: 16px;
+}
+.iconDim {
+  opacity: 0.5;
+}
+.iconActive {
+  filter: brightness(0);
 }
 
-/* 좁은 화면: 사이드바를 상단 가로줄로 재배치 */
-@media (max-width: 720px) {
-  .main {
-    margin-left: 0;
+.content {
+  margin-left: var(--sidebar-width);
+  padding: 28px 40px 64px;
+  min-height: 100vh;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+}
+.date {
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.page {
+  max-width: 1088px;
+  padding-top: 32px;
+}
+
+.guest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guestLink,
+.guestBtn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+}
+.guestLink {
+  color: var(--zinc-700);
+}
+.guestLink:hover {
+  background: var(--zinc-100);
+}
+.guestBtn {
+  border: 1px solid var(--zinc-300);
+}
+
+/* 로그인 전: 사이드바 없이 위쪽 헤더(로고 / 로그인/회원가입)만 */
+.contentGuest {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 64px 64px;
+  min-height: 100vh;
+}
+.topbarGuest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80px;
+  border-bottom: 1px solid var(--zinc-200);
+}
+.pageGuest {
+  padding-top: 48px;
+}
+@media (max-width: 1100px) {
+  .contentGuest {
+    padding: 0 24px 48px;
   }
 }
