@@ -55,16 +55,28 @@
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.12s, color 0.12s;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  position: relative;
 }
 .navItem:hover {
   background: rgba(255, 255, 255, 0.08);
   color: var(--white);
 }
 /* 현재 라우트 강조 */
+/* 현재 라우트 강조: 배경 + 좌측 세로 인디케이터 */
 .navActive {
   background: var(--brand);
   color: var(--white);
+}
+.navActive::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--white);
 }
 
 /* 하단 사용자 영역: 사용자 행(아바타+메타) + 로그아웃 버튼 */
@@ -142,6 +154,7 @@
 
 /* 좁은 화면: 가로 상단바로 재배치 */
 @media (max-width: 720px) {
+
   .sidebar {
     flex-direction: row;
     align-items: center;
@@ -154,6 +167,9 @@
     flex-direction: row;
     flex-wrap: wrap;
   }
+  .navActive::before {
+  display: none;
+}
   .user {
     border-top: none;
     padding-top: 0;
