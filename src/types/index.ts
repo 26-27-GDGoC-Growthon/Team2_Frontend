@@ -93,6 +93,8 @@ export interface Device {
   status: DeviceStatus
   createdAt: string
   lastSeenAt?: string | null
+  // 휴대폰 화면이 꺼진(잠긴) 시각. 뒤집기 팝업이 잠긴 휴대폰을 자동 시작 흐름으로 처리할 때 사용
+  hiddenAt?: string | null
 }
 
 // 일회용 페어링 코드. 10분 지나면 자동으로 무효.
