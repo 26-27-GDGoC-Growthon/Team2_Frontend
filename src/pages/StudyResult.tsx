@@ -5,7 +5,7 @@ import { getActivities, getSession, updateSession } from '../api/study'
 import ActivityTimeline from '../components/ActivityTimeline'
 import { useAuthStore } from '../stores/authStore'
 import type { Activity, Classification, StudySession } from '../types'
-import { formatHM, formatHMS, formatKoreanDuration, studyTypeText } from '../utils/format'
+import { formatHM, formatHMS, formatKoreanDuration } from '../utils/format'
 import styles from './StudyResult.module.css'
 
 const CLS_LABEL: Record<Classification, string> = {
