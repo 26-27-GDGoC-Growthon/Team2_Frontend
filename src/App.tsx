@@ -25,7 +25,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Welcome />} />
+        {/* 홈: 로그인 전/후 모두 공통 Layout 틀 안에서 보여 준다
+            (비로그인은 Layout이 상단에 로고/로그인/회원가입 CTA를 띄우고,
+             로그인한 경우 Welcome 내부에서 /dashboard로 자동 이동한다) */}
+        <Route element={<Layout />}>
+          <Route path="/" element={<Welcome />} />
+        </Route>
 
         {/* Helper 연결 승인은 로그인 여부와 상관없이 접근 가능해야 한다
             (비로그인 상태에서는 화면 내부에서 로그인으로 유도) */}

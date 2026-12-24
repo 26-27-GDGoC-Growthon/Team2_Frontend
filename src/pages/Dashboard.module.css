@@ -4,7 +4,6 @@
   gap: 20px;
   max-width: 960px;
 }
-
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -39,7 +38,6 @@
   font-weight: 600;
   color: var(--brand);
 }
-
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -57,7 +55,6 @@
   font-size: 14px;
   font-weight: 500;
 }
-
 .actions {
   display: flex;
   align-items: center;
@@ -78,7 +75,6 @@
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  text-decoration: none;
 }
 .start:hover {
   background: var(--brand-hover);
@@ -101,7 +97,6 @@
   font-size: 13px;
   color: #b42318;
 }
-
 .helperLine {
   margin-top: 18px;
   display: flex;
@@ -124,7 +119,6 @@
 .dotOn {
   background: var(--brand);
 }
-
 .todayCard {
   padding: 28px;
   border-radius: 24px;
@@ -184,7 +178,6 @@
   margin-left: 4px;
   color: var(--zinc-900);
 }
-
 .banner {
   display: flex;
   align-items: center;
@@ -225,9 +218,7 @@
   background: var(--white);
   font-size: 14px;
   font-weight: 600;
-  text-decoration: none;
 }
-
 .week {
   padding-top: 8px;
 }
@@ -245,7 +236,6 @@
 .more {
   font-size: 13px;
   color: var(--zinc-600);
-  text-decoration: none;
 }
 .weekGrid {
   display: grid;
@@ -266,7 +256,6 @@
 .green {
   color: var(--brand);
 }
-
 .guide {
   margin: 0;
   font-size: 14px;

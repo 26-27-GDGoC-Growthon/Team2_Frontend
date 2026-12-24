@@ -5,15 +5,11 @@
 .wrap {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 80px 48px 120px;
 }
-
-.cta:focus-visible,
-.ghost:focus-visible {
+.cta:focus-visible, .ghost:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
-
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -27,7 +23,6 @@
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 55px;
-  color: var(--zinc-900);
 }
 .lead {
   margin-top: 24px;
@@ -35,7 +30,6 @@
   font-weight: 500;
   line-height: 27.6px;
   letter-spacing: -0.03em;
-  color: var(--zinc-800);
 }
 .sub {
   margin-top: 12px;
@@ -58,10 +52,6 @@
   color: var(--white);
   font-size: 15px;
   font-weight: 600;
-  text-decoration: none;
-}
-.cta:hover {
-  background: var(--brand-hover);
 }
 .ghost {
   display: inline-flex;
@@ -72,15 +62,7 @@
   border-radius: 8px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--zinc-900);
-  background: var(--white);
-  text-decoration: none;
 }
-.ghost:hover {
-  background: var(--zinc-50);
-}
-
-/* 예시 카드 */
 .card {
   background: var(--zinc-50);
   border-radius: 12px;
@@ -97,7 +79,6 @@
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 30px;
-  color: var(--zinc-900);
 }
 .rows {
   margin-top: 28px;
@@ -116,7 +97,6 @@
 .rowTitle {
   font-size: 15px;
   font-weight: 600;
-  color: var(--zinc-900);
 }
 .rowDesc {
   margin-top: 2px;
@@ -127,7 +107,6 @@
   font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.03em;
-  color: var(--zinc-900);
 }
 .result {
   display: grid;
@@ -139,13 +118,11 @@
 .resultLabel {
   font-size: 17px;
   font-weight: 700;
-  color: var(--zinc-900);
 }
 .resultTime {
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: var(--zinc-900);
 }
 .tip {
   display: flex;
@@ -158,8 +135,6 @@
   font-size: 13px;
   color: var(--zinc-700);
 }
-
-/* 기능 리스트 */
 .features {
   margin-top: 80px;
 }
@@ -167,7 +142,6 @@
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: var(--zinc-900);
 }
 .featureList {
   margin-top: 16px;
@@ -188,7 +162,6 @@
 .featureTitle {
   font-size: 15px;
   font-weight: 600;
-  color: var(--zinc-900);
 }
 .featureDesc {
   font-size: 15px;
@@ -205,10 +178,9 @@
   color: var(--zinc-700);
   white-space: nowrap;
 }
-
 @media (max-width: 1100px) {
   .wrap {
-    padding: 48px 24px 80px;
+    padding: 0 24px;
   }
   .hero {
     grid-template-columns: 1fr;
@@ -221,15 +193,5 @@
   .feature .chip {
     grid-column: 2;
     justify-self: start;
-  }
-}
-@media (max-width: 720px) {
-  .h1 {
-    font-size: 32px;
-    line-height: 1.25;
-  }
-  .lead {
-    font-size: 16px;
-    line-height: 1.6;
   }
 }
