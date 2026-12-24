@@ -1,86 +1,121 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
-import AuthLayout from '../components/AuthLayout'
-import styles from './Login.module.css'
+import { useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { login } from '../api/auth'
+import { AuthField, PasswordField } from '../components/AuthField'
+import AuthLayout from '../components/AuthLayout'
 import { useAuthStore } from '../stores/authStore'
-import type { ApiError } from '../types'
+import { afterLoginPath } from '../utils/afterLogin'
+import { authErrorMessage, validateEmail } from '../utils/authForm'
+import styles from './auth.module.css'
 
-// 이전 PR에서 TODO만 남겨 두었던 handleSubmit을 실제 서버 호출로 교체했다.
-// 성공하면 토큰을 스토어에 저장하고 대시보드로 이동.
-// 실패하면 서버가 준 ApiError.message를 우선 보여 주고, 통신 자체가 안 되면 안내 문구로.
+// 로그인 화면. 성공하면 setAuth로 토큰을 저장하고 홈으로 돌려보낸다
+// 비밀번호 재설정 뒤 돌아오면 안내 문구를 한 번 띄운다
 export default function Login() {
-  const navigate = useNavigate()
-  const setAuth = useAuthStore((s) => s.setAuth)
-
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [touched, setTouched] = useState({ email: false, password: false })
   const [error, setError] = useState<string | null>(null)
-  // 서버 왕복 동안 버튼을 잠가 중복 요청을 막는다.
-  const [submitting, setSubmitting] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const setAuth = useAuthStore((s) => s.setAuth)
+  const navigate = useNavigate()
+  const passwordReset =
+    (useLocation().state as { passwordReset?: boolean } | null)
+      ?.passwordReset === true
+  // 로그인하면 서비스 설명을 볼 수 있도록 홈으로 간다
+  const from = afterLoginPath()
+  const formRef = useRef<HTMLFormElement>(null)
 
-  async function handleSubmit(e: FormEvent) {
+  const emailError = touched.email ? validateEmail(email) : null
+  const passwordError =
+    touched.password && !password ? '비밀번호를 입력해 주세요.' : null
+
+  async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!email || !password) {
-      setError('이메일과 비밀번호를 모두 입력해 주세요.')
+    setTouched({ email: true, password: true })
+    if (validateEmail(email) || !password) {
+      // 첫 번째 잘못된 칸으로 초점을 옮긴다
+      formRef.current
+        ?.querySelector<HTMLInputElement>(
+          validateEmail(email)
+            ? 'input[type=email]'
+            : 'input[autocomplete=current-password]',
+        )
+        ?.focus()
       return
     }
+    setLoading(true)
     setError(null)
-    setSubmitting(true)
     try {
-      const res = await login({ email, password })
+      const res = await login({ email: email.trim(), password })
       setAuth(res)
-      navigate('/dashboard', { replace: true })
+      navigate(from, { replace: true })
     } catch (err) {
-      if (axios.isAxiosError<ApiError>(err) && err.response?.data?.message) {
-        setError(err.response.data.message)
-      } else {
-        setError('서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요.')
-      }
-    } finally {
-      setSubmitting(false)
+      setError(authErrorMessage(err).text)
+      setLoading(false)
     }
   }
 
   return (
     <AuthLayout
-      title="로그인"
-      subtitle="등록한 이메일로 로그인해 주세요."
+      title="다시 만나서 반가워요"
+      subtitle="로그인하고 공부 기록을 이어서 확인하세요."
       footer={
         <>
-          아직 계정이 없으신가요?{' '}
-          <Link to="/signup" className={styles.inlineLink}>회원가입</Link>
+          <p className={styles.footLine}>
+            아직 계정이 없나요? <Link to="/signup">회원가입</Link>
+          </p>
+          <div className={styles.footLinks}>
+            <Link to="/find-email">이메일 찾기</Link>
+            <span aria-hidden="true" />
+            <Link to="/reset-password">비밀번호 찾기</Link>
+          </div>
         </>
       }
     >
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <label className={styles.field}>
-          <span className={styles.label}>이메일</span>
-          <input
-            className={styles.input}
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@example.com"
-            disabled={submitting}
-          />
-        </label>
-        <label className={styles.field}>
-          <span className={styles.label}>비밀번호</span>
-          <input
-            className={styles.input}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            disabled={submitting}
-          />
-        </label>
-        {error && <p className={styles.error}>{error}</p>}
-        <button type="submit" className={styles.submit} disabled={submitting}>
-          {submitting ? '로그인 중…' : '로그인'}
+      <form
+        ref={formRef}
+        className={styles.form}
+        onSubmit={(e) => void onSubmit(e)}
+        noValidate
+      >
+        {passwordReset && !error && (
+          <p className={styles.alert} role="status">
+            비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.
+          </p>
+        )}
+        {error && (
+          <p className={styles.alert} role="alert">
+            {error}
+          </p>
+        )}
+        <AuthField
+          label="이메일"
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="name@example.com"
+          autoFocus
+          value={email}
+          error={emailError}
+          onChange={(e) => setEmail(e.target.value)}
+          onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+        />
+        <PasswordField
+          label="비밀번호"
+          name="password"
+          autoComplete="current-password"
+          placeholder="비밀번호"
+          value={password}
+          error={passwordError}
+          onChange={(e) => setPassword(e.target.value)}
+          onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+        />
+        <button className={styles.submit} disabled={loading}>
+          {loading && <span className={styles.spinner} aria-hidden="true" />}
+          {loading ? '로그인하는 중…' : '로그인'}
         </button>
       </form>
     </AuthLayout>

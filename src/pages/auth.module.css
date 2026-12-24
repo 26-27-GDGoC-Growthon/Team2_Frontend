@@ -1,0 +1,232 @@
+.form {
+  display: block;
+}
+
+.submit {
+  width: 100%;
+  height: 52px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--brand);
+  color: var(--white);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.submit:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+.submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.submit:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--white);
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}
+
+.alert {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--zinc-300);
+  border-radius: var(--radius-control);
+  background: var(--zinc-100);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.alert a {
+  text-decoration: underline;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* 회원가입의 비밀번호 요건 리스트 */
+.rules {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.rules .ok {
+  color: var(--zinc-900);
+  font-weight: 500;
+}
+.rules li::before {
+  content: '○ ';
+}
+.rules .ok::before {
+  content: '● ';
+}
+
+.footLine {
+  margin: 0;
+}
+
+/* 회원가입 안내 아래의 계정 찾기 링크: 조용한 보조 링크로 구분한다 */
+.footLinks {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--zinc-200);
+}
+.footLinks span {
+  width: 1px;
+  height: 12px;
+  background: var(--zinc-300);
+}
+div.footLinks a {
+  color: var(--zinc-700);
+  font-weight: 500;
+  text-decoration: none;
+}
+div.footLinks a:hover {
+  color: var(--zinc-900);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 비밀번호 찾기/이메일 찾기 공용 탭 */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border-radius: var(--radius-control);
+  background: var(--zinc-100);
+}
+.tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--zinc-500);
+  text-decoration: none;
+}
+.tabs a[aria-current='page'] {
+  background: var(--white);
+  color: var(--zinc-900);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* 이메일 찾기 결과 리스트 */
+.result {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.result li {
+  padding: 14px 16px;
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-control);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* 가입 화면의 선택 동의(AI 판단) */
+.consent {
+  margin: 24px 0 0;
+  padding: 16px 18px 6px;
+  border: 1px solid var(--zinc-300);
+  border-radius: 10px;
+  background: var(--zinc-100);
+}
+.consentTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--zinc-900);
+}
+.consentTag {
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1px solid var(--zinc-300);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--zinc-700);
+}
+.consentLead {
+  margin: 8px 0 4px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--zinc-700);
+}
+.consentRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--zinc-300);
+  cursor: pointer;
+}
+.consentRow:first-of-type {
+  margin-top: 8px;
+}
+.consentRow input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--zinc-900);
+}
+.consentRow > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.consentName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--zinc-900);
+}
+.consentDesc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--zinc-500);
+}
+.consentOff {
+  cursor: default;
+  opacity: 0.65;
+}
