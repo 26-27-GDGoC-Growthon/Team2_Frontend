@@ -46,3 +46,36 @@ export const exchangeOAuthCode = (code: string) =>
   api
     .post<TokenResponse>('/api/auth/oauth/exchange', { code })
     .then((r) => r.data)
+
+// 닉네임으로 가입한 이메일을 찾는다(가려진 주소만 돌려준다)
+export const findEmail = (nickname: string) =>
+  api
+    .post<{ emails: string[] }>('/api/auth/find-email', { nickname })
+    .then((r) => r.data.emails)
+
+// 이메일과 닉네임이 맞으면 새 비밀번호로 바꾼다
+export const resetPassword = (
+  email: string,
+  nickname: string,
+  newPassword: string,
+) =>
+  api
+    .post('/api/auth/reset-password', { email, nickname, newPassword })
+    .then(() => undefined)
+
+// 서버가 비밀번호 재설정 메일을 보낼 수 있는지(없으면 이메일+닉네임 확인 방식). 실패하면 false
+export const getMailEnabled = () =>
+  api
+    .get<{ mailEnabled: boolean }>('/api/auth/recovery-options')
+    .then((r) => r.data.mailEnabled)
+    .catch(() => false)
+
+// 재설정 링크를 메일로 보낸다. 가입 여부와 관계없이 같은 응답이다
+export const forgotPassword = (email: string) =>
+  api.post('/api/auth/forgot-password', { email }).then(() => undefined)
+
+// 메일 링크의 토큰으로 새 비밀번호를 정한다
+export const resetPasswordWithToken = (token: string, newPassword: string) =>
+  api
+    .post('/api/auth/reset-password/token', { token, newPassword })
+    .then(() => undefined)
