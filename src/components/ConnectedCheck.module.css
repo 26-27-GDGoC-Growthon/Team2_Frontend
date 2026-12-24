@@ -1,9 +1,10 @@
+/* 연결 완료: 체크 표시가 그려진다 */
 .done {
   position: relative;
   padding: 8px 0 0;
   text-align: center;
 }
-/* 확인 버튼은 체크/제목 아래에 따로 얹는다. 버튼이 있어도 없어도 체크 표시가 같은 자리에 오게 한다 */
+/* 확인 버튼은 체크·제목 아래에 따로 얹는다: 버튼이 있어도 없어도 체크 표시가 화면 가운데의 같은 자리에 오게 한다 */
 .actions {
   position: absolute;
   top: 100%;
