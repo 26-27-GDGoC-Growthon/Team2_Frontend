@@ -11,7 +11,7 @@ export interface DailyStat {
   sessionCount: number
 }
 
-// 기간 통계 응답. 요약 카드·분류 비율은 total* 필드로, 일별 막대는 daily로.
+// 기간 통계 응답. 요약 카드+분류 비율은 total* 필드로, 일별 막대는 daily로.
 export interface PeriodStats {
   from: string
   to: string
@@ -23,7 +23,7 @@ export interface PeriodStats {
   sessionCount: number
 }
 
-// 기간 통계. from·to는 YYYY-MM-DD(포함 범위).
+// 기간 통계. from+to는 YYYY-MM-DD(포함 범위).
 export async function getStatistics(from: string, to: string): Promise<PeriodStats> {
   const res = await api.get<PeriodStats>('/api/statistics', { params: { from, to } })
   return res.data

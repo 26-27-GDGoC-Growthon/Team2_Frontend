@@ -29,7 +29,7 @@ const HELPER_DOWNLOADS = [
 ]
 
 // Helper(PC)와 휴대폰을 사용자 계정에 묶는 화면.
-// 간소판은 PC Helper 흐름만: 다운로드 → 코드 발급 → Helper에 입력 → 자동으로 기기 목록에 반영.
+// 간소판은 PC Helper 흐름만: 다운로드 -> 코드 발급 -> Helper에 입력 -> 자동으로 기기 목록에 반영.
 // 휴대폰 QR / 센서 권한 / 하트비트 폴링은 Step 3.x에서 보강.
 export default function DeviceConnect() {
   const [devices, setDevices] = useState<Device[]>([])

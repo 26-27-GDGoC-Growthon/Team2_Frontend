@@ -54,7 +54,7 @@ export default function History() {
         <div className={styles.empty}>
           <p>아직 기록된 세션이 없어요.</p>
           <Link to="/study/setup" className={styles.cta}>
-            공부 시작하기 →
+            공부 시작하기
           </Link>
         </div>
       ) : (
