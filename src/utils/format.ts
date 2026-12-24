@@ -42,6 +42,11 @@ export function studyTypeText(t: StudyType | string): string {
   return studyTypeLabel[t as string] ?? String(t)
 }
 
+// 공부 목적을 비워 두고 시작하면 공부 유형 이름을 기본 목적으로 쓴다
+export function defaultGoal(type: StudyType): string {
+  return studyTypeLabel[type]
+}
+
 // Chrome 사이트는 appId가 site:로 시작하거나 appName이 도메인 모양. 그 경우 정확한 사이트 이름 대신 분류명으로 표시
 const DOMAIN_NAME = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/
 
