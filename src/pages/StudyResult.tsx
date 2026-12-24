@@ -150,7 +150,7 @@ export default function StudyResult() {
       <section className={styles.hero} aria-label="공부 결과">
         <div className={styles.savedTag}>✓ 기록은 자동으로 저장됐어요</div>
         <h1 className={styles.title}>
-          수고했어요, {user?.nickname ?? user?.name ?? '당신'}님
+          수고했어요, {user?.nickname ?? '당신'}님
         </h1>
         <p className={styles.lead}>
           {studyTypeText(session.studyType)} + {session.goal} + {formatHM(start)}부터{' '}
