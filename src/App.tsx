@@ -11,9 +11,9 @@ import AccountRecovery from './pages/AccountRecovery'
 
 // 라우트가 실제로 열릴 때만 받아 오도록 분할. 초기 번들은 Welcome/Login/Signup/계정 복구/
 // OAuth 콜백/레이아웃·가드까지만 담고, 나머지는 사용자가 해당 화면에 들어가는 순간 로드된다
-const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Home = lazy(() => import('./pages/Home'))
 const StudySetup = lazy(() => import('./pages/StudySetup'))
-const StudySession = lazy(() => import('./pages/StudySession'))
+const StudySessionPage = lazy(() => import('./pages/StudySessionPage'))
 const StudyResult = lazy(() => import('./pages/StudyResult'))
 const History = lazy(() => import('./pages/History'))
 const SessionDetail = lazy(() => import('./pages/SessionDetail'))
@@ -70,12 +70,12 @@ export default function App() {
             <Route path="/settings" element={<Settings />} />
             <Route element={<Layout />}>
               <Route path="/devices" element={<DeviceConnect />} />
-              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/dashboard" element={<Home />} />
               <Route path="/history" element={<History />} />
               <Route path="/history/:sessionId" element={<SessionDetail />} />
               {/* 공부 세션 흐름 */}
               <Route path="/study/setup" element={<StudySetup />} />
-              <Route path="/study/session/:sessionId" element={<StudySession />} />
+              <Route path="/study/session/:sessionId" element={<StudySessionPage />} />
               {/* 세션 종료 시 이쪽으로 리다이렉트 */}
               <Route path="/study/result/:sessionId" element={<StudyResult />} />
               <Route path="/analytics" element={<Analytics />} />
