@@ -77,3 +77,21 @@ export function withTime(iso: string, hm: string): string {
   d.setHours(h, m, 0, 0)
   return d.toISOString()
 }
+
+// 세션의 진짜 공부 시간(초). 종료 안 됐으면 now 기준, 누적 휴식과 현재 진행 중 휴식은 뺀다
+export function studySecondsOf(
+  s: {
+    startedAt: string
+    endedAt: string | null
+    accumulatedBreakSeconds: number
+    currentBreakStartedAt: string | null
+  },
+  now: number,
+): number {
+  const end = s.endedAt ? new Date(s.endedAt).getTime() : now
+  const total = (end - new Date(s.startedAt).getTime()) / 1000
+  const openBreak = s.currentBreakStartedAt
+    ? (end - new Date(s.currentBreakStartedAt).getTime()) / 1000
+    : 0
+  return Math.max(0, total - s.accumulatedBreakSeconds - Math.max(0, openBreak))
+}
