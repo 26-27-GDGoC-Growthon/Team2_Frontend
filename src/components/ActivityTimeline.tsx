@@ -30,25 +30,21 @@ export default function ActivityTimeline({ activities, totalSeconds }: Props) {
   activities.forEach((a) => {
     totals[a.effectiveClassification] += a.durationSeconds
   })
-  const order: Classification[] = [
-    'STUDY_ESTIMATED',
-    'DISTRACTION_CANDIDATE',
-    'UNKNOWN',
-    'BREAK',
-  ]
+// 노출 분류. UNKNOWN은 AI 판정 과도기 상태라 결과 UI에서 제외(Demo와 동일 방침).
+const ORDER: Classification[] = ['STUDY_ESTIMATED', 'DISTRACTION_CANDIDATE', 'BREAK']
   return (
-    <div className={styles.bar} role="img" aria-label="분류별 비율">
-      {order.map((c) => {
-        const pct = (totals[c] / totalSeconds) * 100
-        if (pct <= 0) return null
-        return (
-          <span
-            key={c}
-            className={styles.seg}
-            style={{ width: `${pct}%`, background: COLOR[c] }}
-          />
-        )
-      })}
-    </div>
-  )
+  <div className={styles.bar} role="img" aria-label="분류별 비율">
+    {ORDER.map((c) => {
+      const pct = (totals[c] / totalSeconds) * 100
+      if (pct <= 0) return null
+      return (
+        <span
+          key={c}
+          className={styles.seg}
+          style={{ width: `${pct}%`, background: COLOR[c] }}
+        />
+      )
+    })}
+  </div>
+)
 }
