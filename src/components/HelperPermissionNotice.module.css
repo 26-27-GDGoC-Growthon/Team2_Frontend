@@ -1,0 +1,28 @@
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 24px;
+  border: 1px solid #e0b469;
+  border-radius: 16px;
+  background: #fff8ea;
+}
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #d9904a;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #8a4b14;
+}
+.desc {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--zinc-700);
+}
