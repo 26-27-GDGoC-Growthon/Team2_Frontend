@@ -43,6 +43,6 @@ export function useElapsed(session: StudySession | null): Elapsed {
   const openBreak = session.currentBreakStartedAt
     ? (end - new Date(session.currentBreakStartedAt).getTime()) / 1000
     : 0
-  const breakSeconds = session.accumulatedBreakSeconds + Math.max(0, openBreak)
+  const breakSeconds = (session.accumulatedBreakSeconds ?? 0) + Math.max(0, openBreak)
   return { studySeconds: Math.max(0, total - breakSeconds), breakSeconds }
 }
