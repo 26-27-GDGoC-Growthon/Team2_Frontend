@@ -43,6 +43,16 @@ const FEATURES = [
 export default function Welcome() {
   const loggedIn = useAuthStore((s) => !!s.accessToken)
   const navigate = useNavigate()
+  // 휴대폰에서 루트로 오면 QR 촬영 화면(/m)으로 바로 보낸다.
+  // 노트북으로 공유받은 특정 경로를 휴대폰으로 열 때는 영향이 없도록 "/"에 한해서만 적용한다
+  useEffect(() => {
+    if (typeof navigator === 'undefined') return
+    const ua = navigator.userAgent || ''
+    const isMobile =
+      /Android|iPhone|iPod/i.test(ua) ||
+      (/\bMacintosh\b/.test(ua) && navigator.maxTouchPoints > 1) // iPadOS Safari
+    if (isMobile) navigate('/m', { replace: true })
+  }, [navigate])
   // 로그인한 유저가 홈("/")으로 오면 대시보드로 자동 이동. 참조에서는 "/"가 곧 대시보드 역할이라
   // 사이드바 "홈" 경로와 자연스럽게 맞추기 위해 Team2에서는 이 분기를 둔다
   useEffect(() => {
