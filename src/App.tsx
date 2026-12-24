@@ -17,6 +17,7 @@ import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
 import ProgramRules from './pages/ProgramRules'
 import Guide from './pages/Guide'
+import SessionRecovery from './pages/SessionRecovery'
 export default function App() {
   return (
     <BrowserRouter>
@@ -29,6 +30,8 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
+          {/* 세션 복구 화면은 전체 화면 레이아웃이라 Layout 밖에 둔다 */}
+          <Route path="/recover" element={<SessionRecovery />} />
           <Route element={<Layout />}>
           <Route path="/devices" element={<DeviceConnect />} />
             <Route path="/dashboard" element={<Dashboard />} />
