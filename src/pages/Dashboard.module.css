@@ -1,100 +1,208 @@
-/* 대시보드 간소판. 세션 데이터가 들어오면 empty 카드를 실제 값 카드로 교체할 예정임. */
-
-/* 전체 패딩. Layout의 main이 스크롤을 담당하므로 여기선 안쪽 여백만 */
-.page {
-  padding: 40px 48px;
-  max-width: 1000px;
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 960px;
 }
 
-/* 상단 환영 블록 */
-.header {
-  margin-bottom: 32px;
+/* 상단 히어로 */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 32px;
+  border-radius: 28px;
+  background: var(--zinc-100);
 }
-.greeting {
+@media (max-width: 880px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}
+.heroMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.date {
   font-size: 14px;
   color: var(--zinc-500);
 }
-.name {
-  margin-top: 4px;
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--zinc-900);
+.title {
+  margin: 8px 0 0;
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.hint {
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chip {
+  height: 36px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--zinc-300);
+  border-radius: 18px;
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 500;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 20px;
 }
 
-/* 주요 액션 카드(공부 시작 유도). 흰 바탕에 테두리로 영역 구분 */
-.ctaCard {
-  background: var(--white);
-  border: 1px solid var(--zinc-200);
-  border-radius: var(--radius-card);
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.ctaTitle {
-  font-size: 20px;
+/* 공부 시작/이어서 공부 버튼 */
+.start {
+  height: 56px;
+  padding: 0 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--brand);
+  color: var(--white);
+  font-size: 16px;
   font-weight: 700;
-  color: var(--zinc-900);
+  cursor: pointer;
 }
-.ctaSub {
+.start:hover {
+  background: var(--brand-hover);
+}
+.start:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.other {
   font-size: 14px;
   color: var(--zinc-600);
 }
-.ctaBtn {
-  margin-top: 16px;
-  align-self: flex-start;
-  background: var(--brand);
-  color: var(--white);
-  border: none;
-  border-radius: var(--radius-control);
-  padding: 12px 20px;
-  font-weight: 700;
-  font-size: 15px;
-  text-decoration: none;  /* Link로 바뀌어도 밑줄 없게 */
+.other a {
+  color: var(--zinc-900);
+  font-weight: 600;
+  text-decoration: underline;
 }
-.ctaBtn:hover:not(:disabled) {
-  background: var(--brand-hover);
+.error {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #b42318;
 }
 
-/* 아직 준비 중 상태일 때의 흐린 표시 */
-.ctaBtn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* 데이터 없음 안내 카드 2개. 가로 2열 */
-.emptyCards {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-.emptyCard {
+/* 오늘 카드 */
+.todayCard {
+  padding: 28px;
+  border-radius: 24px;
   background: var(--white);
-  border: 1px solid var(--zinc-200);
-  border-radius: var(--radius-card);
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
 }
-.emptyTitle {
+.todayLabel {
   font-size: 14px;
-  font-weight: 700;
-  color: var(--zinc-700);
+  color: var(--zinc-600);
 }
-.emptyBody {
+.todayValue {
+  margin-top: 10px;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--brand);
+}
+.todayEmpty {
+  color: var(--zinc-300);
+}
+.todaySub {
   margin-top: 8px;
+  font-size: 14px;
+  color: var(--zinc-500);
+}
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin-top: 16px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.bar span {
+  min-width: 0;
+  border-radius: 5px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--zinc-600);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+.legend b {
+  margin-left: 4px;
+  color: var(--zinc-900);
+}
+
+/* 이번 주 섹션 */
+.week {
+  padding-top: 8px;
+}
+.weekHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--zinc-200);
+}
+.h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.more {
+  font-size: 13px;
+  color: var(--zinc-600);
+}
+.weekGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 16px;
+}
+@media (max-width: 880px) {
+  .weekGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.statLabel {
   font-size: 13px;
   color: var(--zinc-500);
 }
-
-/* 좁은 화면 대응 */
-@media (max-width: 720px) {
-  .page {
-    padding: 24px 20px;
-  }
-  .ctaCard {
-    padding: 20px;
-  }
-  .emptyCards {
-    grid-template-columns: 1fr;
-  }
+.statValue {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.green {
+  color: var(--brand);
 }
