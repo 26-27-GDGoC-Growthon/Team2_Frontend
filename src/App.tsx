@@ -23,6 +23,7 @@ import ConnectHelper from './pages/ConnectHelper'
 import Download from './pages/Download'
 import OAuthCallback from './pages/OAuthCallback'
 import ConsentSetup from './pages/ConsentSetup'
+import AccountRecovery from './pages/AccountRecovery'
 export default function App() {
   return (
     <BrowserRouter>
@@ -47,6 +48,8 @@ export default function App() {
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/find-email" element={<AccountRecovery mode="email" />} />
+          <Route path="/reset-password" element={<AccountRecovery mode="password" />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>
