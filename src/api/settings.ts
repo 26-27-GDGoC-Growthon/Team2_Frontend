@@ -1,3 +1,4 @@
+import { api } from './client'
 import type { NotificationSettings } from '../types'
 
 // 알림/보관 설정 로컬 스텁
@@ -47,3 +48,8 @@ export async function updateNotificationSettings(
   writeLocal(next)
   return next
 }
+
+// 사용자의 모든 활동(프로그램 사용) 기록을 삭제한다. 공부 세션은 남는다
+// 백엔드 ActivityDataController의 DELETE /api/activities에 1:1 대응
+export const deleteAllActivities = () =>
+  api.delete<{ deleted: number }>('/api/activities').then((r) => r.data)
