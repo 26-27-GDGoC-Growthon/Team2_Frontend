@@ -1,0 +1,158 @@
+/* 프로그램 규칙 화면: 폼 + 리스트 세로 흐름 */
+
+.page {
+  padding: 40px 48px;
+  max-width: 800px;
+}
+
+/* 헤더 */
+.header {
+  margin-bottom: 20px;
+}
+.title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--zinc-900);
+  margin-bottom: 6px;
+}
+.sub {
+  font-size: 13px;
+  color: var(--zinc-500);
+  line-height: 1.5;
+}
+
+/* 추가 폼: 입력 + 셀렉트 + 버튼 한 줄 */
+.form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+}
+.input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+.select {
+  padding: 10px 12px;
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  background: var(--white);
+  cursor: pointer;
+}
+.add {
+  padding: 10px 20px;
+  background: var(--brand);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.add:disabled {
+  background: var(--zinc-300);
+  cursor: not-allowed;
+}
+
+/* 에러 */
+.error {
+  color: #c0392b;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+/* 리스트 컨테이너 */
+.listWrap {
+  background: var(--white);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--zinc-500);
+  font-size: 13px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 각 규칙 행 */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--zinc-100);
+}
+.item:first-child {
+  border-top: none;
+}
+.itemName {
+  flex: 1;
+  font-size: 14px;
+  color: var(--zinc-800);
+  font-weight: 500;
+}
+
+/* 분류 배지. data-cls로 색 분기 */
+.badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge[data-cls='STUDY_ESTIMATED'] {
+  background: var(--cls-study);
+  color: var(--white);
+}
+.badge[data-cls='DISTRACTION_CANDIDATE'] {
+  background: var(--cls-distraction);
+  color: var(--white);
+}
+.badge[data-cls='BREAK'] {
+  background: var(--cls-break);
+  color: var(--white);
+}
+
+/* 삭제 버튼 */
+.del {
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--zinc-500);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  cursor: pointer;
+}
+.del:hover {
+  color: #c0392b;
+  border-color: #f1c3bc;
+}
+
+/* 좁은 화면 */
+@media (max-width: 720px) {
+  .page {
+    padding: 24px 20px;
+  }
+  .form {
+    flex-wrap: wrap;
+  }
+  .input {
+    flex: 1 1 100%;
+  }
+}

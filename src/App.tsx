@@ -15,6 +15,7 @@ import SessionDetail from './pages/SessionDetail'
 import DeviceConnect from './pages/DeviceConnect'
 import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
+import ProgramRules from './pages/ProgramRules'
 export default function App() {
   return (
     <BrowserRouter>
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/study/result/:sessionId" element={<StudyResult />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/program-rules" element={<ProgramRules />} />
           </Route>
         </Route>
 

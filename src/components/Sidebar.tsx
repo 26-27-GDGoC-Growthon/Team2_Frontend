@@ -8,8 +8,9 @@ const MENU = [
   { to: '/dashboard', label: '대시보드' },
   { to: '/study/setup', label: '공부 시작' },
   { to: '/history',  label: '공부 기록' },
+  { to: '/program-rules', label: '프로그램 규칙' },
   { to: '/settings', label: '설정' },
-  { to: '/analytics', label: '통계',  },
+  { to: '/analytics', label: '통계', },
   { to: '/devices' , label: '기기 연결', },
 ]
 
