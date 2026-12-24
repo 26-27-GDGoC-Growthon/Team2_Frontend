@@ -125,8 +125,8 @@ export default function ResultView({ session, activities }: ResultViewProps) {
         <h2 className={styles.h2}>시간 축</h2>
         <ActivityTimeline
           activities={activities}
-          rangeStart={rangeStart}
-          rangeEnd={rangeEnd}
+          startMs={rangeStart}
+          endMs={rangeEnd}
         />
         <div className={styles.rangeLabels}>
           <span>{formatHM(rangeStart)}</span>
@@ -147,31 +147,23 @@ export default function ResultView({ session, activities }: ResultViewProps) {
 
       {/* 시간순 기록: 시작 시각, 점, 앱 이름, 분류와 길이 */}
       <section className={styles.section}>
-        <h2 className={styles.h2}>시간순 기록</h2>
-        {sorted.length === 0 ? (
-          <p className={styles.empty}>기록이 없어요.</p>
-        ) : (
-          <ul className={styles.events}>
-            {sorted.map((a) => (
-              <li key={a.id} className={styles.event}>
-                <span className={styles.eventTime}>
-                  {formatHM(new Date(a.startedAt).getTime())}
-                </span>
-                <span
-                  className={styles.eventDot}
-                  style={{ background: CLS_DOT[a.effectiveClassification] }}
-                />
-                <span className={styles.eventBody}>
-                  <span className={styles.eventName}>{a.appName}</span>
-                  <span className={styles.eventMeta}>
-                    {CLS_LABEL[a.effectiveClassification]} (
-                    {formatKoreanDuration(a.durationSeconds)})
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <h2 className={styles.h2}>프로그램 사용</h2>
+        <ActivityTimeline
+          activities={activities}
+          startMs={rangeStart}
+          endMs={rangeEnd}
+        />
+        <div className={styles.legend}>
+          {VISIBLE.map((c) => (
+            <span key={c} className={styles.legendItem}>
+              <span
+                className={styles.dot}
+                style={{ background: CLS_DOT[c] }}
+              />
+              {CLS_LABEL[c]} {formatKoreanDuration(totals[c])}
+            </span>
+          ))}
+        </div>
       </section>
 
       {/* 프로그램(appName)별 사용 시간 */}
