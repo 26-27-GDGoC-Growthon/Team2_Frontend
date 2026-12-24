@@ -149,6 +149,23 @@ export default function StudySession() {
   const nowMs = serverMs
   const t1 = Math.max(nowMs, t0 + 60_000)
 
+  // "이번 공부의 딴짓" 목록: 딴짓 활동(DISTRACTION_CANDIDATE)만 추려
+  // 같은 앱이 5초 이내 공백으로 이어지면 한 묶음으로 본다. 묶음마다 시작 시각, 앱 이름들, 지속시간 합을 보여 준다
+  const distRuns = (() => {
+    const sorted = [...activities].sort((x, y) => x.startedAt.localeCompare(y.startedAt))
+    const runs: Activity[][] = []
+    for (const a of sorted) {
+      if (a.effectiveClassification !== 'DISTRACTION_CANDIDATE') continue
+      const prev = runs.at(-1)?.at(-1)
+      const gap = prev
+        ? new Date(a.startedAt).getTime() - new Date(prev.endedAt).getTime()
+        : Infinity
+      if (prev && prev.appName === a.appName && gap <= 5000) runs[runs.length - 1].push(a)
+      else runs.push([a])
+    }
+    return runs
+  })()
+
   // 딴짓 알림 흐름 계산
   // 지금 이어지는 딴짓 후보(아직 사용자가 판단하지 않은 것)가 알림 기준 시간을 넘겼으면 알림 대상이 된다.
   // 참조와 달리 Team2는 Helper의 에피소드 API를 쓰지 않아 웹이 자체 기준으로만 판단한다.
@@ -360,10 +377,25 @@ export default function StudySession() {
               {stats.distraction > 0 ? `, ${formatKoreanDuration(stats.distraction)}` : ''}
             </span>
           </div>
-          {stats.distraction === 0 ? (
+          {distRuns.length === 0 ? (
             <p className={styles.empty}>아직 딴짓이 없어요. 잘하고 있어요!</p>
           ) : (
-            <p className={styles.empty}>딴짓 구간은 결과 화면에서 자세히 확인할 수 있어요.</p>
+            <ul className={styles.dist}>
+              {distRuns.map((run) => {
+                const first = run[0]
+                const seconds = run.reduce((sum, a) => sum + a.durationSeconds, 0)
+                const apps = [...new Set(run.map((a) => a.appName))].join(' · ')
+                return (
+                  <li key={first.id}>
+                    <span className={styles.distTime}>
+                      {formatHM(new Date(first.startedAt).getTime())}
+                    </span>
+                    <span className={styles.distApps}>{apps}</span>
+                    <span className={styles.distDur}>{formatKoreanDuration(seconds)}</span>
+                  </li>
+                )
+              })}
+            </ul>
           )}
         </section>
       </div>
