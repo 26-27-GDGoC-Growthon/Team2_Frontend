@@ -64,3 +64,13 @@ export async function updateSession(
   const res = await api.patch<StudySession>(`/api/study-sessions/${sessionId}`, patch)
   return res.data
 }
+
+// 내 세션 목록(최신순). 서버가 페이징을 지원하면 limit+cursor를 넘겨 받는다.
+// 지금은 간소판: limit 50개면 대부분의 사용자 기록을 한 번에 커버.
+export async function listSessions(params?: {
+  limit?: number
+  cursor?: string
+}): Promise<StudySession[]> {
+  const res = await api.get<StudySession[]>('/api/study-sessions', { params })
+  return res.data
+}

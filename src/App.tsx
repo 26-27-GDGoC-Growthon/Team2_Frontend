@@ -10,6 +10,8 @@ import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import PublicOnlyRoute from './components/PublicOnlyRoute'
 import StudyResult from './pages/StudyResult'
+import History from './pages/History'
+import SessionDetail from './pages/SessionDetail'
 
 export default function App() {
   return (
@@ -25,7 +27,8 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />
-
+            <Route path="/history" element={<History />} />
+            <Route path="/history/:sessionId" element={<SessionDetail />} />
             {/* 공부 세션 흐름 추가 */}
             <Route path="/study/setup" element={<StudySetup />} />
             <Route path="/study/session/:sessionId" element={<StudySession />} />
