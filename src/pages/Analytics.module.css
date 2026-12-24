@@ -1,18 +1,22 @@
-/* 통계 화면. 기간 토글 -> 요약 카드 -> 일별 막대 -> 분류 비율 세로 흐름 */
+/* 통계 화면. 기간 토글, 요약 카드, 일별 차트, 분류 비율 세로 흐름 */
 
 .page {
   padding: 40px 48px;
   max-width: 960px;
 }
+
+/* 에러 메시지 */
 .error {
   color: #c0392b;
   margin-bottom: 12px;
 }
+
+/* 로딩 텍스트 */
 .loading {
   color: var(--zinc-500);
 }
 
-/* 섹션/빈 상태 공용 */
+/* 섹션 공통 빈 상태 */
 .empty {
   padding: 24px;
   text-align: center;
@@ -37,7 +41,7 @@
   color: var(--zinc-900);
 }
 
-/* 기간 토글(알약형) */
+/* 기간 토글 알약형 */
 .toggle {
   display: inline-flex;
   background: var(--zinc-100);
@@ -109,48 +113,13 @@
   margin-bottom: 16px;
 }
 
-/* 일별 막대 */
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 180px;
+/* 차트 래퍼. ResponsiveContainer가 부모 높이와 너비를 요구 */
+.chartWrap {
+  width: 100%;
   margin-bottom: 12px;
 }
-.barCol {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  min-width: 18px;
-}
-.barWrap {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  background: var(--zinc-50);
-  border-radius: 4px 4px 0 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column-reverse;
-}
-.barStudy {
-  width: 100%;
-  background: var(--cls-study);
-}
-.barDistraction {
-  width: 100%;
-  background: var(--cls-distraction);
-}
-.barLabel {
-  margin-top: 6px;
-  font-size: 11px;
-  color: var(--zinc-500);
-  font-variant-numeric: tabular-nums;
-}
 
-/* 범례(막대용) */
+/* 일별 차트 범례 */
 .legend {
   display: flex;
   gap: 16px;
@@ -162,51 +131,8 @@
   align-items: center;
   gap: 6px;
 }
-
-/* 분류 비율 가로 바(공부/딴짓/휴식 3세그먼트) */
-.ratioBar {
-  display: flex;
-  width: 100%;
-  height: 24px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--zinc-100);
-}
-.segStudy,
-.segDistraction,
-.segBreak {
-  display: block;
-  height: 100%;
-}
-.segStudy {
-  background: var(--cls-study);
-}
-.segDistraction {
-  background: var(--cls-distraction);
-}
-.segBreak {
-  background: var(--cls-break);
-}
-
-/* 분류 비율 범례 */
-.ratioLegend {
-  margin-top: 12px;
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--zinc-700);
-}
-.ratioLegend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* 범례 색 샘플 */
 .swStudy,
-.swDistraction,
-.swBreak {
+.swDistraction {
   width: 10px;
   height: 10px;
   border-radius: 2px;
@@ -218,8 +144,38 @@
 .swDistraction {
   background: var(--cls-distraction);
 }
-.swBreak {
-  background: var(--cls-break);
+
+/* 분류 비율 파이 섹션. 차트와 범례를 좌우 배치 */
+.pieWrap {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.pieChart {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+/* 파이 옆 범례 세로 스택 */
+.pieLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 160px;
+}
+.pieLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--zinc-800);
+}
+.pieDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
 }
 
 /* 좁은 화면 */
@@ -230,7 +186,8 @@
   .stats {
     grid-template-columns: 1fr;
   }
-  .bars {
-    height: 140px;
+  .pieWrap {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

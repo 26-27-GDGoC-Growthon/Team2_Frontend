@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
+import {
+  Bar,
+  BarChart,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { getStatistics, type PeriodStats } from '../api/statistics'
 import { formatKoreanDuration } from '../utils/format'
 import styles from './Analytics.module.css'
 
-// 기간 프리셋(간소판은 최근 7일/30일 2개만).
+// 기간 프리셋(간소판은 최근 7일/30일 두 개만).
 type Range = 'week' | 'month'
 
 function toYmd(d: Date): string {
@@ -17,26 +28,38 @@ function rangeDates(range: Range): { from: string; to: string; label: string } {
   const days = range === 'week' ? 6 : 29
   const start = new Date(now)
   start.setDate(now.getDate() - days)
-  return { from: toYmd(start), to, label: range === 'week' ? '최근 7일' : '최근 30일' }
+  return {
+    from: toYmd(start),
+    to,
+    label: range === 'week' ? '최근 7일' : '최근 30일',
+  }
 }
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토']
 
-// 통계 간소판: 기간 토글 + 요약 3카드 + 일별 막대 + 분류 비율 바(공부/딴짓/휴식 3종).
-// UNKNOWN은 과도기 상태라 UI에 노출하지 않는다
-// 차트 라이브러리는 아직 안 쓰고 CSS로만. Step 3.x에서 교체 여지.
+// 통계 간소판. 기간 토글, 요약 3카드, 일별 Bar 차트, 분류 비율 Pie 차트.
+// UNKNOWN은 과도기 상태라 UI에 노출하지 않는다(기존과 동일 방침).
 export default function Analytics() {
   const [range, setRange] = useState<Range>('week')
   const [stats, setStats] = useState<PeriodStats | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+
+  // range 변경 핸들러에서 loading, error 세팅. effect 안의 동기 setState 경고 회피.
+  function handleRangeChange(next: Range) {
+    if (next === range) return
+    setRange(next)
+    setLoading(true)
+    setError(null)
+  }
 
   useEffect(() => {
     const { from, to } = rangeDates(range)
-    setLoading(true)
-    setError(null)
     getStatistics(from, to)
-      .then(setStats)
+      .then((data) => {
+        setStats(data)
+        setError(null)
+      })
       .catch((err) => {
         if (axios.isAxiosError(err) && err.response?.status === 401) {
           setError('다시 로그인해 주세요.')
@@ -49,21 +72,51 @@ export default function Analytics() {
 
   const info = rangeDates(range)
 
-  // 일별 막대의 Y 축 스케일. UNKNOWN을 합산하지 않도록 변경(UI에서 안 그리므로).
-  const dailyMax = useMemo(() => {
-    if (!stats || stats.daily.length === 0) return 0
-    return Math.max(
-      ...stats.daily.map((d) => d.studySeconds + d.distractionSeconds + d.breakSeconds),
-    )
-  }, [stats])
+  // 일별 차트 데이터. X축 라벨은 주간일 땐 요일, 월간일 땐 날짜.
+  const dailyData = useMemo(() => {
+    if (!stats) return []
+    return stats.daily.map((d) => {
+      const date = new Date(d.date + 'T00:00:00')
+      return {
+        label: range === 'week' ? DOW[date.getDay()] : String(date.getDate()),
+        date: d.date,
+        studySeconds: d.studySeconds,
+        distractionSeconds: d.distractionSeconds,
+      }
+    })
+  }, [stats, range])
 
-  // 공부 비율 공식: 공부 / (공부 + 딴짓 + 휴식) × 100 (UNKNOWN 제외).
+  // 공부 비율 공식. 공부 / (공부 + 딴짓 + 휴식) × 100 ( 방식, UNKNOWN 제외).
   const denom =
     (stats?.totalStudySeconds ?? 0) +
     (stats?.totalDistractionSeconds ?? 0) +
     (stats?.totalBreakSeconds ?? 0)
   const studyRatio =
-    stats && denom > 0 ? Math.round((stats.totalStudySeconds / denom) * 100) : 0
+    stats && denom > 0
+      ? Math.round((stats.totalStudySeconds / denom) * 100)
+      : 0
+
+  // 분류 비율 파이에 쓸 3 조각. 값이 0인 조각은 제거.
+  const pieData = useMemo(() => {
+    if (!stats) return []
+    return [
+      {
+        name: '공부',
+        value: stats.totalStudySeconds,
+        color: 'var(--cls-study)',
+      },
+      {
+        name: '딴짓',
+        value: stats.totalDistractionSeconds,
+        color: 'var(--cls-distraction)',
+      },
+      {
+        name: '휴식',
+        value: stats.totalBreakSeconds,
+        color: 'var(--cls-break)',
+      },
+    ].filter((p) => p.value > 0)
+  }, [stats])
 
   return (
     <div className={styles.page}>
@@ -71,16 +124,24 @@ export default function Analytics() {
         <h1 className={styles.title}>통계</h1>
         <div className={styles.toggle} role="tablist">
           <button
-            className={range === 'week' ? `${styles.toggleBtn} ${styles.active}` : styles.toggleBtn}
-            onClick={() => setRange('week')}
+            className={
+              range === 'week'
+                ? `${styles.toggleBtn} ${styles.active}`
+                : styles.toggleBtn
+            }
+            onClick={() => handleRangeChange('week')}
             role="tab"
             aria-selected={range === 'week'}
           >
             최근 7일
           </button>
           <button
-            className={range === 'month' ? `${styles.toggleBtn} ${styles.active}` : styles.toggleBtn}
-            onClick={() => setRange('month')}
+            className={
+              range === 'month'
+                ? `${styles.toggleBtn} ${styles.active}`
+                : styles.toggleBtn
+            }
+            onClick={() => handleRangeChange('month')}
             role="tab"
             aria-selected={range === 'month'}
           >
@@ -94,7 +155,6 @@ export default function Analytics() {
 
       {stats && (
         <>
-          {/* 요약 카드 3개 */}
           <section className={styles.stats}>
             <div className={styles.card}>
               <div className={styles.cardLabel}>총 공부 시간</div>
@@ -105,7 +165,9 @@ export default function Analytics() {
             </div>
             <div className={styles.card}>
               <div className={styles.cardLabel}>공부 비율</div>
-              <div className={`${styles.cardValue} ${styles.valueGreen}`}>{studyRatio}%</div>
+              <div className={`${styles.cardValue} ${styles.valueGreen}`}>
+                {studyRatio}%
+              </div>
               <div className={styles.cardMeta}>휴식 포함 계산</div>
             </div>
             <div className={styles.card}>
@@ -115,35 +177,60 @@ export default function Analytics() {
             </div>
           </section>
 
-          {/* 일별 공부 시간 막대 */}
           <section className={styles.section}>
             <h2 className={styles.h2}>일별 공부 시간</h2>
-            {stats.daily.length === 0 || dailyMax === 0 ? (
+            {dailyData.length === 0 ? (
               <p className={styles.empty}>기록이 없어요.</p>
             ) : (
-              <div className={styles.bars} role="img" aria-label="일별 공부 시간 막대 차트">
-                {stats.daily.map((d) => {
-                  const studyPct = (d.studySeconds / dailyMax) * 100
-                  const distractionPct = (d.distractionSeconds / dailyMax) * 100
-                  const date = new Date(d.date + 'T00:00:00')
-                  return (
-                    <div key={d.date} className={styles.barCol}>
-                      <div
-                        className={styles.barWrap}
-                        title={`${d.date}: 공부 ${formatKoreanDuration(d.studySeconds)}`}
-                      >
-                        <div
-                          className={styles.barDistraction}
-                          style={{ height: `${distractionPct}%` }}
-                        />
-                        <div className={styles.barStudy} style={{ height: `${studyPct}%` }} />
-                      </div>
-                      <div className={styles.barLabel}>
-                        {range === 'week' ? DOW[date.getDay()] : String(date.getDate())}
-                      </div>
-                    </div>
-                  )
-                })}
+              <div className={styles.chartWrap}>
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart
+                    data={dailyData}
+                    margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+                  >
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 11, fill: 'var(--zinc-500)' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: 'var(--zinc-500)' }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v: number) => {
+                        if (v >= 3600) return `${Math.floor(v / 3600)}h`
+                        if (v >= 60) return `${Math.floor(v / 60)}m`
+                        return `${v}s`
+                      }}
+                    />
+                    <Tooltip
+                      formatter={(v, name) => [
+                        formatKoreanDuration(Number(v)),
+                        String(name) === 'studySeconds' ? '공부' : '딴짓',
+                      ]}
+                      labelFormatter={(_, payload) =>
+                        payload?.[0]?.payload?.date ?? ''
+                      }
+                      contentStyle={{
+                        fontSize: 12,
+                        border: '1px solid var(--zinc-200)',
+                        borderRadius: 8,
+                      }}
+                    />
+                    <Bar
+                      dataKey="studySeconds"
+                      stackId="total"
+                      fill="var(--cls-study)"
+                    />
+                    <Bar
+                      dataKey="distractionSeconds"
+                      stackId="total"
+                      fill="var(--cls-distraction)"
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
             )}
             <div className={styles.legend}>
@@ -156,51 +243,57 @@ export default function Analytics() {
             </div>
           </section>
 
-          {/* 분류별 비율 바 (공부/딴짓/휴식 3종) */}
           <section className={styles.section}>
             <h2 className={styles.h2}>분류 비율</h2>
-            {denom === 0 ? (
+            {denom === 0 || pieData.length === 0 ? (
               <p className={styles.empty}>기록이 없어요.</p>
             ) : (
-              <>
-                <RatioBar stats={stats} />
-                <div className={styles.ratioLegend}>
-                  <span>
-                    <span className={styles.swStudy} /> 공부{' '}
-                    {formatKoreanDuration(stats.totalStudySeconds)}
-                  </span>
-                  <span>
-                    <span className={styles.swDistraction} /> 딴짓{' '}
-                    {formatKoreanDuration(stats.totalDistractionSeconds)}
-                  </span>
-                  <span>
-                    <span className={styles.swBreak} /> 휴식{' '}
-                    {formatKoreanDuration(stats.totalBreakSeconds)}
-                  </span>
+              <div className={styles.pieWrap}>
+                <div className={styles.pieChart}>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <PieChart>
+                      <Pie
+                        data={pieData}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={60}
+                        outerRadius={90}
+                        paddingAngle={2}
+                      >
+                        {pieData.map((p) => (
+                          <Cell key={p.name} fill={p.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        formatter={(v, name) => [
+                          formatKoreanDuration(Number(v)),
+                          name,
+                        ]}
+                        contentStyle={{
+                          fontSize: 12,
+                          border: '1px solid var(--zinc-200)',
+                          borderRadius: 8,
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
                 </div>
-              </>
+                <div className={styles.pieLegend}>
+                  {pieData.map((p) => (
+                    <span key={p.name} className={styles.pieLegendItem}>
+                      <span
+                        className={styles.pieDot}
+                        style={{ background: p.color }}
+                      />
+                      {p.name} {formatKoreanDuration(p.value)}
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
           </section>
         </>
       )}
-    </div>
-  )
-}
-
-// 분류별 합계를 가로 비율 바로. UNKNOWN은 분모+세그먼트에서 제외.
-function RatioBar({ stats }: { stats: PeriodStats }) {
-  const total =
-    stats.totalStudySeconds + stats.totalDistractionSeconds + stats.totalBreakSeconds
-  if (total === 0) return null
-  const pct = (v: number) => (v / total) * 100
-  return (
-    <div className={styles.ratioBar}>
-      <span className={styles.segStudy} style={{ width: `${pct(stats.totalStudySeconds)}%` }} />
-      <span
-        className={styles.segDistraction}
-        style={{ width: `${pct(stats.totalDistractionSeconds)}%` }}
-      />
-      <span className={styles.segBreak} style={{ width: `${pct(stats.totalBreakSeconds)}%` }} />
     </div>
   )
 }
