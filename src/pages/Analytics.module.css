@@ -1,194 +1,297 @@
-/* 통계 화면. 기간 토글, 요약 카드, 일별 차트, 분류 비율 세로 흐름 */
-
-.page {
-  padding: 40px 48px;
-  max-width: 960px;
-  animation: pageEnter 220ms var(--ease-out);
-}
-
-/* 에러 메시지 */
-.error {
-  color: #c0392b;
-  margin-bottom: 12px;
-}
-
-/* 로딩 텍스트 */
-.loading {
-  color: var(--zinc-500);
-}
-
-/* 섹션 공통 빈 상태 */
-.empty {
-  padding: 24px;
-  text-align: center;
-  color: var(--zinc-500);
-  background: var(--zinc-50);
-  border-radius: var(--radius-control);
-  font-size: 13px;
-}
-
-/* 제목과 기간 토글을 한 줄에 */
-.header {
+.wrap {
   display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 960px;
+}
+.busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 16px;
 }
 .title {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--zinc-900);
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.03em;
 }
-
-/* 기간 토글 알약형 */
-.toggle {
-  display: inline-flex;
-  background: var(--zinc-100);
-  padding: 4px;
-  border-radius: 999px;
-}
-.toggleBtn {
-  padding: 6px 14px;
-  background: transparent;
-  color: var(--zinc-600);
-  border: none;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
-}
-.active {
-  background: var(--white);
-  color: var(--brand);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-
-/* 요약 3카드 */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.card {
-  padding: 20px;
-  background: var(--white);
-  border: 1px solid var(--zinc-200);
-  border-radius: var(--radius-card);
-}
-.cardLabel {
-  font-size: 12px;
-  color: var(--zinc-600);
-  font-weight: 600;
-}
-.cardValue {
-  margin-top: 6px;
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--zinc-900);
-  font-variant-numeric: tabular-nums;
-}
-.valueGreen {
-  color: var(--brand);
-}
-.cardMeta {
-  margin-top: 4px;
-  font-size: 12px;
+.sub {
+  margin: 6px 0 0;
+  font-size: 15px;
   color: var(--zinc-500);
 }
 
-/* 섹션 카드 */
-.section {
+.seg {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 14px;
+  background: var(--zinc-100);
+}
+.segBtn {
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--zinc-500);
+  cursor: pointer;
+}
+.segOn {
   background: var(--white);
+  color: var(--zinc-900);
+  box-shadow: 0 1px 3px rgba(20, 35, 26, 0.12);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.card {
+  padding: 22px 24px;
   border: 1px solid var(--zinc-200);
-  border-radius: var(--radius-card);
+  border-radius: 20px;
+  background: var(--white);
+}
+.cardLabel {
+  font-size: 14px;
+  color: var(--zinc-500);
+}
+.cardValue {
+  margin-top: 10px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.green {
+  color: var(--brand);
+}
+.cardSub {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--zinc-600);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .cards,
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
   padding: 24px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 24px;
+  background: var(--white);
+  min-width: 0;
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 20px;
 }
 .h2 {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--zinc-800);
-  margin-bottom: 16px;
+  margin: 0;
+  font-size: 18px;
+}
+.more {
+  font-size: 13px;
+  color: var(--zinc-600);
+  text-decoration: none;
+}
+.empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--zinc-500);
 }
 
-/* 차트 래퍼. ResponsiveContainer가 부모 높이와 너비를 요구 */
-.chartWrap {
-  width: 100%;
-  margin-bottom: 12px;
+/* 일별 막대 차트 */
+.plot {
+  position: relative;
+  height: 200px;
+  margin-left: 44px;
 }
-
-/* 일별 차트 범례 */
-.legend {
+.grid {
+  position: absolute;
+  left: -44px;
+  right: 0;
+  height: 0;
   display: flex;
-  gap: 16px;
+  align-items: center;
+}
+.gridLabel {
+  width: 40px;
   font-size: 12px;
+  color: var(--zinc-500);
+}
+.gridLine {
+  flex: 1;
+  height: 1px;
+  background: var(--zinc-200);
+}
+.cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 0 4px;
+}
+.col {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.barBox {
+  position: relative;
+  width: 50%;
+  min-width: 4px;
+  max-width: 52px;
+}
+.bar {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px 4px 0 0;
+  background: #447a58;
+}
+.topValue {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -4px);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--zinc-700);
 }
-.legendItem {
-  display: inline-flex;
-  align-items: center;
+.xrow {
+  display: flex;
   gap: 6px;
+  margin: 10px 0 0 44px;
+  padding: 0 4px;
 }
-.swStudy,
-.swDistraction {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  display: inline-block;
+.xcell {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  color: var(--zinc-500);
 }
-.swStudy {
-  background: var(--cls-study);
+.xToday {
+  font-weight: 800;
+  color: var(--zinc-900);
 }
-.swDistraction {
+
+/* 딴짓으로 많이 연 앱 */
+.apps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 6px;
+  align-items: center;
+  column-gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--zinc-200);
+}
+.app:first-child {
+  border-top: 0;
+}
+.appName {
+  font-size: 16px;
+  font-weight: 700;
+}
+.appTime {
+  font-size: 16px;
+  font-weight: 700;
+}
+.appTrack {
+  grid-column: 1 / 3;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--zinc-100);
+  overflow: hidden;
+}
+.appTrack span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
   background: var(--cls-distraction);
 }
 
-/* 분류 비율 파이 섹션. 차트와 범례를 좌우 배치 */
-.pieWrap {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-.pieChart {
-  flex: 1 1 260px;
-  min-width: 220px;
-}
-
-/* 파이 옆 범례 세로 스택 */
-.pieLegend {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  min-width: 160px;
-}
-.pieLegendItem {
+/* 시간대 히트맵 */
+.legendBar {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+.legendBar i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.heat {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 4px;
+}
+.heatCell {
+  height: 48px;
+  border-radius: 6px;
+}
+.heatAxis {
+  position: relative;
+  height: 24px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+.heatAxis span {
+  position: absolute;
+}
+.tip {
+  margin: 8px 0 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--zinc-200);
+  font-size: 15px;
+  color: var(--zinc-700);
+}
+.tip b {
+  color: var(--zinc-900);
+}
+.best {
+  margin-top: 20px;
+}
+.bestLabel {
   font-size: 13px;
-  color: var(--zinc-800);
+  color: var(--zinc-500);
 }
-.pieDot {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-}
-
-/* 좁은 화면 */
-@media (max-width: 720px) {
-  .page {
-    padding: 24px 20px;
-  }
-  .stats {
-    grid-template-columns: 1fr;
-  }
-  .pieWrap {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.bestValue {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
 }
