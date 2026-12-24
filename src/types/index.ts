@@ -34,7 +34,7 @@ export interface StudySession {
   status: SessionStatus // 1개까지만!
   startedAt: string
   endedAt: string | null
-  accumulatedBreakSeconds: number
+accumulatedBreakSeconds?: number
   currentBreakStartedAt: string | null
   serverTime: string
   distractionCount: number
@@ -102,4 +102,12 @@ export interface Pairing {
 // 휴대폰 플랫폼 판별 유틸. 이후 해당 함수를 재사용.
 export function isPhonePlatform(p: DevicePlatform): boolean {
   return p === 'IOS' || p === 'ANDROID'
+}
+
+// 세션 안에서 가진 휴식 구간. endedAt이 null이면 아직 쉬는 중
+export interface StudyBreak {
+  id: number
+  startedAt: string
+  endedAt: string | null
+  reason?: string | null
 }
