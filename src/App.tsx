@@ -21,6 +21,8 @@ import SessionRecovery from './pages/SessionRecovery'
 import MyPage from './pages/MyPage'
 import ConnectHelper from './pages/ConnectHelper'
 import Download from './pages/Download'
+import OAuthCallback from './pages/OAuthCallback'
+import ConsentSetup from './pages/ConsentSetup'
 export default function App() {
   return (
     <BrowserRouter>
@@ -31,6 +33,9 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Welcome />} />
         </Route>
+
+        {/* 소셜 로그인(Google, 카카오)이 끝나고 서버가 돌려보내는 화면 */}
+        <Route path="/oauth/callback" element={<OAuthCallback />} />
 
         {/* Helper 연결 승인은 로그인 여부와 상관없이 접근 가능해야 한다
             (비로그인 상태에서는 화면 내부에서 로그인으로 유도) */}
@@ -45,6 +50,8 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
+          {/* 소셜 가입 직후 한 번만 거치는 AI 판단 동의 화면 */}
+          <Route path="/consent" element={<ConsentSetup />} />
           {/* 세션 복구 화면은 전체 화면 레이아웃이라 Layout 밖에 둔다 */}
           <Route path="/recover" element={<SessionRecovery />} />
           {/* 설정: 디자인에 상단바가 없어 사이드바만 쓰는 전체 화면(Layout 밖) */}
