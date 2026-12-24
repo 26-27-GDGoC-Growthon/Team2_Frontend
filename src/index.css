@@ -1,9 +1,9 @@
 :root {
-  /* 대표 색상은 초록. 글자, 회색은 초록빛이 도는 중립색(이름은 zinc 그대로) */
+  /* 대표 색상은 초록. 글자/회색은 초록빛이 도는 중립색(이름은 예전 zinc 그대로) */
   --brand: #2f7d50;
   --brand-hover: #276a43;
   --brand-soft: #e6f2ea;
-  --brand-deep: #14392a;
+  --brand-deep: #14392a; /* 큰 어두운 면(로그인 왼쪽 패널 등) */
   --zinc-900: #14231a;
   --zinc-700: #36473c;
   --zinc-600: #4d5f53;
@@ -14,101 +14,62 @@
   --zinc-100: #eff4f1;
   --zinc-50: #f7faf8;
   --white: #ffffff;
-
   /* 공부 기록 그래프의 구분 색: 공부=대표 초록, 딴짓=주황, 휴식=아주 옅은 회녹색 */
   --cls-study: #2f7d50;
-  --cls-distraction: #d98c4a;
+  --cls-distraction: #d98c4a; /* 딴짓=주황(공부=초록과 한눈에 구분) */
   --orange-soft: #f6e6d4;
   --orange-deep: #8a4b14;
   --cls-check: #bfe3cf;
   --cls-check-line: #2f7d50;
   --cls-break: #dfeae3;
-
-  /* 같은 구분 색의 옅은 배경(칩, 배너) */
+  /* 같은 구분 색의 옅은 배경(칩/배너) */
   --cls-distraction-soft: #f6e6d4;
   --cls-check-soft: #e9f5ee;
-
   --radius-control: 8px;
   --radius-card: 12px;
   --sidebar-width: 256px;
-
-  /* 전환과 애니메이션 공통 토큰 */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-fast: 120ms var(--ease-out);
-  --transition-base: 200ms var(--ease-out);
-  --shadow-soft: 0 1px 2px rgba(20, 57, 42, 0.04);
-  --shadow-hover: 0 4px 16px rgba(20, 57, 42, 0.08);
-
-  font-family: 'Pretendard Variable', 'Pretendard', 'Inter',
-    'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  font-family: 'Inter', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR',
+    'Segoe UI', sans-serif;
   color: var(--zinc-900);
   background: var(--white);
   letter-spacing: -0.01em;
 }
-
 * {
   box-sizing: border-box;
 }
-
 body {
   margin: 0;
   min-height: 100vh;
 }
-
 a {
   color: inherit;
   text-decoration: none;
 }
-
 h1,
 h2,
 h3,
 p {
   margin: 0;
 }
-
 button {
   font: inherit;
-  color: inherit;
+  color: inherit; /* 아이폰이 버튼 글자를 파란색으로 그리지 않게 한다 */
   cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast),
-    border-color var(--transition-fast),
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
 }
-button:active:not(:disabled) {
-  transform: scale(0.98);
-}
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 input,
 select,
 textarea {
   font: inherit;
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
 }
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none;
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(47, 125, 80, 0.15);
-}
-
-/* 체크박스, 라디오 기본 파란색 대신 대표 초록 */
+/* 체크박스/라디오 기본 파란색 대신 대표 색(초록) */
 input[type='checkbox'],
 input[type='radio'] {
   accent-color: var(--brand);
 }
 
-/* 드롭다운 커스텀 화살표 */
+/* 모든 드롭다운(select)의 화살표: 기본 화살표(오른쪽 끝에 붙음) 대신
+   안쪽으로 들어온 얇은 화살표를 쓴다. 컴포넌트가 background 단축 속성으로
+   색을 바꿔도 화살표가 사라지지 않게 !important를 쓴다 */
 select:not([multiple]) {
   appearance: none;
   -webkit-appearance: none;
@@ -123,40 +84,7 @@ select:not([multiple]):disabled {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75 6 6.25l4.5-4.5' stroke='%23a3b0a8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
 }
 
-/* 키보드 탭 사용자만 포커스 링 */
-:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-  border-radius: var(--radius-control);
-}
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* 페이지 진입 애니메이션 */
-@keyframes pageEnter {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes cardEnter {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 스크린 리더 전용 텍스트 */
+/* 화면에는 보이지 않지만 스크린 리더는 읽는 텍스트 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -169,18 +97,9 @@ select:not([multiple]):disabled {
   border: 0;
 }
 
-/* 중첩 팝업의 배경 투명 처리. 두 번 어두워지는 깜빡임 방지 */
+/* 팝업이 겹쳐 뜰 때(예: "휴대폰을 뒤집어 주세요" 위에 "연결 완료") 배경이 두 번
+   어두워졌다가 위 팝업이 닫히면 밝아지지 않도록, 위에 얹히는 팝업의 배경은 투명하게
+   두고 아래 팝업의 배경(한 겹)만 유지한다 */
 body:has([data-flip-dialog]) [data-stacked-dialog] {
   background: transparent !important;
-}
-
-/* 모션 축소 환경에서 애니메이션 비활성화 */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
 }
