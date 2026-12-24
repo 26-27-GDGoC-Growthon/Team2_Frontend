@@ -1,150 +1,310 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import axios from 'axios'
-import { getActivities, getSession, updateSession } from '../api/study'
-import type { Activity, StudySession } from '../types'
-import ResultView from '../components/ResultView'
-import { formatHM, formatKoreanDuration } from '../utils/format'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import calendar from '../assets/icons/calendar-slate.svg'
+import chevronLeft from '../assets/icons/chevron-left-slate.svg'
+import trash from '../assets/icons/trash-slate.svg'
+import { errorMessage } from '../api/client'
+import {
+  deleteSession,
+  getActivities,
+  getSession,
+  listBreaks,
+  updateActivity,
+} from '../api/study'
+import type {
+  Activity,
+  Classification,
+  StudyBreak,
+  StudySession,
+} from '../types'
+import {
+  formatHMS,
+  studyTypeLabel,
+  withTime,
+} from '../utils/format'
+import ProgramsTable, { type ProgramRow } from './SessionDetail/ProgramsTable'
+import SegmentEditor from './SessionDetail/SegmentEditor'
+import SummaryCard from './SessionDetail/SummaryCard'
+import TimelineTable from './SessionDetail/TimelineTable'
+import { groupTimeline } from './SessionDetail/groupTimeline'
+import { hm } from './SessionDetail/helpers'
+import { LABEL, type Scope, type TimelineRow } from './SessionDetail/types'
 import styles from './SessionDetail.module.css'
 
-// 세션 상세 화면. 메타 헤더(뒤로가기 + 제목 + 상태 뱃지) + 공용 ResultView +
-// 자동저장 메모 + 상태별 액션. 분류 집계는 ResultView로 이동.
-
-// 세션 상태 뱃지 라벨(SessionStatus와 매핑)
-const STATUS_LABEL: Record<string, string> = {
-  RUNNING: '진행 중',
-  PAUSED: '일시정지',
-  COMPLETED: '완료',
-}
-
+// 완료된 공부 세션 하나의 상세. 결과 요약, 시간순 기록 편집, 프로그램 통계
 export default function SessionDetail() {
-  const params = useParams<{ sessionId: string }>()
-  // API가 number id를 받으므로 변환.
-  const sessionId = params.sessionId ? Number(params.sessionId) : NaN
-
+  const id = Number(useParams().sessionId)
   const navigate = useNavigate()
-
   const [session, setSession] = useState<StudySession | null>(null)
   const [activities, setActivities] = useState<Activity[]>([])
-  const [memo, setMemo] = useState('')
-  const [memoStatus, setMemoStatus] =
-    useState<'idle' | 'saving' | 'saved'>('idle')
+  const [breaks, setBreaks] = useState<StudyBreak[]>([])
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [openGroups, setOpenGroups] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [saveMsg, setSaveMsg] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  // 세션 메타와 활동 로그 동시 로드. 둘 중 하나 실패해도 공통 에러 표시.
+  const load = useCallback(async () => {
+    const [s, a, b] = await Promise.all([
+      getSession(id),
+      getActivities(id),
+      listBreaks(id),
+    ])
+    setSession(s)
+    setActivities(a)
+    setBreaks(b.filter((x) => x.endedAt))
+    setSelectedId((cur) =>
+      cur && a.some((x) => x.id === cur) ? cur : (a[0]?.id ?? null),
+    )
+  }, [id])
+
   useEffect(() => {
-    if (Number.isNaN(sessionId)) return
-    Promise.all([getSession(sessionId), getActivities(sessionId)])
-      .then(([s, a]) => {
-        setSession(s)
-        setActivities(a)
-        setMemo(s.memo ?? '')
-      })
-      .catch((err) => {
-        if (axios.isAxiosError(err) && err.response?.status === 401) {
-          setError('다시 로그인해 주세요.')
-        } else {
-          setError('세션을 불러올 수 없어요.')
-        }
-      })
-  }, [sessionId])
+    load().catch((e) => setError(errorMessage(e)))
+  }, [load])
 
-  // 메모 자동저장: 1초 디바운스. onChange에서 saving 상태를 세팅하므로
-  // effect는 저장 호출만 담당한다(set-state-in-effect 경고 회피).
-  useEffect(() => {
-    if (!session) return
-    if (memo === (session.memo ?? '')) return
-    const timer = setTimeout(() => {
-      updateSession(session.id, { memo })
-        .then(() => setMemoStatus('saved'))
-        .catch(() => setMemoStatus('idle'))
-    }, 1000)
-    return () => clearTimeout(timer)
-  }, [memo, session])
+  const view = useMemo(() => {
+    const by = (c: Classification) =>
+      activities.filter((a) => a.effectiveClassification === c)
+    const sum = (list: Activity[]) =>
+      list.reduce((acc, a) => acc + a.durationSeconds, 0)
+    const study = by('STUDY_ESTIMATED')
+    const dist = by('DISTRACTION_CANDIDATE')
+    const breakSec = session?.accumulatedBreakSeconds ?? 0
+    const studySec = sum(study)
+    const distSec = sum(dist)
+    const total = studySec + distSec + breakSec
+    const longest = study.reduce<Activity | null>(
+      (best, a) =>
+        !best || a.durationSeconds > best.durationSeconds ? a : best,
+      null,
+    )
+    const firstDist = dist[0] ?? null
 
-  // textarea 변경: 값 반영 + saving 상태 세팅(렌더 외부 이벤트 핸들러).
-  function handleMemoChange(e: ChangeEvent<HTMLTextAreaElement>) {
-    setMemo(e.target.value)
-    setMemoStatus('saving')
+    // 같은 이름은 묶고, 분류는 시간이 가장 긴 쪽을 대표로 쓴다
+    const groups = new Map<
+      string,
+      { count: number; sec: number; bySec: Map<Classification, number> }
+    >()
+    for (const a of activities) {
+      const g = groups.get(a.appName) ?? {
+        count: 0,
+        sec: 0,
+        bySec: new Map(),
+      }
+      g.count += 1
+      g.sec += a.durationSeconds
+      g.bySec.set(
+        a.effectiveClassification,
+        (g.bySec.get(a.effectiveClassification) ?? 0) + a.durationSeconds,
+      )
+      groups.set(a.appName, g)
+    }
+    const rows: ProgramRow[] = [...groups.entries()].map(([name, g]) => ({
+      name,
+      count: g.count,
+      sec: g.sec,
+      cls: LABEL[
+        [...g.bySec.entries()].sort(
+          (x, y) => y[1] - x[1],
+        )[0][0] as Classification
+      ],
+    }))
+    if (breakSec > 0)
+      rows.push({
+        name: '휴식',
+        count: null,
+        sec: breakSec,
+        cls: LABEL.BREAK,
+      })
+    rows.sort((x, y) => y.sec - x.sec)
+    const rowsTotal = rows.reduce((acc, r) => acc + r.sec, 0)
+    return {
+      studySec,
+      distSec,
+      breakSec,
+      total,
+      longest,
+      firstDist,
+      rows,
+      rowsTotal,
+    }
+  }, [activities, session])
+
+  const timeline = useMemo<TimelineRow[]>(
+    () =>
+      [
+        ...activities.map(
+          (a): TimelineRow => ({ kind: 'activity', at: a.startedAt, a }),
+        ),
+        ...breaks.map(
+          (b): TimelineRow => ({ kind: 'break', at: b.startedAt, b }),
+        ),
+      ].sort((x, y) => x.at.localeCompare(y.at)),
+    [activities, breaks],
+  )
+  const grouped = useMemo(() => groupTimeline(timeline), [timeline])
+
+  const selected = activities.find((a) => a.id === selectedId) ?? null
+
+  async function save(
+    a: Activity,
+    p: {
+      classification: Classification
+      start: string
+      end: string
+      scope: Scope
+    },
+  ) {
+    setBusy(true)
+    setSaveMsg(null)
+    try {
+      const body: Parameters<typeof updateActivity>[2] = {}
+      if (p.classification !== a.effectiveClassification)
+        body.classification = p.classification
+      if (p.start !== hm(a.startedAt))
+        body.startedAt = withTime(a.startedAt, p.start)
+      if (p.end !== hm(a.endedAt)) body.endedAt = withTime(a.endedAt, p.end)
+      if (Object.keys(body).length > 0) await updateActivity(id, a.id, body)
+      if (p.scope !== 'one' && body.classification) {
+        const others = activities.filter(
+          (x) =>
+            x.appId === a.appId &&
+            x.id !== a.id &&
+            x.effectiveClassification !== p.classification,
+        )
+        for (const o of others)
+          await updateActivity(id, o.id, {
+            classification: p.classification,
+          })
+      }
+      await load()
+      setSaveMsg(
+        Object.keys(body).length > 0 ? '저장했어요.' : '바뀐 내용이 없어요.',
+      )
+    } catch (e) {
+      setSaveMsg(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
   }
 
-  if (error) return <div className={styles.loading}>{error}</div>
-  if (!session) return <div className={styles.loading}>불러오는 중…</div>
+  async function remove() {
+    if (
+      !session ||
+      !window.confirm(
+        `"${session.goal}" 기록과 활동 기록을 삭제할까요? 되돌릴 수 없어요.`,
+      )
+    )
+      return
+    try {
+      await deleteSession(id)
+      navigate('/history', { replace: true })
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }
 
-  // 세션 길이. 진행 중(endedAt 없음)이면 길이 0으로 표시(Date.now 호출 회피).
-  const startMs = new Date(session.startedAt).getTime()
-  const endMs = session.endedAt ? new Date(session.endedAt).getTime() : startMs
-  const totalSeconds = Math.max(0, Math.floor((endMs - startMs) / 1000))
+  if (!Number.isFinite(id)) return <Navigate to="/history" replace />
+  if (session && session.status !== 'COMPLETED')
+    return <Navigate to={`/study/session/${id}`} replace />
 
-  const isRunning = session.status !== 'COMPLETED'
+  const started = session ? new Date(session.startedAt) : null
 
   return (
-    <div className={styles.page}>
-      {/* 헤더: 뒤로가기 + 제목+상태 + 메타 */}
+    <>
       <header className={styles.header}>
-        <button
-          className={styles.back}
-          onClick={() => navigate('/history')}
-          type="button"
-          aria-label="공부 기록으로 돌아가기"
-        >
-          ← 공부 기록
-        </button>
-
-        <div className={styles.titleRow}>
-          <h1 className={styles.title}>{formatHM(startMs)} 세션</h1>
-          <span className={styles.badge} data-status={session.status}>
-            {STATUS_LABEL[session.status] ?? session.status}
-          </span>
+        <Link to="/history" className={styles.back}>
+          <img src={chevronLeft} alt="" width={8} />
+          기록 목록으로
+        </Link>
+        <div className={styles.headRight}>
+          <button
+            className={styles.delete}
+            onClick={() => void remove()}
+            disabled={!session}
+          >
+            <img src={trash} alt="" width={12} />
+            기록 삭제
+          </button>
         </div>
-
-        <p className={styles.meta}>
-          {session.endedAt
-            ? `${formatHM(startMs)}~${formatHM(endMs)} + ${formatKoreanDuration(totalSeconds)}`
-            : `${formatHM(startMs)} 시작 + 아직 진행 중`}
-        </p>
       </header>
 
-      {/* 공용 분석 뷰: 3-stat / 분류 비율 / 시간순 / 프로그램별 */}
-     <ResultView session={session} activities={activities} />
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+      {!session && !error && <p style={{ padding: 40 }}>불러오는 중…</p>}
 
-      {/* 자동저장 메모 */}
-      <section className={styles.memo}>
-        <div className={styles.memoHead}>
-          <h2 className={styles.h2}>메모</h2>
-          <span className={styles.memoState} aria-live="polite">
-            {memoStatus === 'saving' && '저장 중…'}
-            {memoStatus === 'saved' && '저장됨'}
-          </span>
+      {session && started && (
+        <div className={styles.content}>
+          <div className={styles.kind}>
+            {studyTypeLabel[session.studyType] ?? ''}
+          </div>
+          <h1 className={styles.title}>{session.goal}</h1>
+          <div className={styles.when}>
+            <img src={calendar} alt="" width={12} />
+            {started.toLocaleDateString('ko-KR', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+              weekday: 'short',
+            })}
+            <span aria-hidden="true">,</span>
+            {formatHMS(started.getTime())}~
+            {session.endedAt
+              ? formatHMS(new Date(session.endedAt).getTime())
+              : ''}
+          </div>
+
+          <SummaryCard
+            studySec={view.studySec}
+            distSec={view.distSec}
+            breakSec={view.breakSec}
+            total={view.total}
+            longest={view.longest}
+            firstDist={view.firstDist}
+            distractionCount={session.distractionCount ?? 0}
+          />
+
+          <div className={styles.split}>
+            <TimelineTable
+              grouped={grouped}
+              timelineCount={timeline.length}
+              selectedId={selectedId}
+              longestId={view.longest?.id ?? null}
+              openGroups={openGroups}
+              onSelect={(nid) => {
+                setSelectedId(nid)
+                setSaveMsg(null)
+              }}
+              onToggleGroup={(key) =>
+                setOpenGroups((v) =>
+                  v.includes(key) ? v.filter((k) => k !== key) : [...v, key],
+                )
+              }
+            />
+            {selected && (
+              <SegmentEditor
+                key={selected.id}
+                activity={selected}
+                sameAppCount={
+                  activities.filter((x) => x.appId === selected.appId).length
+                }
+                busy={busy}
+                message={saveMsg}
+                onSave={(p) => void save(selected, p)}
+              />
+            )}
+          </div>
+
+          <ProgramsTable
+            rows={view.rows}
+            rowsTotal={view.rowsTotal}
+            activitiesCount={activities.length}
+          />
         </div>
-        <textarea
-          className={styles.memoInput}
-          value={memo}
-          onChange={handleMemoChange}
-          placeholder="이 세션에 대한 메모를 적어 보세요."
-          rows={5}
-        />
-      </section>
-
-      {/* 하단 액션: 진행 중이면 이어서 공부하기 버튼 추가 */}
-      <div className={styles.actions}>
-        <button
-          className={styles.secondary}
-          onClick={() => navigate('/history')}
-          type="button"
-        >
-          목록으로
-        </button>
-        {isRunning && (
-          <button
-            className={styles.primary}
-            onClick={() => navigate(`/study/session/${session.id}`)}
-            type="button"
-          >
-            이어서 공부하기
-          </button>
-        )}
-      </div>
-    </div>
+      )}
+    </>
   )
 }
