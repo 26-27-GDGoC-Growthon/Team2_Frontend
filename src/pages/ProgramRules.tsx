@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import axios from 'axios'
 import {
   createProgramRule,
@@ -9,7 +9,7 @@ import {
 import type { Classification } from '../types'
 import styles from './ProgramRules.module.css'
 
-// 노출 분류: UNKNOWN 제외(기존 방침과 동일).
+// 노출 분류: UNKNOWN 제외(기존 방침과 동일)
 const OPTIONS: { value: Classification; label: string }[] = [
   { value: 'STUDY_ESTIMATED', label: '공부' },
   { value: 'DISTRACTION_CANDIDATE', label: '딴짓' },
@@ -23,8 +23,8 @@ const LABEL: Record<Classification, string> = {
   UNKNOWN: '확인 필요',
 }
 
-// 프로그램별 분류 규칙 관리: 조회+추가+삭제 3가지.
-// 간소판: 수정은 삭제 후 재추가로 대체.
+// 프로그램별 분류 규칙 관리: 조회, 추가, 삭제
+// 수정은 삭제 후 재추가로 대체
 export default function ProgramRules() {
   const [rules, setRules] = useState<ProgramRule[]>([])
   const [programName, setProgramName] = useState('')
@@ -42,8 +42,7 @@ export default function ProgramRules() {
       .finally(() => setLoading(false))
   }, [])
 
-  // 추가 폼: 공백 거르고, 중복 프로그램명 서버 에러도 간단히 안내.
-  async function handleAdd(e: React.FormEvent) {
+  async function handleAdd(e: FormEvent) {
     e.preventDefault()
     const name = programName.trim()
     if (!name) return
@@ -64,7 +63,8 @@ export default function ProgramRules() {
     }
   }
 
-  async function handleDelete(id: string) {
+  async function handleDelete(id: string, name: string) {
+    if (!window.confirm(`"${name}" 규칙을 삭제할까요?`)) return
     try {
       await deleteProgramRule(id)
       setRules((prev) => prev.filter((r) => r.id !== id))
@@ -74,77 +74,106 @@ export default function ProgramRules() {
   }
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>프로그램 규칙</h1>
-        <p className={styles.sub}>
-          등록한 프로그램은 AI 판정보다 먼저 이 분류로 기록돼요.
-        </p>
-      </header>
+    <div className={styles.wrap}>
+      <div className={styles.head}>
+        <div>
+          <h1 className={styles.title}>프로그램 규칙</h1>
+          <p className={styles.subtitle}>
+            등록한 프로그램은 AI 판정보다 먼저 이 분류로 기록돼요.
+          </p>
+        </div>
+      </div>
 
-      {/* 추가 폼 */}
-      <form className={styles.form} onSubmit={handleAdd}>
-        <input
-          className={styles.input}
-          type="text"
-          placeholder="프로그램 이름 (예: Visual Studio Code)"
-          value={programName}
-          onChange={(e) => setProgramName(e.target.value)}
-          disabled={submitting}
-        />
-        <select
-          className={styles.select}
-          value={classification}
-          onChange={(e) => setClassification(e.target.value as Classification)}
-          disabled={submitting}
-        >
-          {OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <button
-          className={styles.add}
-          type="submit"
-          disabled={submitting || !programName.trim()}
-        >
-          추가
-        </button>
-      </form>
+      <div className={styles.card}>
+        <section className={styles.block} aria-label="규칙 추가">
+          <div className={styles.blockLabel}>
+            <div className={styles.blockTitle}>규칙 추가</div>
+            <div className={styles.blockDesc}>
+              프로그램 이름과 분류를 함께 저장해요
+            </div>
+          </div>
+          <form className={styles.blockBody} onSubmit={handleAdd}>
+            <input
+              className={styles.input}
+              type="text"
+              placeholder="프로그램 이름, 예: Visual Studio Code"
+              value={programName}
+              onChange={(e) => setProgramName(e.target.value)}
+              disabled={submitting}
+              maxLength={120}
+            />
+            <div className={styles.formRow}>
+              <select
+                className={styles.selectNative}
+                value={classification}
+                onChange={(e) =>
+                  setClassification(e.target.value as Classification)
+                }
+                disabled={submitting}
+              >
+                {OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                className={styles.add}
+                type="submit"
+                disabled={submitting || !programName.trim()}
+              >
+                추가
+              </button>
+            </div>
+            {error && (
+              <p className={styles.msg} role="alert">
+                {error}
+              </p>
+            )}
+          </form>
+        </section>
 
-      {error && <p className={styles.error}>{error}</p>}
-
-      {/* 목록 */}
-      <section className={styles.listWrap}>
-        {loading ? (
-          <p className={styles.empty}>불러오는 중…</p>
-        ) : rules.length === 0 ? (
-          <p className={styles.empty}>등록된 프로그램이 없어요.</p>
-        ) : (
-          <ul className={styles.list}>
-            {rules.map((r) => (
-              <li key={r.id} className={styles.item}>
-                <div className={styles.itemName}>{r.programName}</div>
-                <span
-                  className={styles.badge}
-                  data-cls={r.classification}
-                >
-                  {LABEL[r.classification]}
-                </span>
-                <button
-                  className={styles.del}
-                  onClick={() => handleDelete(r.id)}
-                  type="button"
-                  aria-label="삭제"
-                >
-                  삭제
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <section className={styles.block} aria-label="등록된 프로그램">
+          <div className={styles.blockLabel}>
+            <div className={styles.blockTitle}>등록된 프로그램</div>
+            <div className={styles.blockDesc}>
+              {loading ? '불러오는 중…' : `${rules.length}개`}
+            </div>
+          </div>
+          <div className={styles.blockBody}>
+            {loading ? (
+              <p className={styles.empty}>불러오는 중…</p>
+            ) : rules.length === 0 ? (
+              <div className={styles.empty}>
+                <div className={styles.emptyTitle}>
+                  아직 등록된 프로그램이 없어요
+                </div>
+                <div className={styles.emptySub}>
+                  위에서 규칙을 추가하면 여기에 쌓여요.
+                </div>
+              </div>
+            ) : (
+              <ul className={styles.list}>
+                {rules.map((r) => (
+                  <li key={r.id} className={styles.row}>
+                    <span className={styles.rowName}>{r.programName}</span>
+                    <span className={styles.badge} data-cls={r.classification}>
+                      {LABEL[r.classification]}
+                    </span>
+                    <button
+                      className={styles.del}
+                      onClick={() => void handleDelete(r.id, r.programName)}
+                      type="button"
+                    >
+                      삭제
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      </div>
     </div>
   )
 }
