@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import Avatar from './Avatar'
 import { useAuthStore } from '../stores/authStore'
 import styles from './AccountBar.module.css'
 
@@ -8,7 +9,6 @@ export default function AccountBar() {
   const user = useAuthStore((s) => s.user)
   const clear = useAuthStore((s) => s.clear)
   const navigate = useNavigate()
-  const initial = user?.nickname?.trim().charAt(0) ?? ''
   function signOut() {
     clear()
     navigate('/', { replace: true })
@@ -20,9 +20,11 @@ export default function AccountBar() {
         className={styles.user}
         aria-label={`마이페이지 (${user?.nickname ?? ''})`}
       >
-        <span className={styles.avatar} aria-hidden="true">
-          {initial}
-        </span>
+        <Avatar
+          className={styles.avatar}
+          nickname={user?.nickname}
+          url={user?.avatarUrl}
+        />
         <span className={styles.nick}>{user?.nickname}</span>
       </Link>
       <button className={styles.logout} onClick={() => signOut()}>
