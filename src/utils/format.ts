@@ -69,3 +69,11 @@ export function formatPreciseDuration(totalSeconds: number): string {
     return s % 60 === 0 ? `${s / 60}분` : `${Math.floor(s / 60)}분 ${s % 60}초`
   return formatKoreanDuration(s)
 }
+
+// 기존 ISO 시각에서 날짜는 남기고 시·분만 'HH:MM'으로 교체한다. 구간 편집용
+export function withTime(iso: string, hm: string): string {
+  const d = new Date(iso)
+  const [h, m] = hm.split(':').map((s) => Number(s))
+  d.setHours(h, m, 0, 0)
+  return d.toISOString()
+}

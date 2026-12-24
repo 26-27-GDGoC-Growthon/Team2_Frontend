@@ -1,9 +1,8 @@
 import axios from 'axios'
 import { api } from './client'
-import type { Activity, StudySession } from '../types'
+import type { Activity, Classification, StudySession, StudyBreak } from '../types'
 
 // 공부 세션 관련 서버 호출을 한자리에 모은다.
-//  2.6에서는 시작+조회만 있었는데, 이번 PR에서 진행 화면이 쓰는 폴링+휴식+종료를 추가했다.
 
 export interface StartSessionBody {
   goal: string
@@ -72,5 +71,35 @@ export async function listSessions(params?: {
   cursor?: string
 }): Promise<StudySession[]> {
   const res = await api.get<StudySession[]>('/api/study-sessions', { params })
+  return res.data
+}
+
+// 세션의 휴식 구간 목록
+export async function listBreaks(sessionId: number): Promise<StudyBreak[]> {
+  const res = await api.get<StudyBreak[]>(
+    `/api/study-sessions/${sessionId}/breaks`,
+  )
+  return res.data
+}
+
+// 세션과 그에 딸린 모든 기록 삭제
+export async function deleteSession(sessionId: number): Promise<void> {
+  await api.delete(`/api/study-sessions/${sessionId}`)
+}
+
+// 활동 구간의 분류나 시간을 바꾼다
+export async function updateActivity(
+  sessionId: number,
+  activityId: number,
+  body: {
+    classification?: Classification
+    startedAt?: string
+    endedAt?: string
+  },
+): Promise<Activity> {
+  const res = await api.patch<Activity>(
+    `/api/study-sessions/${sessionId}/activities/${activityId}`,
+    body,
+  )
   return res.data
 }
