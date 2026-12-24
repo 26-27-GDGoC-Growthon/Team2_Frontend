@@ -1,286 +1,118 @@
-/* 공부 종료 후 결과 화면. 히어로 -> 소감 -> 공부 구성 -> 시간순 -> 프로그램별 -> 완료 */
+/* 결과 화면: 히어로 → ResultView → 메모 → 액션 세로 흐름 */
 
 .page {
   padding: 40px 48px;
   max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.error {
-  color: #c0392b;
-  margin-bottom: 16px;
+/* 로딩·에러 공통 메시지 */
+.loading {
+  padding: 40px;
+  text-align: center;
+  color: var(--zinc-500);
 }
 
-/* 히어로: 큰 인사말과 세 지표를 한 번에. 브랜드 톤으로 결과의 메인 자리임을 강조 */
+/* 히어로: 축하 블록. 톤 다운한 브랜드 배경 */
 .hero {
   padding: 32px;
   background: var(--brand-soft);
-  border: 1px solid var(--brand);
   border-radius: var(--radius-card);
-  margin-bottom: 24px;
+  color: var(--brand-deep);
 }
-
-/* 자동 저장을 알리는 작은 칩 */
-.savedTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background: var(--white);
-  color: var(--brand);
-  font-size: 12px;
-  font-weight: 700;
-  border-radius: 999px;
-}
-
-/* 큰 제목 */
-.title {
-  margin: 12px 0 4px;
-  font-size: 26px;
+.heroTitle {
+  font-size: 22px;
   font-weight: 800;
-  color: var(--zinc-900);
+  margin-bottom: 6px;
+  color: var(--brand-deep);
 }
-
-/* 유형+목표+시작 시각 한 줄 */
-.lead {
-  font-size: 13px;
+.heroLead {
+  font-size: 14px;
   color: var(--zinc-700);
+  line-height: 1.5;
 }
 
-/* 지표 3개 가로 배치 */
-.heroStats {
-  margin-top: 20px;
-  display: flex;
-  gap: 40px;
-  flex-wrap: wrap;
-}
-.heroLabel {
-  font-size: 12px;
-  color: var(--zinc-600);
-  font-weight: 600;
-}
-.heroValue {
-  margin-top: 4px;
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--zinc-900);
-  font-variant-numeric: tabular-nums;
-}
-/* "진짜 공부"만 브랜드 색으로 강조 */
-.heroValueGreen {
-  color: var(--brand);
-}
-
-/* 공통 섹션 카드 */
-.section {
+/* 메모 카드 */
+.memo {
+  padding: 20px;
   background: var(--white);
   border: 1px solid var(--zinc-200);
   border-radius: var(--radius-card);
-  padding: 24px;
-  margin-bottom: 20px;
 }
-.head {
+
+/* 메모 헤드: 제목 + 저장 상태 */
+.memoHead {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 16px;
-  gap: 12px;
-  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 10px;
 }
 .h2 {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--zinc-800);
 }
-.meta {
+.memoState {
   font-size: 12px;
   color: var(--zinc-500);
-  font-variant-numeric: tabular-nums;
 }
 
-/* 비율 바 아래 범례 */
-.legend {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--zinc-700);
-}
-.legendItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.sw {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  display: inline-block;
-}
-
-/* 소감 카드 */
-.memoCard {
-  background: var(--white);
-  border: 1px solid var(--zinc-200);
-  border-radius: var(--radius-card);
-  padding: 24px;
-  margin-bottom: 20px;
-}
-.memoTitle {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--zinc-800);
-}
-.memoHint {
-  margin-left: 6px;
-  font-size: 12px;
-  color: var(--zinc-500);
-  font-weight: 500;
-}
-.memo {
+/* 메모 textarea. 세로 리사이즈만 허용 */
+.memoInput {
   width: 100%;
-  margin-top: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--zinc-300);
+  padding: 12px;
+  border: 1px solid var(--zinc-200);
   border-radius: var(--radius-control);
   font-size: 14px;
   font-family: inherit;
-  color: var(--zinc-900);
-  background: var(--white);
+  line-height: 1.5;
   resize: vertical;
   box-sizing: border-box;
 }
-.memo:focus {
+.memoInput:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft);
-}
-.memoState {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--zinc-500);
-  min-height: 16px;
 }
 
-/* 시간순 기록 리스트 */
-.list {
+/* 하단 액션 영역: 우측 정렬 */
+.actions {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.item {
-  display: grid;
-  grid-template-columns: 150px 16px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--radius-control);
-}
-.item:hover {
-  background: var(--zinc-50);
-}
-.time {
-  font-size: 12px;
-  color: var(--zinc-600);
-  font-variant-numeric: tabular-nums;
-}
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-}
-.app {
-  font-size: 14px;
-  color: var(--zinc-800);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-/* 사용자가 분류를 직접 바꾼 활동 표시 */
-.confirmed {
-  color: var(--brand);
-  font-weight: 700;
-  font-size: 12px;
-}
-.dur {
-  font-size: 13px;
-  color: var(--zinc-700);
-  font-variant-numeric: tabular-nums;
+  gap: 8px;
+  justify-content: flex-end;
 }
 
-/* 프로그램별 사용 시간: 이름 / 막대 / 시간 / % 4열 */
-.usage {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.usageRow {
-  display: grid;
-  grid-template-columns: 180px 1fr 80px 48px;
-  align-items: center;
-  gap: 12px;
-}
-.usageName {
-  font-size: 14px;
-  color: var(--zinc-800);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.track {
-  background: var(--zinc-100);
-  border-radius: 999px;
-  overflow: hidden;
-  height: 10px;
-}
-.fill {
-  height: 100%;
-  background: var(--zinc-400);
-  border-radius: 999px;
-}
-.fillTop {
-  background: var(--brand);
-}
-.usageTime {
-  font-size: 12px;
-  color: var(--zinc-700);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.usagePct {
-  font-size: 12px;
-  color: var(--zinc-500);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.note {
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--zinc-500);
-}
-
-/* 완료 버튼 */
-.save {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
-.saveBtn {
+/* 주 액션 버튼 */
+.primary {
+  padding: 10px 20px;
   background: var(--brand);
   color: var(--white);
   border: none;
   border-radius: var(--radius-control);
-  padding: 14px 40px;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: 14px;
   cursor: pointer;
+  transition: background 0.1s;
 }
-.saveBtn:hover:not(:disabled) {
-  background: var(--brand-hover);
+.primary:hover {
+  background: var(--brand-deep);
 }
-.saveBtn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+
+/* 보조 액션 버튼 */
+.secondary {
+  padding: 10px 20px;
+  background: transparent;
+  color: var(--zinc-700);
+  border: 1px solid var(--zinc-200);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.secondary:hover {
+  background: var(--zinc-50);
 }
 
 /* 좁은 화면 */
@@ -288,31 +120,14 @@
   .page {
     padding: 24px 20px;
   }
-  .heroStats {
-    gap: 24px;
+  .hero {
+    padding: 24px;
   }
-  .item {
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'time dur'
-      'app  app';
+  .actions {
+    flex-direction: column-reverse;
   }
-  .time {
-    grid-area: time;
-  }
-  .dot {
-    display: none;
-  }
-  .app {
-    grid-area: app;
-  }
-  .dur {
-    grid-area: dur;
-  }
-  .usageRow {
-    grid-template-columns: 1fr auto;
-  }
-  .track {
-    grid-column: 1 / -1;
+  .primary,
+  .secondary {
+    width: 100%;
   }
 }
