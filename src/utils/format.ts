@@ -78,13 +78,13 @@ export function withTime(iso: string, hm: string): string {
   return d.toISOString()
 }
 
-// 세션의 진짜 공부 시간(초). 종료 안 됐으면 now 기준, 누적 휴식과 현재 진행 중 휴식은 뺀다
+// StudySession의 accumulatedBreakSeconds/currentBreakStartedAt이 백엔드에서 안 올 수도 있어 옵셔널로 받는다
 export function studySecondsOf(
   s: {
     startedAt: string
     endedAt: string | null
-    accumulatedBreakSeconds: number
-    currentBreakStartedAt: string | null
+    accumulatedBreakSeconds?: number | null
+    currentBreakStartedAt?: string | null
   },
   now: number,
 ): number {
@@ -93,5 +93,5 @@ export function studySecondsOf(
   const openBreak = s.currentBreakStartedAt
     ? (end - new Date(s.currentBreakStartedAt).getTime()) / 1000
     : 0
-  return Math.max(0, total - s.accumulatedBreakSeconds - Math.max(0, openBreak))
+  return Math.max(0, total - (s.accumulatedBreakSeconds ?? 0) - Math.max(0, openBreak))
 }
