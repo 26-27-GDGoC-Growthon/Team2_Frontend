@@ -7,11 +7,14 @@ export default function AiConsentFields({
   content,
   onProgram,
   onContent,
+  inSettings = false,
 }: {
   program: boolean
   content: boolean
   onProgram: (v: boolean) => void
   onContent: (v: boolean) => void
+  /** 설정 화면에서는 "나중에 설정에서 바꿀 수 있어요"를 빼고 보여 준다 */
+  inSettings?: boolean
 }) {
   const programConsent = program
   const contentConsent = content
@@ -25,8 +28,9 @@ export default function AiConsentFields({
         AI 판단 동의 <span className={styles.consentTag}>선택</span>
       </div>
       <p className={styles.consentLead}>
-        AI가 지금 쓰는 프로그램이 공부인지 딴짓인지 판단해요. 동의하지 않아도
-        모든 기능을 쓸 수 있지만, 이때는 판단 없이 모두 공부로 기록돼요.
+        AI가 지금 쓰는 프로그램이 공부인지 딴짓인지 판단해요. 동의하지 않으면
+        딴짓이 기록되지 않고 모두 공부로 기록돼요.
+        {!inSettings && ' 나중에 설정에서 바꿀 수 있어요.'}
       </p>
       <label className={styles.consentRow}>
         <input

@@ -185,6 +185,7 @@ export default function Settings() {
             <div className={styles.blockBody}>
               {settings && (
                 <AiConsentFields
+                  inSettings
                   program={settings.programCheckConsent}
                   content={settings.contentCheckConsent}
                   onProgram={(v) =>
