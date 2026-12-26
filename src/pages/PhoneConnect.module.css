@@ -150,36 +150,6 @@
 .left .title {
   margin-top: 24px;
 }
-.steps {
-  width: 100%;
-  margin-top: 8px;
-}
-.step {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 52px;
-  border-bottom: 1px solid var(--zinc-100);
-  font-size: 15px;
-  color: var(--zinc-700);
-}
-.step:last-child {
-  border-bottom: 0;
-}
-.step b {
-  color: var(--zinc-900);
-  font-weight: 600;
-}
-.stepL {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-.stepTime {
-  font-size: 15px;
-  color: var(--zinc-500);
-  font-weight: 400;
-}
 .running {
   margin: auto 0;
   text-align: center;
@@ -272,6 +242,11 @@
   background: var(--zinc-100);
   border: 1px solid var(--zinc-300);
   text-align: left;
+}
+/* 왼쪽 정렬 화면 안에서도 좌우 여백이 같도록 가로를 꽉 채운다 */
+.liftedMsg {
+  width: 100%;
+  text-align: center;
 }
 .primary:focus-visible, .outline:focus-visible, .textBtn:focus-visible, .small:focus-visible, .goal:focus-visible, .typeSelect:focus-visible {
   outline: 2px solid var(--brand);
