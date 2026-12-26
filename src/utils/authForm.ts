@@ -1,6 +1,10 @@
 import axios from 'axios'
 import { errorCode } from '../api/client'
 
+// 백엔드 가입/재설정 요청의 비밀번호 길이 제한과 같게 둔다
+export const PASSWORD_MIN = 15
+export const PASSWORD_MAX = 72
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export const validateEmail = (v: string): string | null =>
@@ -22,7 +26,7 @@ export function authErrorMessage(e: unknown): { text: string; code?: string } {
   if (code === 'ACCOUNT_NOT_MATCHED')
     return {
       code,
-      text: '입력한 이메일과 닉네임이 일치하는 계정을 찾지 못했어요. 다시 확인해 주세요.',
+      text: '입력한 이메일과 이름이 일치하는 계정을 찾지 못했어요. 다시 확인해 주세요.',
     }
   if (code === 'RESET_LINK_INVALID')
     return {

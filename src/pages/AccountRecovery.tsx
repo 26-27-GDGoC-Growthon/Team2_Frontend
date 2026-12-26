@@ -9,10 +9,13 @@ import {
 } from '../api/auth'
 import AuthLayout from '../components/AuthLayout'
 import { AuthField, PasswordField } from '../components/AuthField'
-import { authErrorMessage, validateEmail } from '../utils/authForm'
+import {
+  PASSWORD_MAX as MAX,
+  PASSWORD_MIN as MIN,
+  authErrorMessage,
+  validateEmail,
+} from '../utils/authForm'
 import styles from './auth.module.css'
-
-const MIN = 8
 
 // 로그인 전 계정 찾기: 이메일 찾기(닉네임) / 비밀번호 찾기(이메일 + 닉네임으로 새 비밀번호 설정)
 // 서버에 메일 발송이 꺼져 있으면 이메일+닉네임 확인 방식, 켜져 있으면 링크를 메일로 보낸다
@@ -22,7 +25,7 @@ export default function AccountRecovery({ mode }: { mode: 'email' | 'password' }
       title={mode === 'email' ? '이메일 찾기' : '비밀번호 찾기'}
       subtitle={
         mode === 'email'
-          ? '가입할 때 쓴 닉네임으로 이메일을 찾아요.'
+          ? '가입할 때 쓴 이름으로 이메일을 찾아요.'
           : '가입한 계정을 확인한 뒤 새 비밀번호를 정해요.'
       }
       footer={
@@ -58,7 +61,7 @@ function FindEmailForm() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!nickname.trim()) return setError('닉네임을 입력해 주세요.')
+    if (!nickname.trim()) return setError('이름을 입력해 주세요.')
     setLoading(true)
     setError(null)
     try {
@@ -86,14 +89,14 @@ function FindEmailForm() {
       )}
       {emails && emails.length === 0 && (
         <p className={styles.alert} role="alert">
-          이 닉네임으로 가입한 이메일을 찾지 못했어요.
+          이 이름으로 가입한 이메일을 찾지 못했어요.
         </p>
       )}
       <AuthField
-        label="닉네임"
+        label="이름"
         name="nickname"
         autoComplete="nickname"
-        placeholder="가입할 때 정한 닉네임"
+        placeholder="가입할 때 정한 이름"
         maxLength={50}
         autoFocus
         value={nickname}
@@ -118,7 +121,7 @@ function ResetForm({ token }: { token?: string }) {
   const navigate = useNavigate()
 
   const emailError = touched ? validateEmail(email) : null
-  const nickError = touched && !nickname.trim() ? '닉네임을 입력해 주세요.' : null
+  const nickError = touched && !nickname.trim() ? '이름을 입력해 주세요.' : null
   const pwError =
     touched && password.length < MIN
       ? `비밀번호는 ${MIN}자 이상이어야 해요.`
@@ -171,10 +174,10 @@ function ResetForm({ token }: { token?: string }) {
             onChange={(e) => setEmail(e.target.value)}
           />
           <AuthField
-            label="닉네임"
+            label="이름"
             name="nickname"
             autoComplete="nickname"
-            placeholder="가입할 때 정한 닉네임"
+            placeholder="가입할 때 정한 이름"
             maxLength={50}
             value={nickname}
             error={nickError}
@@ -186,6 +189,7 @@ function ResetForm({ token }: { token?: string }) {
         label="새 비밀번호"
         name="new-password"
         autoComplete="new-password"
+        maxLength={MAX}
         placeholder={`${MIN}자 이상`}
         value={password}
         error={pwError}
@@ -195,6 +199,7 @@ function ResetForm({ token }: { token?: string }) {
         label="새 비밀번호 확인"
         name="confirm-password"
         autoComplete="new-password"
+        maxLength={MAX}
         placeholder="한 번 더 입력"
         value={confirm}
         error={confirmError}

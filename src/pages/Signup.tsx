@@ -6,11 +6,13 @@ import { AuthField, PasswordField } from '../components/AuthField'
 import AuthLayout from '../components/AuthLayout'
 import { useAuthStore } from '../stores/authStore'
 import { afterLoginPath } from '../utils/afterLogin'
-import { authErrorMessage, validateEmail } from '../utils/authForm'
+import {
+  PASSWORD_MAX as MAX,
+  PASSWORD_MIN as MIN,
+  authErrorMessage,
+  validateEmail,
+} from '../utils/authForm'
 import styles from './auth.module.css'
-
-const MIN = 8
-const MAX = 72
 
 // 회원가입 화면
 // Team2 백엔드 signup은 {email, password, nickname} 3필드만 받아 TokenResponse를 돌려준다
@@ -37,7 +39,7 @@ export default function Signup() {
 
   const emailError = touched.email ? validateEmail(email) : null
   const nicknameError =
-    touched.nickname && !nickname.trim() ? '닉네임을 입력해 주세요.' : null
+    touched.nickname && !nickname.trim() ? '이름을 입력해 주세요.' : null
   const longEnough = password.length >= MIN
   const passwordError =
     touched.password && !longEnough
@@ -116,7 +118,7 @@ export default function Signup() {
           onBlur={() => setTouched((t) => ({ ...t, email: true }))}
         />
         <AuthField
-          label="닉네임"
+          label="이름"
           name="nickname"
           autoComplete="nickname"
           maxLength={50}

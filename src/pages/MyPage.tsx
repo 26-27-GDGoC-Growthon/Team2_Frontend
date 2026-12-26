@@ -23,7 +23,7 @@ export default function MyPage() {
     setMessage(null)
     try {
       setUser(await updateNickname(nickname.trim()))
-      setMessage('닉네임을 바꿨어요.')
+      setMessage('이름을 바꿨어요.')
     } catch (err) {
       setMessage(`저장하지 못했어요. ${errorMessage(err)}`)
     } finally {
@@ -62,7 +62,7 @@ export default function MyPage() {
           </dl>
           <form onSubmit={(e) => void saveNickname(e)} className={styles.form}>
             <label htmlFor="mp-nick" className={styles.label}>
-              닉네임
+              이름
             </label>
             <div className={styles.row}>
               <input
