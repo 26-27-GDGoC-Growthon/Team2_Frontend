@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /** 휴대폰이 화면을 아래로 향해 거의 수평으로 놓인 상태(뒤집힘)로 이 시간(ms) 이상 유지되면 감지한다. */
 const HOLD_MS = 800
@@ -53,4 +53,33 @@ export function useFlipSensor(armed: boolean, onFlip: () => void, onNoData: () =
       window.clearTimeout(timer)
     }
   }, [armed])
+}
+
+/** 뒤집어 둔 휴대폰을 이 시간(ms) 이상 들고 있으면 안내한다(살짝 흔들린 것은 넘긴다). */
+const LIFT_MS = 1000
+
+/** watching인 동안 휴대폰이 뒤집힌 상태에서 벗어났는지 알려 준다. 다시 뒤집으면 false로 돌아간다. */
+export function useLiftedPhone(watching: boolean) {
+  const [lifted, setLifted] = useState(false)
+  useEffect(() => {
+    if (!watching) return
+    let timer: number | undefined
+    const handler = (e: DeviceOrientationEvent) => {
+      if (e.beta == null || e.gamma == null) return
+      if (isFaceDown(e.beta, e.gamma)) {
+        window.clearTimeout(timer)
+        timer = undefined
+        setLifted(false)
+      } else {
+        timer ??= window.setTimeout(() => setLifted(true), LIFT_MS)
+      }
+    }
+    window.addEventListener('deviceorientation', handler)
+    return () => {
+      window.removeEventListener('deviceorientation', handler)
+      window.clearTimeout(timer)
+      setLifted(false)
+    }
+  }, [watching])
+  return watching && lifted
 }
