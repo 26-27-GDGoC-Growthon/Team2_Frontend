@@ -1,25 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getActiveSession, restartSessionClock } from '../api/study'
+import { getActiveSession, restartSessionClock, updateSession } from '../api/study'
 import { holdRemoteSessionStart } from '../hooks/useRemoteSessionStart'
+import type { StudyType } from '../types'
 import ConnectedCheck from './ConnectedCheck'
 import FlipMotion from './FlipMotion'
 import styles from './PhoneQrDialog.module.css'
 
 /**
- * 이미 연결된 휴대폰으로 다시 공부를 준비할 때, 노트북에 "휴대폰을 뒤집어 내려놓아 주세요"를 보여 준다.
+ * 휴대폰이 연결된 상태에서 "공부 시작하기"를 누르면, 노트북에 "휴대폰을 뒤집어 내려놓아 주세요"를 보여 준다.
  * 휴대폰을 뒤집어 공부가 시작되면(진행 중인 세션이 생기면) 체크 표시를 보여 준 뒤 공부 화면으로 넘어간다.
  */
 export default function PhoneFlipDialog({
   onClose,
   lockedAt,
   onStartNow,
+  goal,
+  studyType,
 }: {
   onClose: () => void
   /** 휴대폰 화면이 꺼진(잠긴) 시각. 잠긴 휴대폰은 뒤집어도 센서 신호가 없으므로 노트북이 대신 시작을 정한다. */
   lockedAt?: string | null
-  /** 잠긴 채 내려놓은 것으로 보고 지금 공부를 시작한다 */
+  /** 뒤집지 않고(또는 잠긴 채 내려놓은 것으로 보고) 지금 공부를 시작한다 */
   onStartNow: () => void
+  /** 노트북에서 고른 설정. 휴대폰이 시작한 세션에 이 값을 덮어쓴다 */
+  goal: string
+  studyType: StudyType
 }) {
   const navigate = useNavigate()
   const [startedId, setStartedId] = useState<number | null>(null)
@@ -79,7 +85,10 @@ export default function PhoneFlipDialog({
     // "공부를 시작하였습니다."를 보여 준 뒤부터 진짜 시작: 보여 주는 동안 흐른 시간이 타이머에 들어가지 않게 시작 시각을 지금으로 맞추고 이동한다.
     let cancelled = false
     const t = window.setTimeout(() => {
-      void restartSessionClock(startedId)
+      // 휴대폰은 자기에게 남아 있던 설정으로 시작하므로 노트북에서 고른 값으로 바꾼다.
+      void updateSession(startedId, { goal, studyType })
+        .catch(() => undefined)
+        .then(() => restartSessionClock(startedId))
         .catch(() => undefined) // 맞추지 못해도(예: 이미 오래됨) 그냥 이동한다
         .then(() => !cancelled && navigate(`/study/session/${startedId}`))
     }, 1600)
@@ -87,7 +96,7 @@ export default function PhoneFlipDialog({
       cancelled = true
       window.clearTimeout(t)
     }
-  }, [startedId, navigate])
+  }, [startedId, navigate, goal, studyType])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
@@ -133,6 +142,11 @@ export default function PhoneFlipDialog({
               onClick={onStartNow}
             >
               지금 시작하기
+            </button>
+          )}
+          {!lockedAt && (
+            <button type="button" className={styles.btn} onClick={onStartNow}>
+              뒤집지 않고 시작
             </button>
           )}
           <button type="button" className={styles.btn} autoFocus onClick={onClose}>

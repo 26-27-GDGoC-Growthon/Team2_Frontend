@@ -362,15 +362,3 @@
   margin-top: 16px;
   container-type: size;
 }
-
-/* 덮개가 걷힌 뒤 노트북의 뒤집기 팝업과 맞추려고 다음 화면을 잠시 가린다 */
-.hold {
-  position: fixed;
-  inset: 0;
-  z-index: 39;
-  display: grid;
-  place-items: center;
-  background: var(--white);
-  font-size: 15px;
-  color: var(--zinc-500);
-}
