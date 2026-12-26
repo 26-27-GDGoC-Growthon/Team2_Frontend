@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { signup, updateAiConsent } from '../api/auth'
+import { signup } from '../api/auth'
 import AiConsentFields from '../components/AiConsentFields'
 import { AuthField, PasswordField } from '../components/AuthField'
 import AuthLayout from '../components/AuthLayout'
@@ -15,9 +15,7 @@ import {
 import styles from './auth.module.css'
 
 // 회원가입 화면
-// Team2 백엔드 signup은 {email, password, nickname} 3필드만 받아 TokenResponse를 돌려준다
-// AI 판단 동의(programConsent)는 가입 성공 뒤 updateAiConsent로 반영한다
-// 페이지 제목 판단(contentConsent)은 백엔드 B 단계에서 추가될 예정이라 지금은 UI에만 둔다
+// AI 판단 동의는 가입 요청에 함께 보낸다
 export default function Signup() {
   const [email, setEmail] = useState('')
   const [nickname, setNickname] = useState('')
@@ -65,12 +63,10 @@ export default function Signup() {
         email: email.trim(),
         password,
         nickname: nickname.trim(),
+        programCheckConsent: programConsent,
+        contentCheckConsent: programConsent && contentConsent,
       })
       setAuth(res)
-      // 가입 성공 뒤 동의 반영. 실패해도 가입 자체는 성공이므로 홈 이동은 그대로
-      if (programConsent) {
-        await updateAiConsent(true).catch(() => undefined)
-      }
       navigate(afterLoginPath(), { replace: true })
     } catch (err) {
       setError(authErrorMessage(err))

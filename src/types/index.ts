@@ -169,8 +169,7 @@ export interface StatsSummary {
   distractionActivityCount?: number
 }
 
-// 참조 코드 호환 알림/보관 설정. Team2 백엔드에 해당 엔드포인트가 아직 없어
-// 프런트에서 로컬 스텁으로 제공하고, 이후 백엔드가 붙으면 실 API로 교체한다
+// 알림/보관 설정(/api/settings/notifications)
 export interface NotificationSettings {
   enabled: boolean
   firstAlertSeconds: number

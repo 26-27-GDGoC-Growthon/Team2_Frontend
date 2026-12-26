@@ -11,6 +11,9 @@ export interface SignupBody {
   email: string
   password: string
   nickname: string
+  // AI 판단 동의(선택). 제목 판단은 이름 판단에 동의해야 켜진다
+  programCheckConsent: boolean
+  contentCheckConsent: boolean
 }
 
 export async function login(body: LoginBody): Promise<TokenResponse> {
@@ -27,11 +30,6 @@ export async function signup(body: SignupBody): Promise<TokenResponse> {
 export async function me(): Promise<User> {
   const res = await api.get<User>('/api/users/me')
   return res.data
-}
-
-// AI 분류 동의 토글. 끄면 서버는 UNKNOWN으로만 분류한다
-export async function updateAiConsent(enabled: boolean): Promise<void> {
-  await api.post('/api/users/me/ai-consent', { enabled })
 }
 
 // 서버가 켜 둔 소셜 로그인 제공자 목록. 하나도 없으면 로그인 화면에 소셜 버튼이 뜨지 않는다
