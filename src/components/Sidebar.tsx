@@ -33,7 +33,7 @@ const items: NavItem[] = [
     alsoActive: ['/study/result', '/history'],
   },
   { label: '습관 분석', to: '/analytics', icon: chartLine },
-  { label: '설정', to: '/settings', icon: gear },
+  { label: '설정', to: '/settings', icon: gear, alsoActive: ['/devices'] },
   { label: '사용법', to: '/guide', icon: question },
 ]
 

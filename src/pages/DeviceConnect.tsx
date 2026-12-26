@@ -149,6 +149,9 @@ export default function DeviceConnect() {
     <>
       <div className={styles.head}>
         <div>
+          <Link to="/settings" className={styles.back}>
+            ← 설정
+          </Link>
           <h1 className={styles.title}>기기 연결</h1>
         </div>
         <div className={styles.headBtns}>
