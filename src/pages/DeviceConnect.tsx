@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import check from '../assets/icons/check.svg'
 import circleExclamation from '../assets/icons/circle-exclamation.svg'
@@ -198,9 +198,9 @@ export default function DeviceConnect() {
                 </div>
                 {downloads.length > 0 && (
                   <div className={styles.stepDesc}>
-                    <a href="/install" style={{ textDecoration: 'underline' }}>
+                    <Link to="/download" style={{ textDecoration: 'underline' }}>
                       자세한 설치 방법
-                    </a>
+                    </Link>
                   </div>
                 )}
               </div>

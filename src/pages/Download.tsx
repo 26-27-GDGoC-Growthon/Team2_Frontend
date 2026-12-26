@@ -18,6 +18,20 @@ const MAC_LABEL: Record<string, string> = {
   x64: 'Intel',
 }
 
+// 설치 스크립트가 배포 주소에서 파일을 받으므로 명령에도 같은 주소를 적는다
+const TERMINAL = [
+  {
+    os: 'macOS',
+    where: '터미널에 붙여 넣기',
+    command: 'curl -fsSL https://gonggwasa.vercel.app/install.sh | bash',
+  },
+  {
+    os: 'Windows',
+    where: 'PowerShell에 붙여 넣기',
+    command: 'irm https://gonggwasa.vercel.app/install.ps1 | iex',
+  },
+]
+
 const mb = (bytes: number) => `${Math.round(bytes / 1048576)}MB`
 
 // Helper 다운로드. 로그인 없이 볼 수 있다
@@ -102,6 +116,14 @@ export default function Download() {
           </p>
         )}
 
+        <section className={styles.terminal} aria-label="터미널로 설치">
+          <h2>터미널로 한 번에 설치하기 (선택)</h2>
+          <p className={styles.sub}>경고 창 없이 설치하고 바로 실행해요.</p>
+          {TERMINAL.map((t) => (
+            <TerminalCommand key={t.os} {...t} />
+          ))}
+        </section>
+
         <HelperConnectCard loggedIn={loggedIn} />
 
         <h2 className={styles.h2}>설치 방법</h2>
@@ -158,6 +180,40 @@ export default function Download() {
           </li>
         </ol>
       </main>
+    </div>
+  )
+}
+
+function TerminalCommand({
+  os,
+  where,
+  command,
+}: {
+  os: string
+  where: string
+  command: string
+}) {
+  const [copied, setCopied] = useState(false)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(command)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // 복사가 막힌 브라우저에서는 명령을 직접 선택해서 복사한다
+    }
+  }
+  return (
+    <div className={styles.command}>
+      <p>
+        <b>{os}</b> · {where}
+      </p>
+      <div className={styles.commandRow}>
+        <code>{command}</code>
+        <button className={styles.copy} onClick={() => void copy()}>
+          {copied ? '복사했어요' : '복사'}
+        </button>
+      </div>
     </div>
   )
 }
