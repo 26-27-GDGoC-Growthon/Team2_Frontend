@@ -5,7 +5,6 @@ import ConfirmEndDialog from '../components/ConfirmEndDialog'
 import SwipeUpCover from '../components/SwipeUpCover'
 import FlipMotion from '../components/FlipMotion'
 import QrScanner from '../components/QrScanner'
-import circleCheck from '../assets/icons/circle-check-dark.svg'
 import laptop from '../assets/icons/laptop-sm.svg'
 import mobileGray from '../assets/icons/mobile-gray.svg'
 import playWhite from '../assets/icons/play-white.svg'
@@ -34,7 +33,7 @@ import { useWakeLock } from '../hooks/useWakeLock'
 import type { SensorState, StudySession, StudyType } from '../types'
 import { LongPollClient } from '../utils/longPollClient'
 import { REALTIME_ENABLED } from '../realtime/bus'
-import { defaultGoal, formatClock, formatHMS, studyTypeLabel } from '../utils/format'
+import { defaultGoal, formatClock, studyTypeLabel } from '../utils/format'
 import styles from './PhoneConnect.module.css'
 
 type Phase = 'ready' | 'armed' | 'blocked'
@@ -92,7 +91,6 @@ export default function PhoneConnect() {
   const [sensor, setSensor] = useState<SensorState | null>(null)
   const [probing, setProbing] = useState(false) // 허용 여부를 확인하는 동안은 덮개를 띄우지 않는다
   const [debug, setDebug] = useState<string | null>(null)
-  const [armedAt, setArmedAt] = useState<number | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   // 연결에 실패하면 카메라를 다시 켜서 새 QR을 바로 스캔할 수 있게 한다.
@@ -119,7 +117,6 @@ export default function PhoneConnect() {
       // 아직 뒤집어 둔 채일 수 있으니, 종료 화면을 닫기 전에는 뒤집기를 감지하지 않는다.
       setPhase('ready')
       setSensor(null)
-      setArmedAt(null)
     }
     prevActive.current = active ? active.id : null
     if (active && sessionStorage.getItem(ENDED_KEY)) {
@@ -436,7 +433,6 @@ export default function PhoneConnect() {
     }
     localStorage.setItem(SENSOR_OK_KEY, '1')
     setSensor('GRANTED')
-    setArmedAt(Date.now())
     setPhase('armed')
   }
 
@@ -450,7 +446,6 @@ export default function PhoneConnect() {
       if (result === 'granted') {
         localStorage.setItem(SENSOR_OK_KEY, '1')
         setSensor('GRANTED')
-        setArmedAt(Date.now())
         setPhase('armed')
         return
       }
@@ -785,28 +780,8 @@ export default function PhoneConnect() {
             ) : active ? (
               <>
                 <main className={`${styles.main} ${styles.left}`} style={{ paddingTop: 8 }}>
-                  <div className={styles.steps}>
-                    {armedAt && (
-                      <div className={styles.step}>
-                        <span className={styles.stepL}>
-                          <img src={circleCheck} alt="" width={15} />
-                          준비 완료
-                        </span>
-                        <span className={styles.stepTime}>{formatHMS(armedAt)}</span>
-                      </div>
-                    )}
-                    <div className={styles.step}>
-                      <span className={styles.stepL}>
-                        <img src={circleCheck} alt="" width={15} />
-                        <b>타이머 시작됨</b>
-                      </span>
-                      <span className={styles.stepTime}>
-                        {formatHMS(new Date(active.startedAt).getTime())}
-                      </span>
-                    </div>
-                  </div>
                   {lifted && (
-                    <p className={styles.msg} role="alert">
+                    <p className={`${styles.msg} ${styles.liftedMsg}`} role="alert">
                       공부 중이에요. 휴대폰을 다시 뒤집어 내려놓아 주세요.
                     </p>
                   )}
