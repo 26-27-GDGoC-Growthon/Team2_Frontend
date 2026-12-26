@@ -205,7 +205,7 @@ export default function PhoneConnect() {
       } catch (e) {
         setMessage(
           errorCode(e) === 'PAIRING_CODE_INVALID'
-            ? 'QR이 만료됐거나 이미 사용됐어요. 노트북의 기기 연결 화면에서 새 QR을 만들어 다시 스캔해 주세요.'
+            ? 'QR이 만료됐거나 이미 사용됐어요. 노트북의 설정 → 연결 관리에서 새 QR을 만들어 다시 스캔해 주세요.'
             : `연결하지 못했어요. ${errorMessage(e)}`,
         )
         navigate('/m', { replace: true })
@@ -661,8 +661,11 @@ export default function PhoneConnect() {
               <img src={mobileGray} alt="" width={23} />
               <h1 className={styles.title}>QR 코드를 스캔해 주세요</h1>
               <p className={styles.desc}>
-                노트북의 기기 연결 화면에 있는 QR 코드를 이 화면의 카메라로 스캔하면 바로 연결돼요.
-                로그인이나 코드 입력은 필요 없어요.
+                노트북에 뜬 QR 코드를 아래 카메라로 스캔하면 바로 연결돼요. 로그인이나 코드 입력은 필요
+                없어요.
+              </p>
+              <p className={styles.desc}>
+                노트북에서 QR 띄우는 곳: <b>설정 → 기기 연결의 "연결 관리" → "휴대폰 연결 QR 코드 만들기"</b>
               </p>
               <div className={styles.scanArea}>
                 {busy ? (

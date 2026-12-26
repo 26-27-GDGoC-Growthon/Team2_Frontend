@@ -346,19 +346,16 @@ export default function DeviceConnect() {
           {phone && !phoneOn && (
             <p className={styles.asideDesc}>휴대폰에서 공과사를 열면 QR 없이 바로 연결돼요.</p>
           )}
-          <div className={styles.kv} style={{ borderBottom: 0 }}>
-            <span>QR 코드</span>
-            <button
-              className={styles.gen}
-              disabled={phonePair.busy}
-              onClick={() => {
-                void phonePair.makeCode()
-                setQrOpen(true)
-              }}
-            >
-              QR 코드 만들기
-            </button>
-          </div>
+          <button
+            className={`${styles.gen} ${phoneOn ? '' : styles.genPrimary} ${styles.qrButton}`}
+            disabled={phonePair.busy}
+            onClick={() => {
+              void phonePair.makeCode()
+              setQrOpen(true)
+            }}
+          >
+            휴대폰 연결 QR 코드 만들기
+          </button>
           {phonePair.message && <p className={styles.msg}>{phonePair.message}</p>}
         </aside>
       </div>
