@@ -201,6 +201,11 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.qrButton {
+  width: 100%;
+  height: 52px;
+  margin-top: 16px;
+}
 .lost {
   margin-top: 32px;
 }
