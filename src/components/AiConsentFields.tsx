@@ -32,10 +32,7 @@ export default function AiConsentFields({
         <input
           type="checkbox"
           checked={programConsent}
-          onChange={(e) => {
-            onProgram(e.target.checked)
-            if (!e.target.checked) onContent(false)
-          }}
+          onChange={(e) => onProgram(e.target.checked)}
         />
         <span>
           <span className={styles.consentName}>프로그램 이름 판단</span>

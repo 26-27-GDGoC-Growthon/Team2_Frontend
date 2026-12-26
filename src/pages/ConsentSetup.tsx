@@ -49,7 +49,10 @@ export default function ConsentSetup() {
         <AiConsentFields
           program={programConsent}
           content={contentConsent}
-          onProgram={setProgramConsent}
+          onProgram={(v) => {
+            setProgramConsent(v)
+            if (!v) setContentConsent(false)
+          }}
           onContent={setContentConsent}
         />
         <button

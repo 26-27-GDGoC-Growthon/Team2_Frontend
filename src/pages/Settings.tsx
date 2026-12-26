@@ -7,6 +7,7 @@ import {
 } from '../api/settings'
 import { listSessions } from '../api/study'
 import AccountBar from '../components/AccountBar'
+import AiConsentFields from '../components/AiConsentFields'
 import ConnectedCheck from '../components/ConnectedCheck'
 import flashStyles from '../components/PhoneQrDialog.module.css'
 import Sidebar from '../components/Sidebar'
@@ -173,6 +174,32 @@ export default function Settings() {
                 </button>
               </div>
               <p className={styles.note}>모든 공부에 적용돼요.</p>
+            </div>
+          </section>
+
+          <section className={styles.block} aria-label="AI 판단">
+            <div className={styles.blockLabel}>
+              <div className={styles.blockTitle}>AI 판단</div>
+              <div className={styles.blockDesc}>공부와 딴짓 구분</div>
+            </div>
+            <div className={styles.blockBody}>
+              {settings && (
+                <AiConsentFields
+                  program={settings.programCheckConsent}
+                  content={settings.contentCheckConsent}
+                  onProgram={(v) =>
+                    void change(
+                      v
+                        ? { programCheckConsent: true }
+                        : { programCheckConsent: false, contentCheckConsent: false },
+                    )
+                  }
+                  onContent={(v) => void change({ contentCheckConsent: v })}
+                />
+              )}
+              {settings && !settings.programCheckConsent && (
+                <p className={styles.note}>지금은 딴짓이 자동으로 기록되지 않아요.</p>
+              )}
             </div>
           </section>
 
