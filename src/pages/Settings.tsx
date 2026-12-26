@@ -36,6 +36,12 @@ export default function Settings() {
   // 기기 목록은 주기적으로 다시 읽어 연결·해제가 화면에 바로 반영된다
   const pair = useDevicePairing('PHONE')
   const [qrOpen, setQrOpen] = useState(false)
+  // Helper를 종료한 것이 바로 보이도록 설정 화면에서는 3초마다 확인한다
+  const { reload } = pair
+  useEffect(() => {
+    const t = window.setInterval(() => void reload(), 3000)
+    return () => window.clearInterval(t)
+  }, [reload])
   const loaded = pair.devices !== null
   const all = pair.devices ?? []
   // 연결된 기기가 있으면 그것을, 없으면 등록만 된 것을 보여 주고 해제할 수 있게 한다
