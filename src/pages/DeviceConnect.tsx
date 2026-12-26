@@ -140,6 +140,11 @@ export default function DeviceConnect() {
         : 'NONE'
   const connected = state === 'CONNECTED'
 
+  // 휴대폰 연결 상태. 등록돼 있지만 공과사를 닫아 둔 휴대폰은 "대기 중"으로 보여 준다
+  const phones = (phonePair.devices ?? []).filter((d) => isPhonePlatform(d.platform))
+  const phoneOn = phones.find((d) => d.status === 'CONNECTED')
+  const phone = phoneOn ?? phones[0]
+
   return (
     <>
       <div className={styles.head}>
@@ -319,6 +324,28 @@ export default function DeviceConnect() {
           <p className={styles.asideDesc}>
             휴대폰을 QR로 연결하면 공과사 웹을 로그인 없이 바로 열 수 있어요.
           </p>
+          <div className={styles.kv}>
+            <span>연결 상태</span>
+            <span className={styles.state} role="status">
+              <span className={`${styles.dot} ${phoneOn ? styles.dotOn : ''}`} />
+              {phonePair.devices === null
+                ? '확인하는 중…'
+                : phoneOn
+                  ? '연결됨'
+                  : phone
+                    ? '대기 중'
+                    : '연결 안 됨'}
+            </span>
+          </div>
+          {phone && (
+            <div className={styles.kv}>
+              <span>기기</span>
+              <b>{phone.deviceName}</b>
+            </div>
+          )}
+          {phone && !phoneOn && (
+            <p className={styles.asideDesc}>휴대폰에서 공과사를 열면 QR 없이 바로 연결돼요.</p>
+          )}
           <div className={styles.kv} style={{ borderBottom: 0 }}>
             <span>QR 코드</span>
             <button
