@@ -54,6 +54,12 @@ export default function Download() {
         )}
       </header>
       <main className={styles.main}>
+        {/* 기기 연결은 로그인해야 열리므로 로그인한 경우에만 보여 준다 */}
+        {loggedIn && (
+          <Link to="/devices" className={styles.back}>
+            ← 기기 연결
+          </Link>
+        )}
         <h1 className={styles.title}>공과사 Helper 내려받기</h1>
         <p className={styles.lead}>
           Helper는 공부하는 동안 쓰는 <b>프로그램 이름과 사용 시간</b>만
