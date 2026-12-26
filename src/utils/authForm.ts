@@ -1,8 +1,8 @@
 import axios from 'axios'
 import { errorCode } from '../api/client'
 
-// 백엔드 가입/재설정 요청의 비밀번호 길이 제한과 같게 둔다
-export const PASSWORD_MIN = 15
+// 백엔드 가입/재설정/로그인 요청의 길이 제한과 같게 둔다
+export const PASSWORD_MIN = 8
 export const PASSWORD_MAX = 72
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
