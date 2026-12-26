@@ -103,7 +103,9 @@ export function useDevicePairing(kind: PairingKind = 'DESKTOP') {
   async function revoke(d: Device) {
     if (
       !window.confirm(
-        `"${d.deviceName}" 연결을 해제할까요?\n이 기기의 Helper는 더 이상 기록을 보낼 수 없고, 다시 쓰려면 새 연결 코드가 필요해요.`,
+        isPhonePlatform(d.platform)
+          ? `"${d.deviceName}" 연결을 해제할까요?\n다시 쓰려면 QR 코드를 새로 스캔해야 해요.`
+          : `"${d.deviceName}" 연결을 해제할까요?\n이 기기의 Helper는 더 이상 기록을 보낼 수 없고, 다시 쓰려면 새 연결 코드가 필요해요.`,
       )
     )
       return

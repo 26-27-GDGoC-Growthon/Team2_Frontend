@@ -5,16 +5,19 @@ import {
   getNotificationSettings,
   updateNotificationSettings,
 } from '../api/settings'
+import laptop from '../assets/icons/laptop.svg'
+import mobile from '../assets/icons/mobile.svg'
 import { listSessions } from '../api/study'
 import AccountBar from '../components/AccountBar'
 import AiConsentFields from '../components/AiConsentFields'
 import ConnectedCheck from '../components/ConnectedCheck'
+import PhoneQrDialog from '../components/PhoneQrDialog'
 import flashStyles from '../components/PhoneQrDialog.module.css'
 import Sidebar from '../components/Sidebar'
 import { Link } from 'react-router-dom'
-import { useHelperStatus } from '../hooks/useHelperStatus'
+import { useDevicePairing } from '../hooks/useDevicePairing'
 import { useRemoteSessionStart } from '../hooks/useRemoteSessionStart'
-import type { NotificationSettings } from '../types'
+import { isPhonePlatform, type NotificationSettings } from '../types'
 import { downloadText, sessionsToCsv } from '../utils/csv'
 import styles from './Settings.module.css'
 
@@ -30,7 +33,20 @@ export default function Settings() {
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState<'csv' | 'delete' | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const helper = useHelperStatus()
+  // 기기 목록은 주기적으로 다시 읽어 연결·해제가 화면에 바로 반영된다
+  const pair = useDevicePairing('PHONE')
+  const [qrOpen, setQrOpen] = useState(false)
+  const loaded = pair.devices !== null
+  const all = pair.devices ?? []
+  // 연결된 기기가 있으면 그것을, 없으면 등록만 된 것을 보여 주고 해제할 수 있게 한다
+  const pick = (phone: boolean) => {
+    const list = all.filter((d) => isPhonePlatform(d.platform) === phone)
+    return list.find((d) => d.status === 'CONNECTED') ?? list[0] ?? null
+  }
+  const helper = pick(false)
+  const phone = pick(true)
+  const helperOn = helper?.status === 'CONNECTED'
+  const phoneOn = phone?.status === 'CONNECTED'
   // 설정은 공통 Layout 밖이라 휴대폰에서 시작한 공부를 여기서 따로 따라간다
   const startingId = useRemoteSessionStart()
 
@@ -123,34 +139,80 @@ export default function Settings() {
           <section className={styles.block} aria-label="기기 연결">
             <div className={styles.blockLabel}>
               <div className={styles.blockTitle}>기기 연결</div>
-              <div className={styles.blockDesc}>노트북 Helper와 휴대폰</div>
+              <div className={styles.blockDesc}>노트북 Helper와 휴대폰을 여기서 연결하고 관리해요</div>
+              <Link to="/devices" className={`${styles.outline} ${styles.manage}`}>
+                기기 연결 관리 ›
+              </Link>
             </div>
             <div className={styles.blockBody}>
-              <div className={styles.helperBox}>
-                <span>노트북 Helper</span>
-                <span className={`${styles.status} ${helper.connected ? styles.statusOn : ''}`}>
+              <div className={styles.device}>
+                <img src={laptop} alt="" width={22} />
+                <div className={styles.deviceText}>
+                  <b>노트북 Helper</b>
+                  <span>{helper ? `${helper.deviceName} · ` : ''}딴짓 감지에 필요해요</span>
+                </div>
+                <span className={`${styles.status} ${helperOn ? styles.statusOn : ''}`}>
                   <i aria-hidden="true" />
-                  {!helper.loaded ? '확인하는 중…' : helper.connected ? '연결됨' : helper.lost ? '연결 끊김' : '연결 안 됨'}
+                  {!loaded ? '확인하는 중…' : helperOn ? '연결됨' : helper ? '연결 끊김' : '연결 안 됨'}
                 </span>
+                {helper ? (
+                  <button
+                    className={styles.outline}
+                    disabled={pair.busy}
+                    onClick={() => void pair.revoke(helper)}
+                  >
+                    연결 해제
+                  </button>
+                ) : (
+                  <Link to="/devices" className={styles.outline}>
+                    연결하기
+                  </Link>
+                )}
               </div>
-              <div className={styles.helperBox}>
-                <span>휴대폰</span>
-                <span
-                  className={`${styles.status} ${helper.phone?.status === 'CONNECTED' ? styles.statusOn : ''}`}
-                >
+              <div className={styles.device}>
+                <img src={mobile} alt="" width={14} />
+                <div className={styles.deviceText}>
+                  <b>
+                    휴대폰 <em>선택</em>
+                  </b>
+                  <span>{phone ? `${phone.deviceName} · ` : ''}뒤집어서 공부를 시작할 수 있어요</span>
+                </div>
+                <span className={`${styles.status} ${phoneOn ? styles.statusOn : ''}`}>
                   <i aria-hidden="true" />
-                  {!helper.loaded
-                    ? '확인하는 중…'
-                    : helper.phone?.status === 'CONNECTED'
-                      ? '연결됨'
-                      : helper.phone
-                        ? '대기 중'
-                        : '연결 안 됨'}
+                  {!loaded ? '확인하는 중…' : phoneOn ? '연결됨' : phone ? '대기 중' : '연결 안 됨'}
                 </span>
+                {phone ? (
+                  <button
+                    className={styles.outline}
+                    disabled={pair.busy}
+                    onClick={() => void pair.revoke(phone)}
+                  >
+                    연결 해제
+                  </button>
+                ) : (
+                  <button
+                    className={`${styles.outline} ${styles.qrButton}`}
+                    disabled={!loaded || pair.busy}
+                    onClick={() => {
+                      void pair.makeCode()
+                      setQrOpen(true)
+                    }}
+                  >
+                    QR 코드 만들기
+                  </button>
+                )}
               </div>
-              <Link to="/devices" className={styles.outline}>
-                연결 관리
-              </Link>
+              {pair.message && (
+                <p className={styles.note} role="alert">
+                  {pair.message}
+                </p>
+              )}
+              {loaded && !phone && (
+                <p className={styles.note}>
+                  QR 코드 만들기를 누르면 화면 가운데에 QR이 떠요. 휴대폰 카메라로 찍으면 바로
+                  연결돼요.
+                </p>
+              )}
             </div>
           </section>
 
@@ -269,6 +331,7 @@ export default function Settings() {
           </section>
         </div>
       </main>
+      {qrOpen && <PhoneQrDialog phone={pair} onClose={() => setQrOpen(false)} />}
     </div>
   )
 }
