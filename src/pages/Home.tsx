@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { errorCode, errorMessage } from '../api/client'
 import { getNotificationSettings } from '../api/settings'
@@ -106,6 +106,16 @@ export default function Home() {
     }
   }, [navigate])
 
+  // 이 화면이 직접 이동하는 동안 멈춘 "새 공부 따라가기"는 화면을 벗어날 때 반드시 다시 켠다.
+  const holdRef = useRef<(() => void) | null>(null)
+  useEffect(
+    () => () => {
+      holdRef.current?.()
+      holdRef.current = null
+    },
+    [],
+  )
+
   // 시작 체크 화면이 끝나면 시작 시각을 지금으로 맞추고 공부 화면으로 이동한다.
   useEffect(() => {
     if (startingId === null) return
@@ -131,14 +141,15 @@ export default function Home() {
   async function start() {
     setLoading(true)
     setError(null)
-    const release = holdRemoteSessionStart()
+    holdRef.current ??= holdRemoteSessionStart()
     try {
       const goal =
         last && last.goal !== defaultGoal(last.studyType) ? last.goal : defaultGoal(studyType)
       const s = await createSession(goal, studyType)
       setStartingId(s.id)
     } catch (err) {
-      release()
+      holdRef.current?.()
+      holdRef.current = null
       setError(errorMessage(err))
       if (errorCode(err) === 'ACTIVE_SESSION_ALREADY_EXISTS')
         setActive(await getActiveSession().catch(() => null))
