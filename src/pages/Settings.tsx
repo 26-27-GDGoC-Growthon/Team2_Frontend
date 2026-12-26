@@ -120,10 +120,10 @@ export default function Settings() {
         )}
 
         <div className={styles.card}>
-          <section className={styles.block} aria-label="노트북 Helper">
+          <section className={styles.block} aria-label="기기 연결">
             <div className={styles.blockLabel}>
-              <div className={styles.blockTitle}>노트북 Helper</div>
-              <div className={styles.blockDesc}>프로그램 사용 기록</div>
+              <div className={styles.blockTitle}>기기 연결</div>
+              <div className={styles.blockDesc}>노트북 Helper와 휴대폰</div>
             </div>
             <div className={styles.blockBody}>
               <div className={styles.helperBox}>
@@ -131,6 +131,21 @@ export default function Settings() {
                 <span className={`${styles.status} ${helper.connected ? styles.statusOn : ''}`}>
                   <i aria-hidden="true" />
                   {!helper.loaded ? '확인하는 중…' : helper.connected ? '연결됨' : helper.lost ? '연결 끊김' : '연결 안 됨'}
+                </span>
+              </div>
+              <div className={styles.helperBox}>
+                <span>휴대폰</span>
+                <span
+                  className={`${styles.status} ${helper.phone?.status === 'CONNECTED' ? styles.statusOn : ''}`}
+                >
+                  <i aria-hidden="true" />
+                  {!helper.loaded
+                    ? '확인하는 중…'
+                    : helper.phone?.status === 'CONNECTED'
+                      ? '연결됨'
+                      : helper.phone
+                        ? '대기 중'
+                        : '연결 안 됨'}
                 </span>
               </div>
               <Link to="/devices" className={styles.outline}>
