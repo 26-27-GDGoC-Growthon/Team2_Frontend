@@ -29,7 +29,7 @@ import {
   type PhoneIdentity,
 } from '../api/phone'
 import { useElapsed } from '../hooks/useElapsed'
-import { useFlipSensor } from '../hooks/useFlipSensor'
+import { useFlipSensor, useLiftedPhone } from '../hooks/useFlipSensor'
 import { useWakeLock } from '../hooks/useWakeLock'
 import type { SensorState, StudySession, StudyType } from '../types'
 import { LongPollClient } from '../utils/longPollClient'
@@ -50,6 +50,8 @@ const TYPES = Object.keys(studyTypeLabel) as StudyType[]
 const HEARTBEAT_MS = 15_000
 /** 이 휴대폰이 직접 시작한 세션 id(탭 단위). 다른 곳(노트북 등)에서 시작된 세션의 타이머는 휴대폰에 띄우지 않는다. */
 const STARTED_KEY = 'gg-phone-started'
+/** 이 휴대폰을 뒤집어서 시작하거나 이어받은 세션 id. 이 공부에서만 "다시 뒤집어 주세요"를 안내한다. */
+const FLIPPED_KEY = 'gg-phone-flipped'
 /** 이 휴대폰에서 센서 권한을 한 번 허용했다는 표시. 있으면 시작하기 덮개 없이 센서를 바로 켠다. */
 const SENSOR_OK_KEY = 'gg-phone-sensor-ok'
 
@@ -342,6 +344,7 @@ export default function PhoneConnect() {
       try {
         const created = await opsRef.current.create(goal.trim() || defaultGoal(type), type)
         sessionStorage.setItem(STARTED_KEY, String(created.id))
+        if (how === 'flip') sessionStorage.setItem(FLIPPED_KEY, String(created.id))
         setActive(created)
         if (how === 'manual') setStartedFlash(STARTED_FLASH_MS) // 휴대폰에서 직접 시작하면 체크 표시와 "공부를 시작하였습니다."를 보여 준다
       } catch (e) {
@@ -361,6 +364,7 @@ export default function PhoneConnect() {
       if (active) {
         // 노트북에서 시작한 공부를 휴대폰 뒤집기로 이어받는다: "타이머 시작됨" 화면으로
         sessionStorage.setItem(STARTED_KEY, String(active.id))
+        sessionStorage.setItem(FLIPPED_KEY, String(active.id))
         setActive({ ...active })
         return
       }
@@ -371,6 +375,14 @@ export default function PhoneConnect() {
       setSensor('UNSUPPORTED')
       setPhase('blocked')
     },
+  )
+
+  // 뒤집어서 시작한 공부 중(휴식 제외)에 휴대폰을 들면 안내한다. 기록에는 남기지 않는다.
+  // 화면이 잠기면 센서가 멈추므로, 그때는 다시 화면을 켰을 때 안내가 보인다.
+  const lifted = useLiftedPhone(
+    sensor === 'GRANTED' &&
+      active?.status === 'RUNNING' &&
+      sessionStorage.getItem(FLIPPED_KEY) === String(active.id),
   )
 
   /**
@@ -793,6 +805,11 @@ export default function PhoneConnect() {
                       </span>
                     </div>
                   </div>
+                  {lifted && (
+                    <p className={styles.msg} role="alert">
+                      공부 중이에요. 휴대폰을 다시 뒤집어 내려놓아 주세요.
+                    </p>
+                  )}
                   <div className={styles.running}>
                     <div className={styles.runLabel}>{paused ? '휴식 중' : '공부 진행 중'}</div>
                     <div className={styles.clock} role="timer" aria-label="공부 시간">
