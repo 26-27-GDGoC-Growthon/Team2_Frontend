@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { signup } from '../api/auth'
+import AgreementFields from '../components/AgreementFields'
 import AiConsentFields from '../components/AiConsentFields'
 import { AuthField, PasswordField } from '../components/AuthField'
 import AuthLayout from '../components/AuthLayout'
@@ -31,6 +32,9 @@ export default function Signup() {
   const [loading, setLoading] = useState(false)
   const [programConsent, setProgramConsent] = useState(false)
   const [contentConsent, setContentConsent] = useState(false)
+  const [terms, setTerms] = useState(false)
+  const [privacy, setPrivacy] = useState(false)
+  const agreed = terms && privacy
   const setAuth = useAuthStore((s) => s.setAuth)
   const navigate = useNavigate()
   const formRef = useRef<HTMLFormElement>(null)
@@ -56,6 +60,7 @@ export default function Signup() {
           : null
     if (bad)
       return formRef.current?.querySelector<HTMLInputElement>(bad)?.focus()
+    if (!agreed) return setError({ text: '필수 약관에 동의해 주세요.' })
     setLoading(true)
     setError(null)
     try {
@@ -141,6 +146,12 @@ export default function Signup() {
             <span className="sr-only">{longEnough ? ' (충족)' : ''}</span>
           </li>
         </ul>
+        <AgreementFields
+          terms={terms}
+          privacy={privacy}
+          onTerms={setTerms}
+          onPrivacy={setPrivacy}
+        />
         <AiConsentFields
           program={programConsent}
           content={contentConsent}
@@ -152,7 +163,7 @@ export default function Signup() {
         />
         <button
           className={styles.submit}
-          disabled={loading}
+          disabled={loading || !agreed}
           style={{ marginTop: 24 }}
         >
           {loading && <span className={styles.spinner} aria-hidden="true" />}
