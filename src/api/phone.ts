@@ -115,7 +115,6 @@ export const phoneCompleteSession = (id: number, endedAgoMs = 0) =>
   phoneApi
     .post<StudySession>(`/api/study-sessions/${id}/complete`, { endedAgoMs })
     .then((r) => r.data)
-/** 노트북이 지금 공부 준비 화면에 있는지(휴대폰은 이때만 뒤집어서 공부를 시작한다). */
+/** 노트북이 공부 준비 화면에 있는지(preparing)와 뒤집기 안내를 띄웠는지(flip). */
 export const phoneStudyPrepState = () =>
   phoneApi.get<{ preparing: boolean; flip: boolean }>('/api/study-prep').then((r) => r.data)
-export const phoneStudyPrep = () => phoneStudyPrepState().then((r) => r.preparing)

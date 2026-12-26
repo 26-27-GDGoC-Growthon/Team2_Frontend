@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import check from '../assets/icons/check.svg'
 import laptop from '../assets/icons/laptop.svg'
 import playWhite from '../assets/icons/play-white.svg'
@@ -22,6 +22,7 @@ import {
   type StudyType,
 } from '../types'
 import { defaultGoal, studyTypeLabel } from '../utils/format'
+import { isPhoneOpen } from '../utils/phone'
 import styles from './StudySetup.module.css'
 
 const TYPES = Object.keys(studyTypeLabel) as StudyType[]
@@ -42,12 +43,20 @@ export default function StudySetup() {
     connected: helpers.find((d) => d.status === 'CONNECTED') ?? null,
     lost: helpers.find((d) => d.status !== 'CONNECTED') ?? null,
   }
-  const [goal, setGoal] = useState('')
-  const [studyType, setStudyType] = useState<StudyType>('PROGRAMMING')
+  // 홈의 "공부 시작"에서 넘어오면 그때의 설정을 채우고 뒤집기 안내를 바로 띄운다.
+  const location = useLocation()
+  const preset = location.state as { goal: string; studyType: StudyType; flip: boolean } | null
+  const [goal, setGoal] = useState(preset?.goal ?? '')
+  const [studyType, setStudyType] = useState<StudyType>(preset?.studyType ?? 'PROGRAMMING')
+  const wantFlip = useRef(preset?.flip ?? false)
   const [error, setError] = useState<string | null>(null)
   const [activeId, setActiveId] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  // 새로고침했을 때 안내가 다시 뜨지 않게, 읽은 값은 방문 기록에서 지운다.
+  useEffect(() => {
+    if (location.state) navigate(location.pathname, { replace: true, state: null })
+  }, [location, navigate])
   const [alerts, setAlerts] = useState<NotificationSettings | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   // 노트북이 공부 준비 화면에 있는 동안 서버에 알린다. 휴대폰은 이때만 "휴대폰을 뒤집어 주세요"를 보여 주고 뒤집어서 공부를 시작한다.
@@ -62,15 +71,13 @@ export default function StudySetup() {
       void leaveStudyPrep().catch(() => undefined)
     }
   }, [])
-  // 휴대폰에서 브라우저(공과사 화면)가 지금 열려 있을 때만 "휴대폰을 뒤집어 주세요"를 보여 준다.
-  // 열려 있는 휴대폰은 15초마다 신호를 보내므로 최근 35초 안에 신호가 있어야 열린 것으로 본다(닫으면 곧 사라진다).
+  // 휴대폰에서 공과사 화면이 열려 있으면 "공부 시작하기"를 눌렀을 때 "휴대폰을 뒤집어 주세요"를 보여 준다.
   const [flipOpen, setFlipOpen] = useState(false)
   const [phoneOpen, setPhoneOpen] = useState(false)
   const flipOpenRef = useRef(false)
   useEffect(() => {
     flipOpenRef.current = flipOpen
   }, [flipOpen])
-  const flipDismissed = useRef(false)
   // QR·연결 완료·연결 해제 팝업이 떠 있는 동안은 뒤집기 팝업을 미루고(겹쳐 뜨지 않게), 그 팝업이 닫히면 보여 준다.
   const [deviceDialog, setDeviceDialog] = useState(false)
   // "공부 시작하기"로 세션을 만든 뒤 "공부를 시작합니다" 화면을 보여 주는 동안의 세션 id
@@ -107,13 +114,7 @@ export default function StudySetup() {
   const [phoneLockedAt, setPhoneLockedAt] = useState<string | null>(null)
   useEffect(() => {
     const phones = (phonePair.devices ?? []).filter((d) => isPhonePlatform(d.platform))
-    const open = phones.some(
-      (d) =>
-        d.status === 'CONNECTED' &&
-        !d.hiddenAt &&
-        !!d.lastSeenAt &&
-        Date.now() - new Date(d.lastSeenAt).getTime() < 35_000,
-    )
+    const open = phones.some(isPhoneOpen)
     // 다른 휴대폰이 켜져 있으면 잠긴 휴대폰은 무시한다
     const locked = open
       ? null
@@ -126,14 +127,17 @@ export default function StudySetup() {
   useEffect(() => {
     if (!phoneOpen) {
       setFlipOpen(false) // 휴대폰 브라우저가 닫히면 안내도 닫는다
-      flipDismissed.current = false
       return
     }
-    if (flipDismissed.current) return
+    if (!wantFlip.current) return
     let alive = true
     getActiveSession()
       .catch(() => null)
-      .then((s) => alive && !s && setFlipOpen(true))
+      .then((s) => {
+        if (!alive) return
+        wantFlip.current = false
+        if (!s) setFlipOpen(true)
+      })
     return () => {
       alive = false
     }
@@ -166,7 +170,19 @@ export default function StudySetup() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    void startStudy()
+    void requestStart()
+  }
+
+  /** 휴대폰이 열려 있으면 뒤집기 안내를 먼저 띄우고, 아니면 바로 시작한다. */
+  async function requestStart() {
+    wantFlip.current = false
+    if (!phoneOpen) return startStudy()
+    setLoading(true)
+    const active = await getActiveSession().catch(() => null)
+    setLoading(false)
+    // 이미 진행 중인 공부가 있으면 시작을 시도해 그 안내를 보여 준다.
+    if (active) return startStudy()
+    setFlipOpen(true)
   }
 
   async function startStudy() {
@@ -355,11 +371,13 @@ export default function StudySetup() {
       {flipVisible && (
         <PhoneFlipDialog
           lockedAt={phoneLockedAt}
-          onStartNow={() => void startStudy()}
-          onClose={() => {
-            flipDismissed.current = true
+          goal={goal.trim() || defaultGoal(studyType)}
+          studyType={studyType}
+          onStartNow={() => {
             setFlipOpen(false)
+            void startStudy()
           }}
+          onClose={() => setFlipOpen(false)}
         />
       )}
     </form>

@@ -15,7 +15,6 @@ import {
   confirmPhone,
   getPhone,
   phoneActiveSession,
-  phoneStudyPrep,
   phoneStudyPrepState,
   phoneCompleteSession,
   phonePauseSession,
@@ -71,8 +70,6 @@ function probeOrientation(ms = 1200): Promise<boolean> {
 }
 /** "공부를 시작하였습니다."를 보여 주는 시간(노트북과 같다) */
 const STARTED_FLASH_MS = 1600
-/** 노트북의 뒤집기 팝업 신호를 기다리는 최대 시간 */
-const HOLD_MAX_MS = 6000
 const ENDED_KEY = 'gg-phone-ended'
 
 /**
@@ -101,30 +98,6 @@ export default function PhoneConnect() {
   // 연결되면(QR 스캔 직후든, 저장된 연결로 다시 열었든) 이 화면에서도 체크 표시와 "연결 완료"를 한 번 보여 준다.
   const [flash, setFlash] = useState(false)
   const flashed = useRef(false)
-  // 스와이프를 너무 빨리 해도 노트북의 "뒤집어 내려놓아 주세요" 팝업과 같은 순간에 보이도록, 서버가 알려 주는 신호(flip)가 올 때까지 다음 화면을 가린다.
-  const [revealHold, setRevealHold] = useState(false)
-  const holdAlive = useRef(true)
-  useEffect(
-    () => () => {
-      holdAlive.current = false
-    },
-    [],
-  )
-  function holdForLaptop() {
-    const startedAt = Date.now()
-    const poll = async () => {
-      const r = await phoneStudyPrepState().catch(() => null)
-      if (!holdAlive.current) return
-      // 노트북 팝업이 떠 있거나, 노트북이 준비 화면을 떠났거나, 신호를 못 받는 채 너무 오래 걸리면 더 기다리지 않는다.
-      if (!r || !r.preparing || r.flip || Date.now() - startedAt > HOLD_MAX_MS) {
-        setRevealHold(false)
-        return
-      }
-      setRevealHold(true)
-      window.setTimeout(() => void poll(), 200)
-    }
-    void poll()
-  }
   useEffect(() => {
     if (!flash) return
     const t = window.setTimeout(() => setFlash(false), 1500) // 노트북 연결 완료 팝업과 같은 길이
@@ -157,17 +130,18 @@ export default function PhoneConnect() {
   const startedHere = !!active && sessionStorage.getItem(STARTED_KEY) === String(active.id)
   // 노트북에서 먼저 시작한 공부가 있고 이 휴대폰은 아직 뒤집지 않았다면, 뒤집는 순간 이 휴대폰의 타이머 화면으로 넘어간다.
   const waitingFlip = !active || !startedHere
-  // 노트북이 공부 준비 화면에 있을 때만 뒤집어서 공부를 시작할 수 있다(그 밖의 화면에서는 "공부 준비 중"만 보여 준다).
-  const [prep, setPrep] = useState(false)
+  // preparing: 노트북이 공부 준비 화면에 있다(화면을 켜 두고 센서를 준비한다).
+  // flip: 노트북에서 "공부 시작하기"를 눌러 뒤집기 안내가 떠 있다. 이때만 뒤집어서 공부를 시작한다.
+  const [prep, setPrep] = useState({ preparing: false, flip: false })
   useEffect(() => {
     if (!phone || !loaded || active) return
     let alive = true
     const poll = () =>
-      phoneStudyPrep()
+      phoneStudyPrepState()
         .then((v) => alive && setPrep(v))
         .catch(() => undefined)
     poll()
-    const t = window.setInterval(poll, 2000)
+    const t = window.setInterval(poll, 1000)
     return () => {
       alive = false
       window.clearInterval(t)
@@ -382,7 +356,7 @@ export default function PhoneConnect() {
   )
 
   useFlipSensor(
-    phase === 'armed' && (active ? waitingFlip : prep),
+    phase === 'armed' && (active ? waitingFlip : prep.flip),
     () => {
       if (active) {
         // 노트북에서 시작한 공부를 휴대폰 뒤집기로 이어받는다: "타이머 시작됨" 화면으로
@@ -405,7 +379,7 @@ export default function PhoneConnect() {
    * 아직 누른 적이 없어 막히면 거부로 처리하지 않고 첫 터치를 기다린다.
    */
   // 공부를 시작하기 전(뒤집기를 기다리는 동안)에는 화면이 꺼지지 않게 한다. 화면이 잠기면 센서가 멈춘다.
-  useWakeLock(!!phone && !ended && !startedHere && (active ? phase === 'armed' : prep))
+  useWakeLock(!!phone && !ended && !startedHere && (active ? phase === 'armed' : prep.preparing))
 
   async function enableSensor(auto = false) {
     if (!phone) {
@@ -586,11 +560,11 @@ export default function PhoneConnect() {
     !probing &&
     phase === 'ready' &&
     needsPermission() &&
-    (prep || !!active) &&
+    (prep.preparing || !!active) &&
     !ended &&
     !flash
-  // 덮개·"노트북을 기다리는 중" 오버레이가 가리는 동안은 뒤집기 모션을 앞면에서 멈춰 두고, 보이는 순간 앞면부터 시작한다.
-  const flipVisible = !(swipeNeeded || coverLeaving || revealHold || flash || startedFlash !== null)
+  // 덮개 등 오버레이가 가리는 동안은 뒤집기 모션을 앞면에서 멈춰 두고, 보이는 순간 앞면부터 시작한다.
+  const flipVisible = !(swipeNeeded || coverLeaving || flash || startedFlash !== null)
   const paused = active?.status === 'PAUSED'
   // 타이머는 이 휴대폰이 뒤집기/수동으로 직접 시작한 세션에서만 보여 준다(QR로 연결만 했을 때는 시작된 것처럼 보이면 안 된다).
   const secure = typeof window !== 'undefined' && window.isSecureContext
@@ -624,18 +598,12 @@ export default function PhoneConnect() {
           <ConnectedCheck subtitle={phone.nickname ? `${phone.nickname}님 계정` : phone.name} />
         </div>
       )}
-      {revealHold && phone && (
-        <div className={styles.hold} role="status">
-          노트북을 기다리는 중이에요
-        </div>
-      )}
       {(swipeNeeded || coverLeaving) && (
         <SwipeUpCover
           onUnlock={() => {
             // 덮개는 (1) 위로 끝까지 올라가고 (2) iOS 센서 권한 창에서 사용자가 답할 때까지 치우지 않는다.
             // 권한 창이 떠 있는 동안 덮개를 먼저 치우면 센서가 아직 꺼져 있어 덮개가 다시 나타났다가, 허용하는 순간 사라져 화면이 새로고침되는 것처럼 보인다.
             setCoverLeaving(true)
-            holdForLaptop()
             void Promise.all([
               enableSensor(false),
               new Promise((r) => window.setTimeout(r, 420)),
@@ -926,7 +894,7 @@ export default function PhoneConnect() {
             ) : (
               <>
                 <main className={styles.main}>
-                  {prep ? (
+                  {prep.flip ? (
                     <>
                       <FlipMotion waiting={phase === 'armed'} fit playing={flipVisible} />
                       <h1 className={styles.title}>
@@ -945,7 +913,7 @@ export default function PhoneConnect() {
                       <img src={laptop} alt="" width={28} />
                       <h1 className={styles.title}>공부 준비 중</h1>
                       <p className={styles.desc}>
-                        노트북에서 공부 준비와 시작 화면을 열면 휴대폰을 뒤집어 시작할 수 있어요.
+                        노트북에서 '공부 시작'을 누르면 휴대폰을 뒤집어 시작할 수 있어요.
                       </p>
                     </>
                   )}

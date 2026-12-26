@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { errorCode, errorMessage } from '../api/client'
+import { listDevices } from '../api/devices'
 import { getNotificationSettings } from '../api/settings'
 import { getAnalysis, getSummary, toDateParam } from '../api/statistics'
 import {
@@ -19,6 +20,7 @@ import { holdRemoteSessionStart } from '../hooks/useRemoteSessionStart'
 import { useAuthStore } from '../stores/authStore'
 import type { Analysis, NotificationSettings, StatsSummary, StudySession } from '../types'
 import { defaultGoal, formatKoreanDuration, studyTypeLabel, studySecondsOf } from '../utils/format'
+import { isPhoneOpen } from '../utils/phone'
 import { RECOVERY_SEEN_KEY } from '../utils/recovery'
 import styles from './Home.module.css'
 
@@ -141,10 +143,16 @@ export default function Home() {
   async function start() {
     setLoading(true)
     setError(null)
+    const custom = last && last.goal !== defaultGoal(last.studyType) ? last.goal : ''
+    // 휴대폰이 열려 있으면 공부 준비 화면에서 뒤집어 시작한다.
+    const devices = await listDevices().catch(() => [])
+    if (devices.some(isPhoneOpen)) {
+      navigate('/study/setup', { state: { goal: custom, studyType, flip: true } })
+      return
+    }
     holdRef.current ??= holdRemoteSessionStart()
     try {
-      const goal =
-        last && last.goal !== defaultGoal(last.studyType) ? last.goal : defaultGoal(studyType)
+      const goal = custom || defaultGoal(studyType)
       const s = await createSession(goal, studyType)
       setStartingId(s.id)
     } catch (err) {
