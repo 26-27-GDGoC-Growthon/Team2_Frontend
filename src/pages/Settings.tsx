@@ -7,9 +7,12 @@ import {
 } from '../api/settings'
 import { listSessions } from '../api/study'
 import AccountBar from '../components/AccountBar'
+import ConnectedCheck from '../components/ConnectedCheck'
+import flashStyles from '../components/PhoneQrDialog.module.css'
 import Sidebar from '../components/Sidebar'
 import { Link } from 'react-router-dom'
 import { useHelperStatus } from '../hooks/useHelperStatus'
+import { useRemoteSessionStart } from '../hooks/useRemoteSessionStart'
 import type { NotificationSettings } from '../types'
 import { downloadText, sessionsToCsv } from '../utils/csv'
 import styles from './Settings.module.css'
@@ -27,6 +30,8 @@ export default function Settings() {
   const [busy, setBusy] = useState<'csv' | 'delete' | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const helper = useHelperStatus()
+  // 설정은 공통 Layout 밖이라 휴대폰에서 시작한 공부를 여기서 따로 따라간다
+  const startingId = useRemoteSessionStart()
 
   useEffect(() => {
     getNotificationSettings()
@@ -87,6 +92,11 @@ export default function Settings() {
 
   return (
     <div className={styles.shell}>
+      {startingId !== null && (
+        <div className={flashStyles.flashFull}>
+          <ConnectedCheck title="공부를 시작하였습니다." />
+        </div>
+      )}
       <Sidebar />
       <main className={styles.main}>
         {/* 다른 화면과 같은 위치·모양: 위 줄에 날짜와 프로필·로그아웃, 그 아래 제목 */}
