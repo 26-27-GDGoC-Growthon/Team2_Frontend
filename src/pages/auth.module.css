@@ -216,6 +216,37 @@ div.footLinks a:hover {
   gap: 2px;
   min-width: 0;
 }
+.switchRow input {
+  order: 1;
+  appearance: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  margin: 0 0 0 auto;
+  border-radius: 16px;
+  background: var(--zinc-300);
+  cursor: pointer;
+}
+.switchRow input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--white);
+  transition: transform 0.15s;
+}
+.switchRow input:checked {
+  background: var(--brand);
+}
+.switchRow input:checked::after {
+  transform: translateX(20px);
+}
+.switchRow input:disabled {
+  cursor: default;
+}
 .consentName {
   font-size: 14px;
   font-weight: 600;

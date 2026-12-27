@@ -18,6 +18,10 @@ export default function AiConsentFields({
 }) {
   const programConsent = program
   const contentConsent = content
+  // 설정 화면에서는 체크박스 대신 오른쪽 토글로 보여 준다
+  const rowClass = inSettings
+    ? `${styles.consentRow} ${styles.switchRow}`
+    : styles.consentRow
   return (
     <div
       className={styles.consent}
@@ -32,9 +36,10 @@ export default function AiConsentFields({
         딴짓이 기록되지 않고 모두 공부로 기록돼요.
         {!inSettings && ' 나중에 설정에서 바꿀 수 있어요.'}
       </p>
-      <label className={styles.consentRow}>
+      <label className={rowClass}>
         <input
           type="checkbox"
+          role={inSettings ? 'switch' : undefined}
           checked={programConsent}
           onChange={(e) => onProgram(e.target.checked)}
         />
@@ -47,10 +52,11 @@ export default function AiConsentFields({
         </span>
       </label>
       <label
-        className={`${styles.consentRow} ${programConsent ? '' : styles.consentOff}`}
+        className={`${rowClass} ${programConsent ? '' : styles.consentOff}`}
       >
         <input
           type="checkbox"
+          role={inSettings ? 'switch' : undefined}
           checked={programConsent && contentConsent}
           disabled={!programConsent}
           onChange={(e) => onContent(e.target.checked)}

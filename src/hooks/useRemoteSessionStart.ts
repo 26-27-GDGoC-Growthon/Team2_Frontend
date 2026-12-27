@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorCode } from '../api/client'
 import { getActiveSession, restartSessionClock } from '../api/study'
 import { CONNECTED, useRealtime, useRealtimeOnline } from '../realtime/bus'
+import { useRealtimeConnection } from '../realtime/useRealtimeConnection'
 
 const FLASH_MS = 1600
 // "휴대폰을 뒤집어 주세요" 팝업이 열려 있는 동안은 팝업이 체크 표시를 보여 준 뒤 직접 이동하므로 여기서는 따라가지 않는다.
@@ -24,7 +25,8 @@ export function useRemoteSessionStart(enabled = true) {
   const [starting, setStarting] = useState<{ id: number; left: number } | null>(null)
   const known = useRef<number | null | undefined>(undefined)
   const checkRef = useRef<() => void>(() => undefined)
-  // 서버가 알려 주면 바로 확인한다(실시간 연결이 끊겼으면 0.6초마다 확인해 휴대폰으로 시작한 공부를 빠르게 따라간다).
+  // 서버가 알려 주면 바로 확인한다(실시간 연결이 끊겼을 때만 3초마다 확인한다).
+  useRealtimeConnection(enabled)
   const online = useRealtimeOnline()
   useRealtime(['SESSION_STARTED', 'SESSION_COMPLETED', CONNECTED], () => checkRef.current())
 
@@ -58,7 +60,7 @@ export function useRemoteSessionStart(enabled = true) {
     }
     checkRef.current = () => void check()
     void check()
-    const t = window.setInterval(() => void check(), online ? 15000 : 600)
+    const t = window.setInterval(() => void check(), online ? 15000 : 3000)
     const onVisible = () => document.visibilityState === 'visible' && void check()
     document.addEventListener('visibilitychange', onVisible)
     return () => {
