@@ -1,16 +1,9 @@
-.shell {
-  min-height: 100vh;
-}
-.main {
-  margin-left: var(--sidebar-width);
-}
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 72px;
-  padding: 0 40px 0 28px;
-  border-bottom: 1px solid var(--slate-200);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--zinc-200);
 }
 .back {
   display: inline-flex;
@@ -21,15 +14,10 @@
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .back:hover {
-  background: var(--slate-50);
-}
-.headRight {
-  display: flex;
-  align-items: center;
-  gap: 20px;
+  background: var(--zinc-50);
 }
 .delete {
   display: inline-flex;
@@ -42,19 +30,20 @@
   background: transparent;
   font-size: 14px;
   font-weight: 500;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .delete:hover {
-  background: var(--slate-50);
+  background: var(--zinc-50);
 }
 .content {
-  padding: 32px 40px 64px;
-  max-width: 1184px;
+  padding-top: 32px;
+  /* 편집 패널 배치는 창 폭이 아니라 실제 콘텐츠 폭을 기준으로 정한다 */
+  container-type: inline-size;
 }
 .kind {
   font-size: 14px;
   font-weight: 600;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .title {
   font-size: 32px;
@@ -62,7 +51,7 @@
   letter-spacing: -0.025em;
   line-height: 40px;
   margin-top: 4px;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .when {
   display: flex;
@@ -70,12 +59,12 @@
   gap: 8px;
   margin-top: 8px;
   font-size: 14px;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .card {
   margin-top: 24px;
-  background: var(--slate-50);
-  border: 1px solid var(--slate-200);
+  background: var(--zinc-50);
+  border: 1px solid var(--zinc-200);
   border-radius: 12px;
   padding: 20px 24px 25px;
 }
@@ -87,15 +76,15 @@
 .cardTitle {
   font-size: 18px;
   font-weight: 700;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .totalNote {
   font-size: 14px;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .totalNote b {
   font-weight: 600;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .stats {
   display: grid;
@@ -105,7 +94,7 @@
 }
 .stat {
   padding: 0 20px;
-  border-right: 1px solid var(--slate-200);
+  border-right: 1px solid var(--zinc-200);
 }
 .stat:first-child {
   padding-left: 0;
@@ -119,7 +108,7 @@
   gap: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .statLabelStrong {
   font-weight: 600;
@@ -135,17 +124,17 @@
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 45px;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .statMid {
   font-size: 24px;
   font-weight: 700;
   line-height: 32px;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .statSub {
   font-size: 14px;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .sw {
   width: 10px;
@@ -173,7 +162,7 @@
   margin-top: 16px;
   border-radius: 4px;
   overflow: hidden;
-  background: var(--slate-200);
+  background: var(--zinc-200);
 }
 .barSeg {
   height: 100%;
@@ -184,9 +173,9 @@
   gap: 20px;
   margin-top: 16px;
   padding-top: 17px;
-  border-top: 1px solid var(--slate-200);
+  border-top: 1px solid var(--zinc-200);
   font-size: 14px;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .moment {
   display: inline-flex;
@@ -195,11 +184,11 @@
 }
 .moment + .moment {
   padding-left: 20px;
-  border-left: 1px solid var(--slate-200);
+  border-left: 1px solid var(--zinc-200);
 }
 .moment b {
   font-weight: 600;
-  color: var(--slate-950);
+  color: var(--zinc-900);
   margin-left: 4px;
 }
 .split {
@@ -209,8 +198,8 @@
   margin-top: 28px;
   align-items: start;
 }
-/* 화면이 좁으면 구간 편집 패널을 표 아래로 내려 표가 좁아지지 않게 한다 */
-@media (max-width: 1320px) {
+/* 콘텐츠가 좁으면 구간 편집 패널을 표 아래로 내려 표가 좁아지지 않게 한다 */
+@container (max-width: 880px) {
   .split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -221,13 +210,13 @@
 .h2 {
   font-size: 18px;
   font-weight: 700;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .h2 small {
   margin-left: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .listHead {
   display: flex;
@@ -239,7 +228,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .table {
   margin-top: 12px;
@@ -255,12 +244,12 @@
 }
 .thead {
   height: 37px;
-  background: var(--slate-50);
-  border-bottom: 1px solid var(--slate-200);
+  background: var(--zinc-50);
+  border-bottom: 1px solid var(--zinc-200);
   border-radius: 8px 8px 0 0;
   font-size: 12px;
   font-weight: 500;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .right {
   text-align: right;
@@ -269,26 +258,26 @@
   width: 100%;
   height: 45px;
   border: 0;
-  border-bottom: 1px solid var(--slate-200);
+  border-bottom: 1px solid var(--zinc-200);
   background: transparent;
   text-align: left;
   font-size: 14px;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .trow:hover {
-  background: var(--slate-50);
+  background: var(--zinc-50);
 }
 .trowOn {
-  background: var(--slate-100);
+  background: var(--zinc-100);
 }
 .trowOn:hover {
-  background: var(--slate-100);
+  background: var(--zinc-100);
 }
 .trowOn .app {
   font-weight: 700;
 }
 .range {
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .app {
   font-weight: 500;
@@ -309,17 +298,17 @@
   white-space: nowrap;
   font-size: 12px;
   font-weight: 500;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .cls {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .clsOn {
   font-weight: 600;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .dot {
   width: 8px;
@@ -366,7 +355,7 @@
   padding-left: 40px;
   border-bottom: 0;
   font-size: 13px;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .childRow .range {
   font-size: 12px;
@@ -378,25 +367,25 @@
 .empty {
   padding: 28px 12px;
   font-size: 14px;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .editor {
   position: sticky;
   top: 24px;
   background: var(--white);
-  border: 1px solid var(--slate-200);
+  border: 1px solid var(--zinc-200);
   border-radius: 12px;
 }
 .editorHead {
-  background: var(--slate-50);
-  border-bottom: 1px solid var(--slate-200);
+  background: var(--zinc-50);
+  border-bottom: 1px solid var(--zinc-200);
   border-radius: 12px 12px 0 0;
   padding: 16px 20px 16px;
 }
 .editorKicker {
   font-size: 14px;
   font-weight: 600;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .editorTitle {
   display: flex;
@@ -407,7 +396,7 @@
 .editorApp {
   font-size: 20px;
   font-weight: 700;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .editorDur {
   font-size: 14px;
@@ -416,7 +405,7 @@
 .editorRange {
   margin-top: 4px;
   font-size: 14px;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .editorBody {
   padding: 20px;
@@ -427,7 +416,7 @@
 .fieldTitle {
   font-size: 14px;
   font-weight: 600;
-  color: var(--slate-950);
+  color: var(--zinc-900);
 }
 .choices {
   display: grid;
@@ -437,16 +426,16 @@
 }
 .choice {
   height: 40px;
-  border: 1px solid var(--slate-300);
+  border: 1px solid var(--zinc-300);
   border-radius: 6px;
   background: var(--white);
   font-size: 12px;
   font-weight: 500;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .choiceOn {
-  background: var(--slate-950);
-  border-color: var(--slate-950);
+  background: var(--zinc-900);
+  border-color: var(--zinc-900);
   color: var(--white);
 }
 .times {
@@ -458,25 +447,25 @@
   display: block;
   font-size: 14px;
   font-weight: 500;
-  color: var(--slate-950);
+  color: var(--zinc-900);
   margin-bottom: 8px;
 }
 .time {
   width: 100%;
   height: 40px;
   padding: 0 12px;
-  border: 1px solid var(--slate-300);
+  border: 1px solid var(--zinc-300);
   border-radius: 6px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--slate-950);
+  color: var(--zinc-900);
   background: var(--white);
 }
 .choice:focus-visible,
 .time:focus-visible,
 .radio input:focus-visible,
 .saveBtn:focus-visible {
-  outline: 2px solid var(--slate-950);
+  outline: 2px solid var(--zinc-900);
   outline-offset: 2px;
 }
 .radios {
@@ -488,7 +477,7 @@
   gap: 10px;
   height: 36px;
   font-size: 14px;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .radio input {
   width: 16px;
@@ -497,7 +486,7 @@
   accent-color: var(--brand);
 }
 .saveBox {
-  border-top: 1px solid var(--slate-200);
+  border-top: 1px solid var(--zinc-200);
   padding-top: 16px;
   display: flex;
   flex-direction: column;
@@ -507,7 +496,7 @@
   height: 44px;
   border: 0;
   border-radius: 8px;
-  background: var(--slate-950);
+  background: var(--zinc-900);
   color: var(--white);
   font-size: 14px;
   font-weight: 600;
@@ -518,9 +507,9 @@
 }
 .msg {
   font-size: 13px;
-  color: var(--slate-950);
-  background: var(--slate-100);
-  border: 1px solid var(--slate-300);
+  color: var(--zinc-900);
+  background: var(--zinc-100);
+  border: 1px solid var(--zinc-300);
   border-radius: 6px;
   padding: 8px 10px;
 }
@@ -534,7 +523,7 @@
 }
 .pNote {
   font-size: 12px;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .ptable {
   margin-top: 12px;
@@ -546,21 +535,21 @@
   align-items: center;
   padding: 0 12px;
   height: 41px;
-  border-bottom: 1px solid var(--slate-200);
+  border-bottom: 1px solid var(--zinc-200);
   font-size: 14px;
 }
 .prowHead {
   height: 36.5px;
-  background: var(--slate-50);
+  background: var(--zinc-50);
   border-radius: 8px 8px 0 0;
   font-size: 12px;
   font-weight: 500;
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .prowTotal {
-  background: var(--slate-50);
+  background: var(--zinc-50);
   border-bottom: 0;
-  border-top: 1px solid var(--slate-200);
+  border-top: 1px solid var(--zinc-200);
   height: 40.5px;
   font-weight: 600;
 }
@@ -568,11 +557,11 @@
   font-weight: 500;
 }
 .pcls {
-  color: var(--slate-700);
+  color: var(--zinc-700);
 }
 .pnum {
   text-align: right;
-  color: var(--slate-600);
+  color: var(--zinc-600);
 }
 .ptime {
   text-align: right;
@@ -583,10 +572,10 @@
   vertical-align: middle;
 }
 .error {
-  margin: 24px 40px;
+  margin: 24px 0;
 }
 
 .breakRow {
   cursor: default;
-  background: var(--slate-50, #f7faf8);
+  background: var(--zinc-50, #f7faf8);
 }
